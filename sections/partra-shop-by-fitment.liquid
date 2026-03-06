@@ -1,0 +1,372 @@
+ 
+ {% comment %}
+  IMPORTANT: THIS BLOCK IS ADDED FROM PARTRA APP - DO NOT REMOVE IT
+  If you need to modify this code, please contact Partra support
+  App: Partra   
+  Version: 1.0
+{% endcomment %}
+ 
+ 
+{{ 'shop-by-fitment.css' | asset_url | stylesheet_tag }}
+{{ 'partra-highlight-ymm.js' | asset_url | script_tag }}
+{% assign fp = shop.metafields.custom.fitmentPositions.value %}
+ {% assign sbf_enabled = false %} 
+ {% if collection and collection.metafields.custom.shopByFitment == true %}
+  {% assign sbf_enabled = true %}
+{% endif %} 
+
+
+
+{% comment %} Build fitment positions that actually exist in this collection {% endcomment %}
+{% assign collection_fitment_positions = '' %}
+{% for filter in collection.filters %}
+  {% if filter.param_name == 'filter.p.m.filter.fitmentPosition' %}
+    {% for value in filter.values %}
+      {% assign label_str = value.label | append: '' %}
+      {% if label_str != blank %}
+        {% unless collection_fitment_positions == '' %}
+          {% assign collection_fitment_positions = collection_fitment_positions | append: '||' %}
+        {% endunless %}
+        {% assign collection_fitment_positions = collection_fitment_positions | append: label_str %}
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+{% endfor %}
+<script>
+  (function () {
+    const shopByFitmentEnabled = {{ sbf_enabled | json }};
+
+    const collectionPositions = "{{ collection_fitment_positions | escape }}";
+    const fitmentPositions = (collectionPositions &&
+                              typeof collectionPositions === 'string' &&
+                              collectionPositions.length > 0 &&
+                              !collectionPositions.includes('"error"'))
+      ? collectionPositions.split('||').map(p => p.trim()).filter(Boolean)
+      : [];
+
+    /* ---------- Helper Functions ---------- */
+    function urlHasVehicleParams() {
+      const params = new URLSearchParams(window.location.search);
+      return params.has('make') && params.has('model') && params.has('engine');
+    }
+
+    function isShowAll() {
+      return new URLSearchParams(window.location.search).get('show-all') === '1';
+    }
+
+    function getVehicleDataFromGarage() {
+      try {
+        return JSON.parse(localStorage.getItem('vehicle_fitment_active'));
+      } catch {
+        return null;
+      }
+    }
+
+    /* ---------- On page load: auto-redirect to vehicle specific if garage has a vehicle ---------- */
+    if (!urlHasVehicleParams() && !isShowAll()) {
+      const vehicleData = getVehicleDataFromGarage();
+      if (vehicleData) {
+        setTimeout(() => {
+          const makes = window.__garageMakes || [];
+          const models = window.__garageModels || [];
+          const engines = window.__garageEngines || [];
+          const url = new URL(window.location.href);
+          const params = url.searchParams;
+          const productType = params.get('product-type');
+
+          params.delete('make');
+          params.delete('model');
+          params.delete('engine');
+          params.delete('year');
+          params.set('limit', '250');
+
+          if (vehicleData.type === 'registration') {
+            const carParts = vehicleData.rawCarName.split(' ');
+            if (carParts.length >= 4) {
+              params.set('make', carParts[0]);
+              params.set('model', carParts.slice(1, -2).join(' '));
+              params.set('engine', carParts[carParts.length - 2] + ' ' + carParts[carParts.length - 1]);
+              if (vehicleData.year) params.set('year', vehicleData.year);
+            }
+          } else {
+            params.set('make', makes[vehicleData.makeIndex]);
+            params.set('model', models[vehicleData.modelIndex]);
+            params.set('engine', engines[vehicleData.engineIndex]);
+            params.set('year', vehicleData.year || vehicleData.yearRange?.split('-')[0]?.trim());
+          }
+
+          if (productType) params.set('product-type', productType);
+
+          window.location.href = url.toString();
+        }, 300);
+        return; // stop rest of script running before redirect
+      }
+    }
+
+    /* ---------- Create Toggle Element ---------- */
+    function createToggleElement() {
+      const toggle = document.createElement("div");
+      toggle.className = "fitment-toggle container";
+
+      const isVehicleSpecificActive = !isShowAll();
+
+      toggle.innerHTML = `
+        <div class="fitment-toggle-left">
+          <span class="fitment-toggle-icon">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M4.74389 0C3.49129 0 2.43806 0.872375 2.12158 2.04215H0.709035C0.615821 2.04178 0.523456 2.06007 0.437267 2.09597C0.351079 2.13188 0.27277 2.18468 0.206858 2.25133C0.140946 2.31798 0.0887332 2.39716 0.053231 2.48432C0.0177288 2.57147 -0.00036072 2.66487 5.45302e-06 2.75913C0.000365711 2.85292 0.0189912 2.94572 0.0548184 3.03223C0.0906457 3.11874 0.142973 3.19726 0.208813 3.26332C0.274652 3.32938 0.352715 3.38168 0.438543 3.41724C0.524372 3.45279 0.616285 3.4709 0.709035 3.47053H2.11882C2.43315 4.64353 3.48902 5.51966 4.74389 5.51966C5.9861 5.51966 7.03318 4.66049 7.3593 3.50541L19.0693 3.47053C19.1621 3.47035 19.2539 3.4517 19.3395 3.41563C19.4251 3.37957 19.5029 3.32681 19.5683 3.26036C19.6338 3.19391 19.6857 3.11508 19.721 3.02836C19.7563 2.94164 19.7744 2.84873 19.7742 2.75495C19.7739 2.56601 19.6995 2.38493 19.5674 2.25133C19.4353 2.11773 19.2562 2.04252 19.0693 2.04215L7.37861 2.07702C7.0743 0.889288 6.00917 1.43064e-06 4.74389 0ZM4.74389 1.42839C5.47981 1.42839 6.06125 2.01498 6.06125 2.75913C6.06125 3.50329 5.47981 4.09127 4.74389 4.09127C4.00797 4.09127 3.4279 3.50329 3.4279 2.75913C3.4279 2.01498 4.00797 1.42839 4.74389 1.42839ZM12.2894 6.90201C11.0161 6.90201 9.94452 7.78988 9.62847 8.98042H0.709035C0.616169 8.98006 0.524144 8.99822 0.438225 9.03386C0.352307 9.0695 0.274184 9.12192 0.208326 9.18813C0.142468 9.25434 0.0901693 9.33303 0.0544231 9.4197C0.0186768 9.50637 0.000184767 9.59932 5.45302e-06 9.69322C-0.000178447 9.78736 0.0180455 9.88061 0.0536293 9.96761C0.089213 10.0546 0.141454 10.1336 0.207349 10.2001C0.273243 10.2666 0.351489 10.3193 0.437588 10.3551C0.523686 10.3909 0.615937 10.4092 0.709035 10.4088H9.62985C9.94692 11.599 11.0172 12.4886 12.2894 12.4886C13.5617 12.4886 14.6319 11.599 14.949 10.4088H19.0693C19.1621 10.4086 19.2539 10.39 19.3395 10.3539C19.4251 10.3179 19.5029 10.2651 19.5683 10.1986C19.6338 10.1322 19.6857 10.0534 19.721 9.96664C19.7563 9.87992 19.7744 9.78701 19.7742 9.69322C19.7739 9.50429 19.6995 9.3232 19.5674 9.18961C19.4353 9.05601 19.2562 8.98079 19.0693 8.98042H14.9503C14.6343 7.78988 13.5627 6.90201 12.2894 6.90201ZM12.2894 8.3304C13.0443 8.3304 13.6412 8.92992 13.6412 9.69322C13.6412 10.4565 13.0443 11.0602 12.2894 11.0602C11.5345 11.0602 10.9376 10.4565 10.9376 9.69322C10.9376 8.92992 11.5345 8.3304 12.2894 8.3304ZM6.80063 14.1834C5.52879 14.1834 4.45716 15.0722 4.13969 16.2619H0.709035C0.615821 16.2615 0.523456 16.2798 0.437267 16.3157C0.351078 16.3516 0.27277 16.4044 0.206858 16.471C0.140945 16.5377 0.0887328 16.6169 0.0532307 16.704 0.0177286 16.7912 -0.000360826 16.8846 5.45302e-06 16.9788C0.000365781 17.0726 0.0189913 17.1654 0.0548186 17.2519C0.0906459 17.3384 0.142973 17.417 0.208813 17.483C0.274653 17.5491 0.352715 17.6014 0.438544 17.6369C0.524372 17.6725 0.616285 17.6906 0.709035 17.6902H4.13831C4.45376 18.8828 5.52667 19.7742 6.80063 19.7742C8.07454 19.7742 9.14608 18.8828 9.46156 17.6902H19.0693C19.2559 17.6899 19.4348 17.6148 19.5669 17.4815C19.699 17.3483 19.7735 17.1675 19.7742 16.9788C19.7746 16.8849 19.7566 16.7919 19.7214 16.705C19.6861 16.6181 19.6343 16.5391 19.5688 16.4725C19.5034 16.4059 19.4255 16.353 19.3398 16.3169C19.2541 16.2807 19.1622 16.262 19.0693 16.2619H9.46018C9.14267 15.0723 8.07242 14.1834 6.80063 14.1834ZM6.80063 15.6118C7.55548 15.6118 8.15247 16.2155 8.15247 16.9788C8.15247 17.7421 7.55548 18.3458 6.80063 18.3458C6.04577 18.3458 5.44878 17.7421 5.44878 16.9788C5.44878 16.2155 6.04577 15.6118 6.80063 15.6118Z" fill="#0072BB"/>
+            </svg>
+            <span class="fitment-toggle-label">Show only products that fit my vehicle?</span>
+          </span>
+        </div>
+        <div class="fitment-toggle-buttons">
+          <label class="fitment-radio-option ${isVehicleSpecificActive ? 'active' : ''}" data-type="vehicle-specific">
+            <input type="radio" name="fitment-view" value="vehicle-specific" ${isVehicleSpecificActive ? 'checked' : ''}>
+            <span class="radio-option-text">Vehicle specific</span>
+          </label>
+          <label class="fitment-radio-option ${!isVehicleSpecificActive ? 'active' : ''}" data-type="show-all">
+            <input type="radio" name="fitment-view" value="show-all" ${!isVehicleSpecificActive ? 'checked' : ''}>
+            <span class="radio-option-text">Show all products</span>
+          </label>
+        </div>
+      `;
+
+      return toggle;
+    }
+
+    /* ---------- Attach Toggle Events ---------- */
+    function attachToggleEvents(toggle) {
+      const vehicleRadio = toggle.querySelector('[data-type="vehicle-specific"]');
+      const showAllRadio = toggle.querySelector('[data-type="show-all"]');
+      const vehicleInput = vehicleRadio.querySelector('input');
+      const showAllInput = showAllRadio.querySelector('input');
+
+      vehicleRadio.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.target.tagName === 'INPUT') return;
+
+        const vehicleData = getVehicleDataFromGarage();
+        if (vehicleData) {
+          setTimeout(() => {
+            const makes = window.__garageMakes || [];
+            const models = window.__garageModels || [];
+            const engines = window.__garageEngines || [];
+            const url = new URL(window.location.href);
+            const params = url.searchParams;
+            const productType = params.get('product-type');
+
+            params.delete('make');
+            params.delete('model');
+            params.delete('engine');
+            params.delete('year');
+            params.delete('show-all');
+            params.set('limit', '250');
+
+            if (vehicleData.type === 'registration') {
+              const carParts = vehicleData.rawCarName.split(' ');
+              if (carParts.length >= 4) {
+                params.set('make', carParts[0]);
+                params.set('model', carParts.slice(1, -2).join(' '));
+                params.set('engine', carParts[carParts.length - 2] + ' ' + carParts[carParts.length - 1]);
+                if (vehicleData.year) params.set('year', vehicleData.year);
+              }
+            } else {
+              params.set('make', makes[vehicleData.makeIndex]);
+              params.set('model', models[vehicleData.modelIndex]);
+              params.set('engine', engines[vehicleData.engineIndex]);
+              params.set('year', vehicleData.year || vehicleData.yearRange?.split('-')[0]?.trim());
+            }
+
+            if (productType) params.set('product-type', productType);
+
+            window.location.href = url.toString();
+          }, 100);
+        } else {
+          if (typeof window.partraHighlightYMM === 'function') {
+            window.partraHighlightYMM();
+          } else {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+          vehicleRadio.classList.add('active');
+          vehicleInput.checked = true;
+          showAllRadio.classList.remove('active');
+          showAllInput.checked = false;
+          setTimeout(function() {
+            if (typeof window.partraShowPlateError === 'function') {
+              window.partraShowPlateError();
+            }
+          }, 700);
+        }
+      });
+
+      showAllRadio.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.target.tagName === 'INPUT') return;
+
+        const url = new URL(window.location.href);
+        const params = url.searchParams;
+        const productType = params.get('product-type');
+
+        params.delete('make');
+        params.delete('model');
+        params.delete('engine');
+        params.delete('year');
+        params.delete('limit');
+        params.set('show-all', '1');
+
+        if (productType) params.set('product-type', productType);
+
+        window.location.href = url.toString();
+      });
+    }
+
+    /* ---------- INJECT FITMENT UI ---------- */
+    function injectFitmentUI() {
+      const collectionWrapper = document.querySelector(".collection-wrapper");
+      if (collectionWrapper) {
+        const toggle = createToggleElement();
+        collectionWrapper.insertBefore(toggle, collectionWrapper.firstChild);
+        attachToggleEvents(toggle);
+      }
+
+      const counterWrapper = document.querySelector(".collection-sort-paginate-counter-wrapper");
+      if (counterWrapper && shopByFitmentEnabled) {
+        const carFitment = createCarFitmentElement();
+        if (counterWrapper.children.length >= 1) {
+          counterWrapper.insertBefore(carFitment, counterWrapper.children[1]);
+        } else {
+          counterWrapper.appendChild(carFitment);
+        }
+      }
+    }
+
+    /* ---------- Create Car Fitment Element ---------- */
+    function createCarFitmentElement() {
+      const carFitmentContainer = document.createElement("div");
+      carFitmentContainer.className = "car-fitment-horizontal";
+
+      const title = document.createElement("div");
+      title.className = "car-fitment-title";
+      title.textContent = "Shop By Fitment";
+
+      const scrollContainer = document.createElement("div");
+      scrollContainer.className = "car-items-scroll-container";
+      scrollContainer.id = "carItemsScrollContainer";
+
+      carFitmentContainer.appendChild(title);
+      carFitmentContainer.appendChild(scrollContainer);
+
+      setTimeout(() => {
+        renderPositionButtons(scrollContainer, fitmentPositions);
+      }, 100);
+
+      return carFitmentContainer;
+    }
+
+    /* ---------- Render Position Buttons ---------- */
+    function renderPositionButtons(scrollContainer, positions) {
+      scrollContainer.innerHTML = '';
+
+      const currentSelections = new URLSearchParams(window.location.search)
+        .getAll('filter.p.m.filter.fitmentPosition')
+        .map(s => s.toLowerCase());
+
+      positions.forEach(function(position) {
+        position = position.trim();
+        if (!position) return;
+
+        const carItem = document.createElement("div");
+        carItem.className = "car-item-horizontal";
+        carItem.setAttribute("data-position", position);
+
+        if (currentSelections.includes(position.toLowerCase())) {
+          carItem.classList.add("active");
+        }
+
+        const imageContainer = document.createElement("div");
+        imageContainer.className = "car-image-container-horizontal";
+
+        const carImage = document.createElement("img");
+        carImage.src = "https://cdn.shopify.com/s/files/1/0949/9443/2370/files/Vector_6.svg?v=1770110977";
+        carImage.alt = position;
+        carImage.className = "car-silhouette-horizontal";
+
+        const triangleIndicator = document.createElement("div");
+        triangleIndicator.className = "position-indicator-triangle";
+
+        const positionName = document.createElement("div");
+        positionName.className = "car-position-name-horizontal";
+        positionName.textContent = position;
+
+        imageContainer.appendChild(carImage);
+        imageContainer.appendChild(triangleIndicator);
+        carItem.appendChild(imageContainer);
+        carItem.appendChild(positionName);
+
+        carItem.onclick = function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+
+          const url = new URL(window.location.href);
+          const params = url.searchParams;
+          const PARAM = 'filter.p.m.filter.fitmentPosition';
+          const current = params.getAll(PARAM).map(s => s.toLowerCase());
+          const posLower = position.toLowerCase();
+
+          params.delete(PARAM);
+
+          if (current.includes(posLower)) {
+            this.classList.remove('active');
+          } else {
+            params.set(PARAM, position);
+            this.classList.add('active');
+          }
+
+          if (params.has('make') && params.has('model') && params.has('engine')) {
+            if (!params.has('limit')) params.set('limit', '250');
+          }
+
+          window.location.href = url.toString();
+        };
+
+        scrollContainer.appendChild(carItem);
+      });
+    }
+
+    /* ---------- Initialize ---------- */
+    function initialize() {
+      injectFitmentUI();
+
+      document.addEventListener('vehicleFitmentPositionsReady', function(e) {
+        if (!shopByFitmentEnabled) return;
+        const scrollContainer = document.getElementById('carItemsScrollContainer');
+        if (scrollContainer) renderPositionButtons(scrollContainer, e.detail.positions);
+      });
+
+      if (shopByFitmentEnabled && window.__vehicleFitmentPositions) {
+        const scrollContainer = document.getElementById('carItemsScrollContainer');
+        if (scrollContainer) renderPositionButtons(scrollContainer, window.__vehicleFitmentPositions);
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initialize);
+    } else {
+      setTimeout(initialize, 100);
+    }
+
+  })();
+</script>
+{% schema %}
+{
+  "name": "Shop by Fitment",
+  "settings": [],
+  "presets": [
+    {
+    "name": "Shop by Fitment"
+    }
+  ]
+}
+{% endschema %}

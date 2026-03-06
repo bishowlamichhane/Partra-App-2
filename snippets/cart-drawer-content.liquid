@@ -1,0 +1,1130 @@
+
+
+<div
+  class="cart-drawer-content {% if cart.item_count == 0 %} empty-mini-cart{% endif %}"
+  data-section="ajax-cart-drawer"
+  data-cart-wrapper
+  {% if cart.item_count > 0 %}
+    data-item-count="{{ cart.item_count }}"
+    data-item-total="{{ cart.items_subtotal_price | money }}"
+  {% endif %}
+>
+  <div class="cart-drawer-content-header">
+    <h3 class="cart-drawer-heading">
+      <span> 
+        <svg width="37" height="37" viewBox="0 0 37 37" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M18.4509 0.369385C14.8827 0.369385 11.3946 1.42749 8.42775 3.40989C5.46088 5.39228 3.14849 8.20995 1.78299 11.5066C0.417485 14.8032 0.0602078 18.4307 0.756334 21.9303C1.45246 25.43 3.17072 28.6446 5.69384 31.1677C8.21695 33.6909 11.4316 35.4091 14.9313 36.1053C18.4309 36.8014 22.0584 36.4441 25.355 35.0786C28.6516 33.7131 31.4693 31.4007 33.4517 28.4338C35.4341 25.467 36.4922 21.9789 36.4922 18.4106C36.4863 13.6276 34.5837 9.04217 31.2015 5.66005C27.8194 2.27793 23.234 0.375269 18.4509 0.369385ZM15.2563 26.2453L8.58532 19.5744L11.1944 16.9282L15.2563 20.9901L25.7075 10.5389L28.3166 13.2221L15.2563 26.2453Z" fill="white"/>
+        </svg>
+      </span>
+     
+      {% if cart.item_count > 0 %}
+        <span data-cart-item-count>{{ 'sections.cart.items' | t: count: cart.item_count }} added to basket</span>
+        {% else %}
+         <span> Basket is Empty</span>
+      {% endif %}
+     
+    </h3>
+    {% render 'cart-shipping-bar' %}
+  </div>
+  {% if cart.item_count > 0 %}
+<div class="cart-drawer-content-body">
+ <div class="cart-drawer-shipping-bar">
+
+{% comment %}  {% endcomment %}
+
+
+{%- assign threshold = settings.free_shipping_threshold | default: 40 -%}
+{%- assign cart_total = cart.total_price | divided_by: 100.0 -%}
+{%- assign amount_needed = threshold | minus: cart_total | at_least: 0.0 | round: 2 -%}
+{%- assign percent = cart_total | times: 100 | divided_by: threshold | at_most: 100 -%}
+
+<div class="cart-progress-shipping "  >
+        <div class="cart-progress-row">
+              <span class="cart-progress-icon">
+                <svg width="27" height="18" viewBox="0 0 27 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <g clip-path="url(#clip0_299_7434)">
+                    <path d="M0.868942 9.26507L2.84043 8.87122L3.73944 6.09234C4.06022 5.10135 4.96336 4.43433 5.98146 4.43433H13.4365C13.7194 6.90193 15.7708 8.81475 18.2448 8.81475C19.1651 8.81475 20.0263 8.55077 20.7607 8.09197V13.8403C20.7607 14.4381 20.2878 14.9223 19.7055 14.9223H18.8739C18.8739 16.3813 17.7126 17.5671 16.2905 17.5671C14.8683 17.5671 13.7112 16.3806 13.7112 14.9223H7.24806C7.24806 16.3813 6.09091 17.5671 4.66874 17.5671C3.24657 17.5671 2.08942 16.3806 2.08942 14.9223H1.07201C0.489651 14.9223 0.0167408 14.4374 0.0167408 13.8403V10.3252C0.0167408 9.80998 0.375381 9.36389 0.869631 9.26437L0.868942 9.26507ZM16.2905 16.1738C16.9658 16.1738 17.5103 15.6112 17.5103 14.9231C17.5103 14.2349 16.9658 13.6723 16.2905 13.6723C15.6152 13.6723 15.0748 14.2349 15.0748 14.9231C15.0748 15.6112 15.6193 16.1738 16.2905 16.1738ZM7.50551 8.63759V5.82836H5.98146C5.55054 5.82836 5.17056 6.10999 5.03151 6.53419L4.35209 8.63759H7.50551ZM4.66874 16.1738C5.3399 16.1738 5.88853 15.6112 5.88853 14.9231C5.88853 14.2349 5.3399 13.6723 4.66874 13.6723C3.99758 13.6723 3.45308 14.2349 3.45308 14.9231C3.45308 15.6112 3.99758 16.1738 4.66874 16.1738Z" fill="#006EAB"/>
+                    <path d="M22.9036 11.6804H26.2636C26.6484 11.6804 26.9602 12.0002 26.9602 12.3947C26.9602 12.7893 26.6484 13.1091 26.2636 13.1091H22.9043C22.5195 13.1091 22.2077 12.7893 22.2077 12.3947C22.2077 12.0002 22.5195 11.6804 22.9043 11.6804H22.9036Z" fill="#00BADB"/>
+                    <path d="M22.9036 9.04771H25.4189C25.8037 9.04771 26.1155 9.36745 26.1155 9.76201C26.1155 10.1566 25.8037 10.4763 25.4189 10.4763H22.9036C22.5188 10.4763 22.207 10.1566 22.207 9.76201C22.207 9.36745 22.5188 9.04771 22.9036 9.04771Z" fill="#00BADB"/>
+                    <path d="M22.9037 6.41421H24.5744C24.9592 6.41421 25.271 6.73395 25.271 7.12851C25.271 7.52307 24.9592 7.84282 24.5744 7.84282H22.9037C22.5189 7.84282 22.2071 7.52307 22.2071 7.12851C22.2071 6.73395 22.5189 6.41421 22.9037 6.41421Z" fill="#00BADB"/>
+                    <path d="M14.6709 3.85132C14.6709 1.8291 16.2755 0.184502 18.247 0.184502C20.2185 0.184502 21.8231 1.8298 21.8231 3.85132C21.8231 5.87283 20.2185 7.51813 18.247 7.51813C16.2755 7.51813 14.6709 5.87283 14.6709 3.85132ZM18.7929 3.85132V1.94062C18.7929 1.63217 18.5485 1.3816 18.2477 1.3816C17.9469 1.3816 17.7018 1.63217 17.7018 1.94062V3.2923H16.8771C16.5763 3.2923 16.3319 3.54287 16.3319 3.85132C16.3319 4.15977 16.5763 4.41034 16.8771 4.41034H18.2477C18.5485 4.41034 18.7929 4.15977 18.7929 3.85132Z" fill="#00BADB"/>
+                    </g>
+                    <defs>
+                    <clipPath id="clip0_299_7434">
+                    <rect width="26.9441" height="17.3833" fill="white" transform="matrix(-1 0 0 1 26.9601 0.184502)"/>
+                    </clipPath>
+                    </defs>
+                    </svg>
+              </span>
+              <span class="cart-progress-label">
+                {%- if amount_needed == 0.0 -%}
+                  <span class="cart-progress-free">Yah! You have qualified for free delivery</span>
+                {%- else -%}
+                  You're only <span class="cart-progress-amount">£{{ amount_needed }}</span> away from <span class="cart-progress-free">FREE UK Next Day Delivery</span>
+                {%- endif -%}
+              </span>
+            </div>
+            <div class="cart-progress-bar-bg " >
+              <div class="cart-progress-bar-fill" style="width: {{ percent }}%;"></div>
+            </div>
+       </div>
+      </div>  
+
+
+
+      <div class="cart-drawer-content-item" data-cart-form>
+        <form
+          action="{{ routes.cart_url }}"
+          class="cart-form "
+          method="post"
+          id="cart"
+          data-cart-form
+        >
+          {% assign giftWrapProductStatus = false %}
+          {% for item in cart.items %}
+            {% liquid
+              assign isGiftWrapProduct = false
+              if item.product_id == settings.gift_wrap_product.id and settings.enable_gift_wrap
+                assign giftWrapProductStatus = true
+                assign isGiftWrapProduct = true
+              endif
+            %}
+            <div class="cart-item" data-variant="{{ item.variant.id }}" data-cart-item>
+            
+                <{% if item.image %}a href="{{ item.url }}" aria-label="{{ item.product.title | strip_html }}"{% else %}div{% endif %}
+                  tabindex="-1"
+                  class="cart-item-media {% if settings.image_border and item.image %} product-border-enabled {% endif %}"
+                >
+                  {% if item.image %}
+                    <div
+                      class="media"
+                      Style="--imageRatio:{{ 1 | divided_by: item.image.aspect_ratio | times: 100 | append: '%' }}"
+                    >
+                      {% render 'lazy-image', image: item.image,sizes:'[150]' %}
+                    </div>
+                  {% endif %}
+                </{% if item.image %}a{% else %}div{% endif %}>
+
+             <div class="cart-item-right-main-wrapper-outer  ">
+                  <div class="cart-item-details-main-wrapper">
+              <div class="cart-item-details cart-details-main">
+                <div class="cart-item-details-left">
+
+            
+            {% if item.product.metafields.custom.brand_logo %}
+                <div class="brand-image-wrapper  cart-drawer-brand-image-wrapper vendor vendor-lg">
+                  <img src="{{ item.product.metafields.custom.brand_logo | img_url: 'master' }}" alt="{{ item.vendor | escape }}">
+                </div>
+            {% elsif item.product.vendor %}
+                <p class="product-detail-item vendor vendor-lg ">
+                  {% if item != blank %}
+                    {{ item.product.vendor | strip_html }}
+                  {% else %}
+                    {{ 'onboarding.vendor' | t }}
+                  {% endif %}
+                </p>
+            {% endif %}
+                  <a href="{{ item.url }}" aria-label="{{ item.product.title | strip_html }}" class="product-title text-medium">
+                    {% if settings.product_card_title_style == 'bold' %}
+                      <strong>
+                    {% endif %}
+                      {{- item.product.title | strip_html -}}
+                    {% if settings.product_card_title_style == 'bold' %}
+                        </strong>
+                    {% endif %}
+                  </a>
+                  {% if item.product.has_only_default_variant == false
+                    or item.selling_plan_allocation != null
+                    or item.line_level_discount_allocations.size > 0
+                  %}
+                    <ul class="item-varient-title">
+                      {% comment %} {% unless item.product.has_only_default_variant %}
+                        {% for option in item.options_with_values %}
+                          <li>
+                            <span>{{ option.name }}</span> - <span>{{ option.value }}</span>
+                          </li>
+                        {% endfor %}
+                      {% endunless %} {% endcomment %}
+
+
+                      {% comment %}  {% endcomment %}
+                <!-- Updated Liquid Code -->
+                <dl class="variant_options">
+                  {% if item.product.variants.size > 1 %}
+                    {% assign product_selected = all_products[item.product.handle] %}
+
+                    <div class="variant-dropdown-wrapper">
+                      <!-- Dynamic label based on variant option name -->
+                      <dt class="variant-label">
+                        {% comment %} {% if item.variant.option1 and item.product.options[0] %}
+                          {{ item.product.options[0] }}
+                        {% else %}
+                          Variant
+                        {% endif %} {% endcomment %}
+                        Choose:
+                      </dt>
+                      <dd class="variant-select-wrapper">
+                        <select
+                          class="variant-select-cart"
+                          data-line-item-key="{{ item.key }}"
+                          data-quantity="{{ item.quantity }}"
+                          aria-label="Select {{ item.product.options[0] | default: 'variant' }}"
+                        >
+                          {% for variant in product_selected.variants %}
+                            <option
+                              value="{{ variant.id }}"
+                              {% if variant.id == item.variant.id %}selected{% endif %}
+                              {% unless variant.available %}disabled{% endunless %}
+                            >
+                              {{ variant.title }}
+                              {% unless variant.available %}
+                                - Sold Out
+                              {% endunless %}
+                            </option>
+                          {% endfor %}
+                        </select>
+                        {% comment %} <span class="variant-dropdown-icon" aria-hidden="true">
+                          <svg width="10" height="6" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                          </svg>
+                        </span> {% endcomment %}
+                      </dd>
+                    </div>
+
+                    <div class="loader-btn-cartdrawer hidden">
+                      <div class="loader-spinner"></div>
+                    </div>
+                  {% endif %}
+
+                  {%- for property in item.properties -%}
+                    {%- assign property_first_char = property.first | slice: 0 -%}
+                    {%- if property.last != blank and property_first_char != '_' -%}
+                      <div class="product-option">
+                        <dt>{{ property.first }}:</dt>
+                        <dd>{{ property.last }}</dd>
+                      </div>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </dl>
+
+                          <style>
+
+
+                          .variant_options {
+                            margin: 12px 0 0;
+                            padding: 0;
+                          }
+
+
+                          .variant-dropdown-wrapper {
+                            display: flex;
+                            align-items: center;
+                            gap: 10px;
+                            margin-bottom: 10px;
+                            flex-wrap: wrap;
+                          }
+
+
+                          .variant-label {
+                            font-size: 14px;
+                            font-weight: 600;
+                            color: #1a1a1a;
+                            margin: 0;
+                            min-width: 70px;
+                            text-transform: capitalize;
+                            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+                          }
+
+
+                          .variant-select-wrapper {
+                            position: relative;
+                            flex: 1;
+                            min-width: 130px;
+                            margin: 0;
+                          }
+
+                          .variant-select-cart {
+                            width: 100%;
+                            padding: 10px 36px 10px 14px;
+                            font-size: 14px;
+                            font-weight: 500;
+                            color: #1a1a1a;
+                            background-color: #fff;
+                            border: 1px solid #d1d5db;
+                            border-radius: 4px;
+                            cursor: pointer;
+                            appearance: none;
+                            -webkit-appearance: none;
+                            -moz-appearance: none;
+                            transition: all 0.2s ease;
+                            line-height: 1.5;
+                            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+                            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+                          }
+
+                          .variant-select-cart:hover {
+                            border-color: #0076be;
+                            box-shadow: 0 1px 3px rgba(0, 118, 190, 0.1);
+                          }
+
+                          .variant-select-cart:focus {
+                            outline: none;
+                            border-color: #0076be;
+                            box-shadow: 0 0 0 3px rgba(0, 118, 190, 0.1);
+                          }
+
+                          .variant-select-cart:disabled {
+                            background-color: #f9fafb;
+                            cursor: not-allowed;
+                            opacity: 0.6;
+                            border-color: #e5e7eb;
+                          }
+
+                          .variant-select-cart option:disabled {
+                            color: #9ca3af;
+                            font-style: italic;
+                          }
+
+                          .variant-dropdown-icon {
+                            position: absolute;
+                            right: 12px;
+                            top: 50%;
+                            transform: translateY(-50%);
+                            pointer-events: none;
+                            color: #0076be;
+                            transition: all 0.2s ease;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            width: 16px;
+                            height: 16px;
+                          }
+
+                          .variant-select-cart:hover + .variant-dropdown-icon {
+                            color: #005a94;
+                          }
+
+                          .variant-select-cart:focus + .variant-dropdown-icon {
+                            color: #005a94;
+                            transform: translateY(-50%) rotate(180deg);
+                          }
+
+                          .product-option {
+                            display: flex;
+                            gap: 6px;
+                            font-size: 13px;
+                            margin-bottom: 6px;
+                            flex-wrap: wrap;
+                            align-items: baseline;
+                          }
+
+                          .product-option dt {
+                            font-weight: 600;
+                            color: #4b5563;
+                            margin: 0;
+                          }
+
+                          .product-option dd {
+                            font-weight: 400;
+                            color: #1a1a1a;
+                            margin: 0;
+                          }
+
+                          .loader-btn-cartdrawer {
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            padding: 12px 0;
+                            margin-top: 8px;
+                          }
+
+                          .loader-btn-cartdrawer.hidden {
+                            display: none;
+                          }
+
+                          .loader-spinner {
+                            width: 22px;
+                            height: 22px;
+                            border: 3px solid #e5e7eb;
+                            border-top: 3px solid #0076be;
+                            border-radius: 50%;
+                            animation: spin 0.7s linear infinite;
+                          }
+
+                          @keyframes spin {
+                            0% { transform: rotate(0deg); }
+                            100% { transform: rotate(360deg); }
+                          }
+
+
+                          .cart-item.disabled {
+                            opacity: 0.6;
+                            pointer-events: none;
+                            position: relative;
+                          }
+
+                          .cart-item.disabled::after {
+                            content: '';
+                            position: absolute;
+                            top: 0;
+                            left: 0;
+                            right: 0;
+                            bottom: 0;
+                            background-color: rgba(255, 255, 255, 0.4);
+                            z-index: 1;
+                            backdrop-filter: blur(1px);
+                          }
+
+                          @media (max-width: 768px) {
+                            .variant-dropdown-wrapper {
+                              gap: 8px;
+                            }
+                            
+                            .variant-label {
+                              font-size: 13px;
+                              min-width: 65px;
+                            }
+                            
+                            .variant-select-cart {
+                              font-size: 13px;
+                              padding: 9px 34px 9px 12px;
+                            }
+                          }
+
+                          @media (max-width: 640px) {
+                            .variant-dropdown-wrapper {
+                              flex-direction: column;
+                              align-items: flex-start;
+                              gap: 6px;
+                            }
+                            
+                            .variant-label {
+                              min-width: auto;
+                            }
+                            
+                            .variant-select-wrapper {
+                              width: 100%;
+                              min-width: 100%;
+                            }
+                            
+                            .variant-select-cart {
+                              font-size: 14px;
+                              padding: 11px 38px 11px 14px;
+                            }
+                          }
+
+
+                          .variant-select-cart::-webkit-scrollbar {
+                            width: 8px;
+                          }
+
+                          .variant-select-cart::-webkit-scrollbar-track {
+                            background: #f3f4f6;
+                            border-radius: 4px;
+                          }
+
+                          .variant-select-cart::-webkit-scrollbar-thumb {
+                            background: #0076be;
+                            border-radius: 4px;
+                          }
+
+                          .variant-select-cart::-webkit-scrollbar-thumb:hover {
+                            background: #005a94;
+                          }
+
+
+                          .variant-select-cart:focus-visible {
+                            outline: 2px solid #0076be;
+                            outline-offset: 2px;
+                          }
+
+
+                          @keyframes iconRotate {
+                            from { transform: translateY(-50%) rotate(0deg); }
+                            to { transform: translateY(-50%) rotate(180deg); }
+                          }
+
+                          /* Print Styles */
+                          @media print {
+                            .loader-btn-cartdrawer,
+                            .variant-dropdown-icon {
+                              display: none;
+                            }
+                            
+                            .variant-select-cart {
+                              border: 1px solid #1a1a1a;
+                              padding-right: 12px;
+                            }
+                          }
+
+                          /* High contrast mode support */
+                          @media (prefers-contrast: high) {
+                            .variant-select-cart {
+                              border-width: 2px;
+                            }
+                            
+                            .variant-select-cart:focus {
+                              outline: 3px solid #0076be;
+                              outline-offset: 2px;
+                            }
+                          }
+
+                          /* Reduced motion support */
+                          @media (prefers-reduced-motion: reduce) {
+                            .variant-select-cart,
+                            .variant-dropdown-icon,
+                            .loader-spinner {
+                              transition: none;
+                              animation: none;
+                            }
+                            
+                            .variant-select-cart:focus + .variant-dropdown-icon {
+                              transform: translateY(-50%);
+                            }
+                          }
+                          </style>
+
+                      {% comment %}  {% endcomment %}
+                      {%- if item.selling_plan_allocation != null -%}
+                        <span>Plan</span> - <span>{{ item.selling_plan_allocation.selling_plan.name }}</span>
+                      {%- endif -%}
+                      {%- for property in item.properties -%}
+                        {%- assign property_first_char = property.first | slice: 0 -%}
+                        {%- if property.last != blank and property_first_char != '_' -%}
+                          <p class="product-variant-title text-xsmall">
+                            <span class="line-item-property">{{ property.first }} :</span>
+                            {%- if property.last contains '/uploads/' -%}
+                              <a
+                                class="unstyled-link line-item-property"
+                                href="{{ property.last }}"
+                                target="_blank"
+                                aria-label="{{ property.first }}"
+                              >
+                                {{ property.last | split: '/' | last }}
+                              </a>
+                            {%- else -%}
+                              {{ property.last }}
+                            {%- endif -%}
+                          </p>
+                        {%- endif -%}
+                      {%- endfor -%}
+                      {%- if item.line_level_discount_allocations.size > 0 -%}
+                        <li>
+                          {%- for discount in item.line_level_discount_allocations -%}
+                            <span class="product-discount">
+                              <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+                                <path fill-rule="evenodd" clip-rule="evenodd" d="M5.92896 0L12.1162 0.884384L13 7.07195L7.25466 12.817C7.13745 12.9342 6.9785 13 6.81276 13C6.64703 13 6.48808 12.9342 6.37086 12.817L0.183002 6.62944C0.065826 6.51224 0 6.35329 0 6.18756C0 6.02183 0.065826 5.86289 0.183002 5.74568L5.92896 0ZM7.69657 5.3038C7.81267 5.41986 7.9505 5.51191 8.10218 5.57471C8.25386 5.6375 8.41642 5.66981 8.58059 5.66978C8.74475 5.66975 8.90731 5.63739 9.05897 5.57454C9.21062 5.51169 9.34842 5.41959 9.46448 5.30349C9.58054 5.18739 9.6726 5.04957 9.7354 4.8979C9.7982 4.74623 9.8305 4.58367 9.83047 4.41951C9.83044 4.25535 9.79808 4.09281 9.73523 3.94116C9.67238 3.78951 9.58027 3.65172 9.46417 3.53566C9.34807 3.4196 9.21024 3.32755 9.05856 3.26476C8.90688 3.20196 8.74431 3.16966 8.58015 3.16969C8.2486 3.16975 7.93065 3.3015 7.69625 3.53597C7.46185 3.77044 7.3302 4.08842 7.33026 4.41995C7.33032 4.75149 7.46208 5.06942 7.69657 5.3038Z" fill="currentColor"></path>
+                              </svg>
+                              <span>{{ discount.discount_application.title }}</span
+                              ><span>(-{{ discount.amount | money }})</span>
+                            </span>
+                          {% endfor %}
+                        </li>
+                      {% endif %}
+                    </ul>
+                  {% endif %}
+
+                  {% comment %} unit price {% endcomment %}
+  
+                  <div class="cart-item-quantity-price unit-price-wrapper">
+                    <div class="product-price">
+                      {% if item.original_price != item.final_price %}
+                        <span class="actual-price-wrapper">
+                          <span class="actual-price">{{ item.final_price | money }}</span>
+                        </span>
+                        <span class="compare-price">
+                          <div class="qb-total-line-item" data-id="{{ item.key }}">{{ item.original_price | money }}</div>
+                        </span>
+                      {% else %}
+                        <span class="actual-price-wrapper">
+                          <span class="actual-price">{{ item.final_price | money }}</span>
+                        </span>
+                      {% endif %}
+                      
+                      {% if item.variant.available and item.unit_price_measurement %}
+                        <div class="product-unit-price">
+                          <span class="hidden">{{ 'products.product.price.unit_price' | t }}</span>
+                          {{ item.unit_price | money }}
+                          <span aria-hidden="true">/</span>
+                          <span class="hidden">&nbsp;/&nbsp;</span>
+                          {% if item.unit_price_measurement.reference_value != 1 %}
+                            {{ item.unit_price_measurement.reference_value }}
+                          {% endif %}
+                          {{ item.unit_price_measurement.reference_unit }}
+                        </div>
+                      {%- endif -%}
+                    </div>
+                  </div>
+                  {% comment %} end unit price  {% endcomment %}
+                                          
+                </div>
+                </div>
+                <div class="cart-item-details-right">
+                   {% comment %} quntity wrapper {% endcomment %}
+              <div class="quantity-wrapper">
+                      {% unless isGiftWrapProduct %}
+                    <div class="cart-item-quantity-wrapper" data-quantity-wrapper>
+                       {%- liquid
+                        assign has_qty_rules = false
+                        if item.variant.quantity_rule.increment > 1 or item.variant.quantity_rule.min > 1 or item.variant.quantity_rule.max != null
+                          assign has_qty_rules = true
+                        endif
+
+                        assign has_vol_pricing = false
+                        if item.variant.quantity_price_breaks.size > 0
+                          assign has_vol_pricing = true
+                        endif
+                      -%}
+                        {%- if has_qty_rules or has_vol_pricing -%}
+                          <div class="cart-quantity-information">
+                            <div class="cart-quantity-information-icon">
+                              <svg fill="currentColor" version="1.1" id="Layer_1" viewBox="0 0 512 512" xml:space="preserve">
+                              <g>
+                                <g>
+                                    <path d="M256,0C114.611,0,0,114.611,0,256s114.611,256,256,256s256-114.611,256-256S397.389,0,256,0z M256,486.4
+                                        C128.759,486.4,25.6,383.241,25.6,256S128.759,25.6,256,25.6c127.249,0,230.4,103.159,230.4,230.4S383.249,486.4,256,486.4z"/>
+                                </g>
+                                </g>
+                                <g>
+                                	<g>
+                                		<path d="M268.8,384V204.8c7.066,0,12.8-5.734,12.8-12.8s-5.734-12.8-12.8-12.8h-25.6c-7.066,0-12.8,5.734-12.8,12.8
+                                			s5.734,12.8,12.8,12.8V384c-7.066,0-12.8,5.734-12.8,12.8c0,7.066,5.734,12.8,12.8,12.8h25.6c7.066,0,12.8-5.734,12.8-12.8
+                                			C281.6,389.734,275.866,384,268.8,384z"/>
+                                	</g>
+                                </g>
+                                <g>
+                                	<g>
+                                		<circle cx="256" cy="128" r="25.6"/>
+                                	</g>
+                                </g>
+                                </svg>
+                            </div>
+                            <div class="parent-display">
+                            <span class="caption-large">
+                              {{- 'products.product.volume_pricing.title' | t -}}</span>
+                            
+                            <div class="quantity__rules caption">
+                              {%- if item.variant.quantity_rule.increment > 1 -%}
+                                <span class="divider">
+                                  {{-
+                                    'products.product.quantity.multiples_of'
+                                    | t: quantity: item.variant.quantity_rule.increment
+                                  -}}
+                                </span>
+                              {%- endif -%}
+                              {%- if item.variant.quantity_rule.min > 1 -%}
+                                <span class="divider">
+                                  {{-
+                                    'products.product.quantity.minimum_of'
+                                    | t: quantity: item.variant.quantity_rule.min
+                                  -}}
+                                </span>
+                              {%- endif -%}
+                              {%- if item.variant.quantity_rule.max != null -%}
+                                <span class="divider">
+                                  {{-
+                                    'products.product.quantity.maximum_of'
+                                    | t: quantity: item.variant.quantity_rule.max
+                                  -}}
+                                </span>
+                              {%- endif -%}
+                            </div>
+                            {%- if item.variant.quantity_price_breaks.size > 0 -%}
+                              <ul class="list-unstyled">
+                                  <li>
+                                    <span>{{ item.variant.quantity_rule.min }}+</span>
+                                    {%- assign price = item.variant.price | money_with_currency -%}
+                                    <span> {{ 'products.product.volume_pricing.each' | t: money: price }}</span>
+                                  </li>
+                                
+                                  {%- for price_break in item.variant.quantity_price_breaks -%}
+                                    {%- assign price = price_break.price | money_with_currency -%}
+                                <li>
+                                  <span>{{ price_break.minimum_quantity }}+</span><span data-text="{{ 'products.product.volume_pricing.each' | t: money: price }}">{{ 'products.product.volume_pricing.each' | t: money: price }}</span>
+                                </li>
+                                {% endfor %}
+                              </ul>
+                                        {% endif %}
+                          </div>
+                          </div>
+                                          {% endif %}
+                      <div class="product-quantity-inner xsmall-quantity">
+                        {% assign left_qty = item.variant.quantity_rule.max | minus: item.quantity %}
+                        <cart-item-quantity class="hidden" data-quantity="{{ item.quantity }}" data-max="{{ item.variant.quantity_rule.max }}" data-variant="{{ item.variant.id }}"></cart-item-quantity>
+                        <button
+                          type="button"
+                          class="quantity-button no-js-hidden quantity-down ajax-cart-update"
+                          data-quantity-decrement
+                          title="{{ 'products.product.quantity.decrease' | t }}"
+                        >
+                          <svg x="0px" y="0px" width="10px" height="10px" viewBox="0 0 14 14">
+                            <rect x="6" transform="matrix(6.123234e-17 -1 1 6.123234e-17 0 14)" width="2.1" height="14"></rect>
+                          </svg>
+                        </button>
+                        <input
+                          type="number"
+                          id="quantity-{{ forloop.index }}"
+                          class="quantity-input ajax-cart-update"
+                          name="updates[]"
+                          min="0"
+                          {% if item.variant.quantity_rule.max != null and left_qty > item.variant.quantity_rule.increment %}
+                            max="{{ left_qty }}"
+                          {% endif %}
+                          step="{{ item.variant.quantity_rule.increment }}"
+                          value="{{ item.quantity }}"
+                          data-previous-value="{{ item.quantity }}"
+                          data-quantity-input
+                          data-line="{{ forloop.index }}"
+                        >
+                        <button
+                          type="button"
+                          class="quantity-button no-js-hidden quantity-up ajax-cart-update"
+                          data-quantity-increment
+                          title="{{ 'products.product.quantity.increase' | t }}"
+                        >
+                          <svg x="0px" y="0px" width="10px" height="10px" viewBox="0 0 14 14">
+                            <polygon points="14,6 8,6 8,0 6,0 6,6 0,6 0,8 6,8 6,14 8,14 8,8 14,8 "></polygon>
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                  {% endunless %}
+                
+              </div>
+              {% comment %} end quantity wrapper {% endcomment %}
+
+
+                 {% comment %} price {% endcomment %}
+                {% if item.quantity > 1 %}
+
+  
+                  <div class="cart-item-quantity-price">
+                    <div class="product-price">
+                      {% if item.original_line_price != item.final_line_price %}
+                        <span class="actual-price-wrapper">
+                          <span class="actual-price">{{ item.final_line_price | money }}</span>
+                        </span>
+                        <span class="compare-price">
+                          <div class="qb-total-line-item" data-id="{{ item.key }}">{{ item.original_line_price | money }}</div>
+                        </span>
+                      {% else %}
+                        <span class="actual-price-wrapper">
+                          <span class="actual-price">{{ item.final_line_price | money }}</span>
+                        </span>
+                      {% endif %}
+                      
+                      {% if item.variant.available and item.unit_price_measurement %}
+                        <div class="product-unit-price">
+                          <span class="hidden">{{ 'products.product.price.unit_price' | t }}</span>
+                          {{ item.unit_price | money }}
+                          <span aria-hidden="true">/</span>
+                          <span class="hidden">&nbsp;/&nbsp;</span>
+                          {% if item.unit_price_measurement.reference_value != 1 %}
+                            {{ item.unit_price_measurement.reference_value }}
+                          {% endif %}
+                          {{ item.unit_price_measurement.reference_unit }}
+                        </div>
+                      {%- endif -%}
+                    </div>
+                  </div>
+                {% endif %}
+                  {% comment %} endprice  {% endcomment %}
+
+                  
+              
+
+             
+
+           
+                  <a class="btn-remove" data-line="{{ forloop.index }}" data-item-remove>
+                   <span class="text">Remove </span>
+                    <span class="svg-wrapper"><svg width="19" height="25" viewBox="0 0 19 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M9.44798 0.00482176H13.2894H13.2872C13.7456 -0.0171485 14.204 0.0365567 14.6492 0.158613C15.7512 0.593138 16.4807 1.75514 16.4697 3.04895C16.4697 3.56647 16.4719 3.84231 16.4741 3.88137C16.4741 3.91554 16.5005 3.93995 16.5292 3.93507C16.5997 3.93263 16.862 3.93019 17.3116 3.92775C17.9947 3.85939 18.6273 4.32566 18.8344 5.04826C19.0637 5.87093 18.6515 6.7424 17.9132 7.00119C17.6157 7.06466 17.3116 7.08908 17.0096 7.07687L9.45044 7.07931H1.88903C1.58709 7.09151 1.28516 7.0671 0.987606 7.00607C0.247093 6.74731 -0.167256 5.87337 0.0641794 5.05314C0.269142 4.32809 0.903878 3.86188 1.58707 3.92775C2.03666 3.93019 2.29672 3.93263 2.36944 3.93507H2.36724C2.3981 3.9424 2.42454 3.91555 2.42454 3.88381C2.42895 3.84475 2.42895 3.5689 2.42895 3.0514C2.41573 1.75515 3.1474 0.595576 4.2472 0.15862C4.69238 0.0365632 5.15082 -0.0171439 5.60923 0.00482891L9.44798 0.00482176ZM3.46633 3.93018H15.4443V3.93262C15.5016 3.93262 15.5501 3.88136 15.5501 3.81789V3.1612C15.5435 2.01144 14.6994 1.08622 13.6635 1.09354H5.24903C4.75095 1.08865 4.27268 1.30591 3.91786 1.69406C3.56523 2.08221 3.36468 2.60947 3.36247 3.16123V3.81791C3.36247 3.88138 3.41096 3.93265 3.46826 3.93265L3.46633 3.93018Z" fill="#B5B5B6"/>
+                      <path d="M1.87486 7.08237H16.9209C16.9606 7.08237 16.9915 7.11899 16.9893 7.16293C16.6212 12.4529 16.2686 17.4107 15.9292 22.0371C15.9116 22.5033 15.8344 22.9647 15.6956 23.4066C15.4642 24.0559 14.9793 24.5563 14.3755 24.7663C13.8642 24.903 13.3374 24.9592 12.8107 24.9299L5.44112 24.9225C4.70501 24.9396 4.00196 24.5735 3.54355 23.9339C3.16668 23.3919 2.96835 22.7255 2.97715 22.042C2.48788 15.6045 2.10439 10.6369 1.82669 7.1385C1.82449 7.1092 1.84653 7.08235 1.87297 7.08235L1.87486 7.08237ZM5.5157 9.69686V9.69442C5.5157 9.59189 5.44076 9.50645 5.346 9.50645H5.1807C5.08814 9.50645 5.011 9.59189 5.011 9.69442V21.9857C5.011 22.0907 5.08814 22.1737 5.1807 22.1737H5.346C5.44076 22.1737 5.5157 22.0907 5.5157 21.9857V9.69686ZM10.9836 9.68954V9.6871C10.9836 9.58945 10.9109 9.51133 10.8249 9.51133H10.6464C10.5582 9.51133 10.4877 9.58945 10.4877 9.6871V21.9784C10.4877 22.076 10.5582 22.1541 10.6464 22.1541H10.8249C10.9109 22.1541 10.9836 22.076 10.9836 21.9784V9.68954ZM8.3389 9.70419V9.70175C8.3389 9.59677 8.26176 9.51378 8.1692 9.51378H7.99288C7.90032 9.51378 7.82538 9.59677 7.82538 9.70175V21.9711C7.82538 22.0737 7.90032 22.1591 7.99288 22.1591H8.1692C8.26176 22.1591 8.3389 22.0737 8.3389 21.9711V9.70419ZM13.7715 9.69442V9.68954C13.7715 9.58945 13.6988 9.50889 13.6084 9.50889H13.4299C13.3396 9.50889 13.2646 9.58946 13.2646 9.68954V21.9783C13.2646 22.0784 13.3396 22.159 13.4299 22.159H13.6084C13.6988 22.159 13.7715 22.0784 13.7715 21.9783V9.69442Z" fill="#B5B5B6"/>
+                      </svg>
+                    </span>
+                  </a>
+          </div>
+            
+
+            </div>
+             
+               <div
+                      id="cartItemError-{{ forloop.index }}"
+                      class="cart-item-error error"
+                      style="display: none;"
+                      role="status"
+                    >
+                      <p class="form-message-title text-small">
+                        <span data-error-text></span>
+                      </p>
+                </div>
+                                          
+            </div>            
+            </div>
+
+
+            
+          {% endfor %}
+        </form>
+      <div class="popup-actions">
+        <a href="{{ routes.cart_url }}"  class="popup-view-cart button">View Basket</a>
+
+         {% comment %} <div class="popup-actions"> {% endcomment %}
+             <a id="continue-shopping" class="popup-continue button continue-shopping-btn"  data-side-drawer-close ><span class="svg-wrapper"><svg width="9" height="14" viewBox="0 0 9 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M0.456836 5.90347L6.20856 0.453888C6.84712 -0.151295 7.88246 -0.151295 8.52102 0.453888C8.8403 0.756479 8.99995 1.15161 8.99995 1.54821C8.99995 1.88753 8.8837 2.22684 8.64812 2.5074L5.06317 5.90347C4.45561 6.48369 4.45561 7.51338 5.06317 8.09506L8.64657 11.4897C9.15649 12.0978 9.11464 12.9835 8.52102 13.5461C7.88246 14.1513 6.84712 14.1513 6.20855 13.5461L0.456835 8.09506C-0.152279 7.51338 -0.152279 6.48368 0.456836 5.90347Z" fill="white"/>
+              </svg>
+              </span>Continue Shopping</a>
+         {% comment %} </div>  {% endcomment %}
+      </div>
+
+        {% comment %} cart-recommendation  {% endcomment %}
+         {% comment %} <div class="cart-recommandation-popup" >
+                <div class="cart-recommandation-popup-inner">
+                  <div class="cart-recommandation-product-items">
+                    {% for product in settings.popular_product_list %}
+                        {% if product.available %}
+                          <div class="cart-recommandation-product-item">
+                            {% render 'product-short-detail', cardProduct: product, showdiscountOff: false %}
+                          </div>
+                        {% endif %}
+                    {% endfor %}
+                  </div>
+                </div>
+          </div>  {% endcomment %}
+
+          <div class="cart-recommandation-popup" >
+              <div class="cart-recommandation-popup-inner">
+                      <div class="cart-recommandation-product-items">
+                            <div id="cart-drawer">
+                              <!-- Cart items here -->
+
+                                <div class="recently-viewed-section">
+                                  <h3 class="cart-drawer-header">Check out these</h3>
+                                  <div> 
+                                </div>
+                                  <div class="recommended-products"></div>
+                                
+                                </div>
+                            </div>
+                      </div>
+              </div>
+          </div>
+          {% comment %} </div> {% endcomment %}
+        {% comment %}end cart recommendation   {% endcomment %}
+
+     </div>
+  </div>
+            
+                                          
+    <div class="cart-drawer-content-footer">
+      <div class="cart-drawer-content-footer-inner" data-cart-footer>
+        <div class="cart-drawer-content-footer-info">
+          {% if settings.enable_cart_note %}
+            <details class="leave-order-note" data-cart-note-wrapper>
+              <summary class="order-note-head">
+                <span class="cart-drawer-instruction-note-text">
+                  <svg viewBox="0 0 16.6 16.4">
+                    <g >
+                      <path fill="currentColor" d="M10.71,16.4h-2.71c-2.66,0-4,0-5.12-.57-1-.5-1.79-1.29-2.3-2.27-.58-1.11-.58-2.43-.58-5.06v-.6c0-2.63,0-3.95.58-5.06.51-.98,1.3-1.77,2.3-2.27,1.12-.56,2.46-.56,5.12-.56h.61c2.66,0,4,0,5.12.56,1,.5,1.79,1.29,2.3,2.27.58,1.11.58,2.43.58,5.06v2.68c0,.27,0,.41,0,.54-.07,1.18-.54,2.32-1.34,3.19-.09.1-.18.19-.38.39-.19.19-.29.29-.39.38-.89.79-2.03,1.25-3.22,1.32-.13,0-.27,0-.54,0ZM8,1.4c-2.44,0-3.66,0-4.49.42-.73.37-1.31.94-1.69,1.66-.42.81-.42,2.02-.42,4.42v.6c0,2.4,0,3.61.42,4.42.37.72.95,1.29,1.69,1.66.83.42,2.05.42,4.49.42h2.64v-1.4c0-.92,0-1.43.25-1.9.21-.41.55-.75.97-.96.47-.24.99-.24,1.92-.24h1.43v-2.6c0-2.4,0-3.61-.42-4.42-.37-.72-.96-1.3-1.69-1.66-.83-.42-2.05-.42-4.49-.42h-.61ZM13.77,11.9c-.69,0-1.11,0-1.29.09-.15.08-.28.2-.36.35-.09.17-.09.6-.09,1.26v1.25c.56-.16,1.08-.44,1.51-.83.08-.08.17-.16.33-.32.17-.17.25-.25.33-.33.39-.42.67-.93.83-1.47h-1.27ZM6.02,11.15h-1.52c-.39,0-.7-.31-.7-.7s.31-.7.7-.7h1.52c.39,0,.7.31.7.7s-.31.7-.7.7ZM9.06,8.15h-4.56c-.39,0-.7-.31-.7-.7s.31-.7.7-.7h4.56c.39,0,.7.31.7.7s-.31.7-.7.7ZM10.58,5.15h-6.08c-.39,0-.7-.31-.7-.7s.31-.7.7-.7h6.08c.39,0,.7.31.7.7s-.31.7-.7.7Z"/>
+                    </g>
+                  </svg>
+                  <strong>{{ 'sections.cart.note_heading' | t }}</strong>
+                  </span>
+                <span class="order-note-icon">
+                  <svg width="12" viewBox="0 0 14 12" fill="none">
+                    <path class="handle" d="M8 1.5L12.5 6L8 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path>
+                  </svg>
+                </span>
+              </summary>
+              <div class="order-note-content">
+                <label for="cart-note-{{ section.id }}" class="hidden">{{ 'sections.cart.note' | t }}</label>
+                <textarea
+                  id="cart-note-{{ section.id }}"
+                  name="note"
+                  rows="4"
+                  cols="50"
+                  placeholder="{{ 'sections.cart.note' | t }}"
+                  form="cart"
+                  class="{% if settings.enable_input_shadow %} small-shadow-enabled{% endif %}"
+                  data-cart-note
+                >{{- cart.note -}}</textarea>
+              </div>
+            </details>
+          {% endif  %}
+          <div class="cart-drawer-content-footer-detail">
+            {% render 'cart-gift-wrap', giftWrapProductStatus: giftWrapProductStatus %}
+            <ul class="unstylish-ul cart-summary-price" data-cart-prices>
+              {%- if cart.cart_level_discount_applications.size > 0 -%}
+                {%- for discount in cart.cart_level_discount_applications -%}
+                  <li class="cart-summary-item cart-summary-discount">
+                    <span> {{ 'sections.cart.discount' | t }}({{ discount.title }}) </span
+                    ><span class="value">-{{ discount.total_allocated_amount | money }}</span>
+                  </li>
+                {%- endfor -%}
+              {% endif %}
+              <li class="cart-summary-item cart-summary-total">
+                <strong class="h5">Sub {{ 'sections.cart.total' | t }}:</strong
+                ><strong class="h5" data-cart-final-price>{{ cart.total_price | money }}</strong>
+              </li>
+            </ul>
+            
+          </div>
+        </div>
+        <div class="cart-btn-container">
+          {% assign isTermsAndCnd = false %}
+          {% if settings.enable_terms_and_conditions and settings.terms_and_conditions_text %}
+            {% assign isTermsAndCnd = true %}
+            <div class="terms-conditions-block">
+              <div class="checkbox-box">
+                <input
+                  type="checkbox"
+                  class="checkbox-input"
+                  name="terms-conditions"
+                  value=""
+                  id="cart-terms-conditions"
+                  data-cart-terms
+                >
+                <span class="checkbox-tick"></span>
+                <label for="cart-terms-conditions" title="terms-conditions">
+                  {{- settings.terms_and_conditions_text -}}
+                </label>
+              </div>
+            </div>
+          {% endif %}
+
+          
+          <div class="cart-btn-box">
+            <!-- <button
+              type="submit"
+              name="checkout"
+              id="cartCheckout"
+              form="cart"
+              class="checkout-btn button large-btn btn-block{% if settings.enable_button_shadow %} button-shadow{% endif %}"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 17 17" fill="none">
+                <path d="M2.5 7V15H14.5V7H2.5Z" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M5.5 4C5.5 2.34315 6.84315 1 8.5 1C10.1569 1 11.5 2.34315 11.5 4V7H5.5V4Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M8.5 11.5C8.77614 11.5 9 11.2761 9 11C9 10.7239 8.77614 10.5 8.5 10.5C8.22386 10.5 8 10.7239 8 11C8 11.2761 8.22386 11.5 8.5 11.5Z" fill="currentColor" stroke="currentColor"/>
+              </svg>
+              {{ 'sections.cart.checkout' | t }}
+            </button> -->
+          
+
+             <a href="/checkout"  class="popup-view-cart button btn">
+               <span class='cartdrawer-checkout-icon'> 
+                <svg width="15" height="20" viewBox="0 0 15 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <g clip-path="url(#clip0_368_2097)">
+                        <path d="M12.728 5.39075V7.36229H10.3066V6.49132C10.3066 6.16255 10.3066 5.79929 10.3066 5.40045C10.3066 3.7469 8.97982 2.40272 7.37809 2.47386C5.88405 2.53961 4.69216 3.80834 4.69216 5.36488C4.69216 5.75833 4.69216 6.11189 4.69321 6.4288V7.36229H2.27075V5.39075C2.2718 2.4135 4.6127 0 7.49937 0C10.386 0 12.728 2.4135 12.728 5.39075Z" fill="white"/>
+                        <path d="M12.8567 8.0123H2.14331C0.959783 8.0123 0 9.00184 0 10.2221V17.7913C0 19.0115 0.959783 20.0011 2.14331 20.0011H12.8567C14.0402 20.0011 15 19.0115 15 17.7913V10.2221C15 9.00184 14.0402 8.0123 12.8567 8.0123ZM8.32648 14.1382V16.2272C8.32648 16.6972 7.95637 17.0799 7.49948 17.0799C7.27156 17.0799 7.06454 16.985 6.91503 16.8298C6.76553 16.6757 6.67247 16.4633 6.67247 16.2272V14.1382C6.17167 13.8418 5.83502 13.2856 5.83502 12.6485C5.83502 11.701 6.58047 10.9335 7.49948 10.9335C8.41848 10.9335 9.16394 11.7021 9.16394 12.6485C9.16394 13.2856 8.82623 13.8418 8.32543 14.1382H8.32648Z" fill="white"/>
+                        </g>
+                        <defs>
+                        <clipPath id="clip0_368_2097">
+                        <rect width="15" height="20" fill="white"/>
+                        </clipPath>
+                        </defs>
+                   </svg>
+
+                </span>  
+               <span class='cartdrawer-checkout-title'> Checkout </span>
+            </a>
+                <div class="cart-payment-icon">
+                  {% comment %} <p class='pay-securly-icon'> Pay Securly </p> {% endcomment %}
+                  <ul class="unstylish-list list-payment">
+                    {%- for type in shop.enabled_payment_types -%}
+                      <li class="list-payment-item">
+                        {{ type | payment_type_svg_tag: class: 'icon' }}
+                      </li>
+                    {%- endfor -%}
+                  </ul>
+                </div> 
+        
+       </div>
+          
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="cart-drawer-content-body">
+      <div class="empty-card-box" data-cart-empty>
+        <span class="empty-card-icon">
+          <svg width="39" height="36" viewBox="0 0 39 36" fill="none">
+            <g clip-path="url(#clip0_1_7509)">
+            <path d="M38.9996 9.60571V9.59952C38.9984 9.5789 38.9967 9.5587 38.995 9.5389L38.9929 9.51127C38.9879 9.42344 38.9692 9.33437 38.9379 9.24324L38.9304 9.22056C38.8832 9.0717 38.8169 8.9583 38.7331 8.88077L38.6847 8.83294C38.2685 8.39666 37.8535 7.96038 37.4385 7.5241L37.4155 7.50019C37.0105 7.07463 36.6056 6.64907 36.1993 6.22351C35.7284 5.72909 35.2584 5.23508 34.7888 4.74149L34.7462 4.69695C33.8341 3.73821 32.891 2.74731 31.9622 1.77496C31.7491 1.54981 31.5389 1.32919 31.3282 1.10899C31.1155 0.886317 30.9024 0.663229 30.6905 0.439317C30.4157 0.149014 30.1521 0.0162339 29.8359 0.00798671H9.78599C9.69841 0.00798671 9.60623 0.0059249 9.5249 0.00427546C9.44691 0.00262601 9.36683 0.000976562 9.28841 0.000976562C9.11157 0.000976562 8.99187 0.0104609 8.93306 0.0294295C8.57646 0.144478 8.33747 0.400143 7.97586 0.787763C7.91246 0.855802 7.84948 0.92343 7.78484 0.991057C6.55486 2.2801 5.30571 3.59388 4.09784 4.86396L3.84884 5.12581C3.28829 5.71507 2.72773 6.30351 2.16717 6.89195L2.10211 6.95999C1.56657 7.52204 1.03104 8.08409 0.49551 8.64738L0.318668 8.83418C0.249849 8.90675 0.191458 8.98551 0.145162 9.06881L0.13682 9.08324C0.0504846 9.23169 0.00585694 9.39375 0.00585694 9.55375V31.8831C0.00585694 32.2266 0.00460569 32.5705 0.00293737 32.9149C1.78001e-05 33.5849 -0.00248469 34.2781 0.00543985 34.9548V35.0088C0.00543985 35.5272 0.482581 35.9989 1.00643 35.9989H36.4917C36.6527 35.9989 36.8137 35.9993 36.9747 35.9997C37.2846 36.0006 37.6053 36.0014 37.9215 35.9989H37.9932C38.517 35.9989 38.9942 35.5272 38.9942 35.0092V12.679C38.9942 12.3417 38.9954 12.004 38.9967 11.6663C38.9992 11.0395 39.0017 10.3921 38.995 9.75539V9.71127L38.9979 9.66715C38.9996 9.64364 39 9.62385 38.9992 9.60571H38.9996ZM5.85792 5.90558C6.83389 4.88087 7.84323 3.82151 8.83296 2.77865L9.58704 1.9865H27.3122C27.592 1.9865 27.8719 1.98774 28.1513 1.98897C28.4187 1.99021 28.686 1.99145 28.9534 1.99145H29.4222L31.9188 4.61695C32.383 5.10436 32.8472 5.59219 33.3115 6.07919L35.6776 8.56367L24.2462 8.56284L24.2103 8.55996C24.1916 8.55831 24.1745 8.55789 24.159 8.55831L24.1236 8.55996H24.0814L14.7659 8.55954C14.7505 8.55954 14.7322 8.56037 14.7105 8.56161L14.6433 8.56367H3.32624L5.85792 5.90558ZM23.0996 10.5471V19.2257L21.2019 18.2439C20.9734 18.1255 20.7448 18.0072 20.5162 17.8892C20.4449 17.8521 20.3744 17.815 20.3035 17.7779L20.2989 17.7754C20.1951 17.7206 20.0967 17.6686 19.9978 17.6187C19.9111 17.5758 19.6395 17.4418 19.4815 17.4492C19.2738 17.4583 19.1132 17.4987 18.9146 17.5923L18.8475 17.6286C18.7933 17.6579 18.7374 17.6863 18.6819 17.7144L18.6727 17.7189C18.6377 17.7367 18.6027 17.7544 18.5681 17.7729L18.5551 17.78C18.1539 17.9886 17.7543 18.1956 17.3548 18.4022L15.7674 19.2236V10.5475H23.0996V10.5471ZM36.9926 31.8827C36.9926 32.2386 36.9914 32.5949 36.9897 32.9511L36.9851 34.0188H2.00743V12.679C2.00743 12.3248 2.00868 11.9702 2.01035 11.6156L2.01452 10.5475H3.09434L13.7645 10.5471V20.8562C13.7645 21.2013 13.9601 21.5374 14.2625 21.7122C14.675 21.9518 15.1017 21.7992 15.3194 21.6871C16.0068 21.3304 16.6974 20.9729 17.3881 20.6154C17.9024 20.349 18.4162 20.083 18.9301 19.8166L19.4335 19.5556L20.8395 20.2838C21.5481 20.6508 22.2567 21.0178 22.9645 21.3848C23.0625 21.4343 23.1622 21.4863 23.2615 21.5378L23.2686 21.5415C23.3595 21.5889 23.4504 21.6359 23.5422 21.6825L23.5522 21.6875C23.7695 21.8001 24.1932 21.9526 24.6061 21.7131C24.9094 21.5374 25.1054 21.2009 25.1054 20.8562V10.5471H36.9922V31.8827H36.9926Z" fill="currentColor"></path>
+            <path d="M24.1407 6.41602H24.1386L24.1311 6.66343H24.1319L24.1407 6.41602Z" fill="currentColor"></path>
+            <path d="M24.1319 6.66357H24.1311L24.1232 6.91099L24.1319 6.66357Z" fill="currentColor"></path>
+            </g>
+          </svg>
+        </span>
+        <div class="empty-card-content">
+          <h2 class="empty-card-heading">{{ 'Your cart is empty' }}</h2>
+          <p class="empty-card-desc">{{ 'sections.cart.empty_description' | t }}</p>
+          <a
+              href="#"
+              class="unstyled-link button icon-btn right-icon{% if settings.enable_button_shadow %} button-shadow{% endif %}"
+              aria-label="{{ 'general.continue_shopping' | t }}"
+              data-side-drawer-close
+              <!-- onclick="event.preventDefault(); document.querySelector('[data-side-drawer-close]')?.click();" -->
+              {{ 'general.continue_shopping' | t }}
+          </a>
+
+        </div>
+      </div>
+    </div>
+  {%- endif -%}
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('input.quantity-input.ajax-cart-update').forEach(input => {
+      const max = parseInt(input.getAttribute('max'), 10);
+      const min = parseInt(input.getAttribute('min'), 10) || 0;
+      const step = parseInt(input.getAttribute('step'), 10) || 1;
+
+      input.addEventListener('input', function () {
+        let val = parseInt(this.value, 10);
+
+
+        if (isNaN(val)) {
+          this.value = min;
+          return;
+        }
+
+
+        if (max && val > max) {
+          this.value = max;
+        }
+
+
+        if (val < min) {
+          this.value = min;
+        }
+
+      
+        if ((val - min) % step !== 0) {
+          const corrected = min + Math.round((val - min) / step) * step;
+          this.value = Math.min(corrected, max);
+        }
+      });
+
+    
+      input.addEventListener('wheel', function (e) {
+        e.preventDefault();
+      });
+    });
+
+  
+    
+  });
+</script>
+
+{% comment %} variant uypdate {% endcomment %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  document.body.addEventListener("change", function (event) {
+    const select = event.target.closest(".variant-select-cart");
+    if (!select) return;
+
+    const newVariantId = select.value;
+    const lineItemKey = select.dataset.lineItemKey;
+    const quantity = parseInt(select.dataset.quantity, 10) || 1;
+
+    const wrapper = select.closest(".cart-item");
+    const section = select.closest("[data-cart-wrapper]");
+    
+
+    if (wrapper) {
+      wrapper.style.transition = "opacity 0.2s ease";
+      wrapper.style.opacity = "0.6";
+    }
+    select.disabled = true;
+
+
+    fetch("/cart/change.js", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        id: lineItemKey,
+        quantity: 0
+      })
+    })
+    .then(response => response.json())
+    .then(() => {
+
+      return fetch("/cart/add.js", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: newVariantId,
+          quantity: quantity
+        })
+      });
+    })
+    .then(response => response.json())
+    .then(() => {
+
+      return fetch("/?sections=ajax-cart-drawer,header")
+        .then(res => res.json());
+    })
+    .then(sections => {
+      // Update cart drawer content
+      const cartDrawer = document.querySelector("[data-cart-wrapper]");
+      if (cartDrawer && sections['ajax-cart-drawer']) {
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = sections['ajax-cart-drawer'];
+        const newContent = tempDiv.querySelector("[data-cart-wrapper]");
+        if (newContent) {
+          cartDrawer.innerHTML = newContent.innerHTML;
+        }
+      }
+
+      // Update header cart count if needed
+      if (sections['header']) {
+        const headerCartCount = document.querySelector(".header-cart-count");
+        if (headerCartCount) {
+          const tempDiv = document.createElement('div');
+          tempDiv.innerHTML = sections['header'];
+          const newCount = tempDiv.querySelector(".header-cart-count");
+          if (newCount) {
+            headerCartCount.textContent = newCount.textContent;
+          }
+        }
+      }
+
+      // Re-initialize cart functions
+      const cartDrawerBody = document.querySelector("[data-cart-drwaer-body]");
+      if (cartDrawerBody) {
+        if (typeof getQuantityElement === 'function') getQuantityElement(cartDrawerBody);
+        if (typeof getCartItemRemoveElements === 'function') getCartItemRemoveElements(cartDrawerBody);
+        if (typeof cartNoteUpdate === 'function') cartNoteUpdate(cartDrawerBody);
+        if (typeof cartGiftWrapElement === 'function') cartGiftWrapElement(cartDrawerBody);
+        if (typeof renderRecommendedForLastViewedProduct === 'function') renderRecommendedForLastViewedProduct();
+      }
+      
+      // Restore opacity smoothly
+      if (wrapper) {
+        wrapper.style.opacity = "1";
+      }
+    })
+    .catch(error => {
+      console.error("Variant change error:", error);
+      
+      // Restore UI on error
+      if (wrapper) {
+        wrapper.style.opacity = "1";
+      }
+      select.disabled = false;
+      
+      // Show user-friendly error message
+      const errorMsg = wrapper?.querySelector(".cart-item-error");
+      if (errorMsg) {
+        errorMsg.style.display = "block";
+        errorMsg.querySelector("[data-error-text]").textContent = "Unable to change variant. Please try again.";
+        setTimeout(() => {
+          errorMsg.style.display = "none";
+        }, 3000);
+      }
+    });
+  });
+});
+</script>

@@ -1,0 +1,51 @@
+<div class="desktop-feature-wrapper">
+  <div class='innner-desktop-feature-wrapper grid grid--4-col-desktop'>
+  {% for block in section.blocks %}
+    {% case block.type %}
+      {% when 'svg_text' %}
+        <div class=" grid__item content-item">
+          {% if block.settings.svg_image_desktop != blank %}
+            <div class="image-item">
+              <img src="{{ block.settings.svg_image_desktop | img_url:'master'}}">
+            </div>
+          {% endif %}
+      <div class='custom-block text-content-items'>
+          {% if block.settings.heading_desktop != blank %}
+            <div class="heading-wrapper">
+              <h2>{{ block.settings.heading_desktop }}</h2>
+            </div>
+          {% endif %}
+          {% if block.settings.sub_heading_desktop != blank %}
+            <div class="sub-heading-wrapper">
+              <span>{{ block.settings.sub_heading_desktop }}</span>
+            </div>
+          {% endif %}
+      </div>
+        </div>
+      {% when 'star_text' -%}
+        <div class="grid__item content-item">
+          <div class='svg-star-content'>
+          {% if block.settings.heading_star_desktop != blank %}
+            <div class="heading-wrapper">
+              <h2>{{ block.settings.heading_star_desktop }}</h2>
+            </div>
+          {% endif %}
+          {% if block.settings.svg_image_star_desktop != blank %}
+            <div class="custom-image image-item">
+              <img src="{{ block.settings.svg_image_star_desktop | img_url:'master'}}">
+            </div>
+          {% endif %}
+          <div class="svg-star">
+            <svg width="27" height="25" viewBox="0 0 27 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M26.0745 9.61765H16.0294L13.0373 0L9.83137 9.61765H0L7.90784 15.3882L4.91569 25.0059L13.0373 19.0216L20.9451 25.0059L17.9529 15.3882L26.0745 9.61765Z" fill="#00B67A"/>
+            </svg>
+          </div>
+          <div class="heading-wrapper">
+            <h2>{{ block.settings.sub_heading_star_desktop }}</h2>
+          </div>
+          </div>
+        </div>
+    {% endcase %}
+  {% endfor %}
+</div>
+</div>

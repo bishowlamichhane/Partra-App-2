@@ -1,0 +1,189 @@
+{% schema %}
+{
+  "name": "Track Order",
+  "settings": [
+    {
+      "type": "header",
+      "content":"Form Section"
+    },
+    {
+      "type": "text",
+      "id":"form_heading",
+      "label":"Heading",
+      "default":"TRACK YOUR ORDER"
+    },
+
+    {
+      "type":"text",
+      "id":"first_label",
+      "label":"First Label Text"
+    },
+    {
+      "type":"text",
+      "id":"second_label",
+      "label":"Second Label Text"
+    },
+    {
+      "type":"text",
+      "id":"button_text",
+      "label":"Button Text"
+    },
+    {
+      "type": "header",
+      "content":"Button Section"
+    },
+    {
+      "type": "text",
+      "id":"button_heading",
+      "label":"Heading",
+      "default":"TRACK YOUR ORDER"
+    },
+    {
+      "type":"text",
+      "id":"button_description",
+      "label":"Description"
+    },
+    {
+      "type":"text",
+      "id":"message_button",
+      "label":"Message Button Text"
+    },
+    {
+      "type": "url",
+      "id":"message_url",
+      "label":"Message Link"
+    },
+    {
+      "type":"text",
+      "id":"call_button",
+      "label":"Call Button Text"
+    },
+    {
+      "type": "url",
+      "id":"call_url",
+      "label":"Call Link"
+
+    },
+    {
+      "type":"text",
+      "id":"up_qsn",
+      "label":"Text Above Line",
+      "default":"Ask a question"
+
+    },
+    {
+      "type":"text",
+      "id":"lo_qsn",
+      "label":"Text Above Line",
+      "default":"Check out our FAQs"
+
+    },
+    {
+      "type": "url",
+      "id":"faq_url",
+      "label":"Link"
+    }
+
+  ],
+  "presets": [
+    {
+      "name":"Track Order"
+    }
+  ]
+}
+{% endschema %}
+
+<div class="container-md">
+  <div class="track-order-section">
+    <div class="row">
+      <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
+        <div class="form-section track-order ">
+          <h3 class="form-heading">{{ section.settings.form_heading }}</h3>
+
+         <form action="/apps/track" method="get" class="form track-form">
+            <div class="form-group">
+              <label for="custom-number">{{ section.settings.first_label }}</label>
+              <input
+                type="number"
+                id="custom-number"
+                name="contact[custom_number]"
+                required
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="custom-email">{{ section.settings.second_label }}</label>
+              <input
+                type="email"
+                id="custom-email"
+                name="contact[email]"
+                required
+              >
+            </div>
+
+            <button class="button btn-block medium-btn button-font-lg text-uppercase" type="submit">{{ section.settings.button_text }}</button>
+         </form>
+        </div>
+      </div>
+      <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
+        <div class="live-support button-call-section">
+          <div class="call-section-right">
+          <h3 class="button-section-heading">{{ section.settings.button_heading }}</h3>
+          <p class="button-section-description">{{ section.settings.button_description }}</p>
+          <div class="inside-button-container">
+            <button id="open-inbox" class="button medium-btn button-font-md text-uppercase">Chat now</button>
+
+            {% comment %} <a href="{{ section.settings.message_url }}" class="button medium-btn button-font-md text-uppercase">{{ section.settings.message_button }} </a> {% endcomment %}
+            <p class="mid-paragraph">Or call us on</p>
+            <a href="{{ section.settings.call_url }}" class="button medium-btn button-font-md text-uppercase">{{ section.settings.call_button }} </a>
+          </div>
+          </div>
+          
+          <div class="faq-and-text">
+            <p class="up-qsn-text">{{ section.settings.up_qsn }}</p>
+            <p class="light-btm-text">Have a question</p>
+            <a class="faq-link-text" href="{{ section.settings.faq_url }}"> {{ section.settings.lo_qsn }} </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+
+<script>
+  // Try to open the Shopify Inbox widget
+  function openShopifyInbox() {
+    const host = document.querySelector('inbox-online-store-chat#ShopifyChat')
+               || document.querySelector('inbox-online-store-chat');
+    if (!host) return false;
+
+    // Hint the component to open
+    host.setAttribute('is-open', 'true');
+
+    // Click the shadow toggle if closed
+    const root = host.shadowRoot;
+    if (!root) return true; // some themes hydrate later; attribute may be enough
+
+    const btn = root.querySelector('[data-spec="toggle-button"], .chat-toggle');
+    if (btn && btn.getAttribute('aria-expanded') === 'false') btn.click();
+    return true;
+  }
+
+  // Wait until the widget exists, then wire up your button
+  function whenInboxReady(cb) {
+    if (openShopifyInbox()) { /* widget present */ }
+    const obs = new MutationObserver(() => {
+      const host = document.querySelector('inbox-online-store-chat');
+      if (host && host.shadowRoot && host.shadowRoot.querySelector('[data-spec="toggle-button"], .chat-toggle')) {
+        obs.disconnect();
+        document.getElementById('open-inbox')?.addEventListener('click', openShopifyInbox);
+      }
+    });
+    obs.observe(document.documentElement, { childList: true, subtree: true });
+  }
+
+  whenInboxReady();
+</script>

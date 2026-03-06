@@ -1,0 +1,267 @@
+{% assign specification_data = product.metafields.custom.product_specification.value %}
+{% assign hazard_and_warning_data = product.metafields.custom.hazard_and_warning.value %}
+
+<div class="product-block product-block--tab">
+  {%- comment -%} Description Accordion {%- endcomment -%}
+  {% assign descBlock = section.blocks | where: 'type', 'custom-content' | first %}
+  {% if  product.content != blank %}
+    <details class="product_accordion" data-accordion-open open>
+      <summary>
+        <div class="icon-with-text">
+          {% if descBlock.settings.svg_icon != blank %}
+            {{ descBlock.settings.svg_icon }}
+          {% endif %}
+          {% if descBlock.settings.description_heading != blank %}
+            {{- descBlock.settings.description_heading -}}
+          {% else %}
+            Description
+          {% endif %}
+        </div>
+        {% render 'icons', icon: 'down-arrow' %}
+      </summary>
+      <div class="detail-expand rte">
+        {{
+          product.description
+          | replace: '<table', '<div class="table-responsive"><table'
+          | replace: '</table>', '</table></div>'
+          | replace: '<div> </div>', ''
+          | replace: '<div></div>', ''
+          | replace: '<p>&nbsp;</p>', ''
+          | replace: '<p> <p>', ''
+          | replace: '<p><p>', ''
+          | replace: '<div>', ''
+          | replace: '</div>', ''
+        }}
+      </div>
+    </details>
+  {% endif %}
+
+  {%- comment -%} Manual Accordions Without Loop {%- endcomment -%}
+  {% assign b = descBlock.settings %}
+
+  {% if b.text1 != blank or b.description1 != blank or b.svg_icon1 != blank %}
+    <details class="product_accordion product-description product-content-pdp" data-accordion-open open>
+      <summary>
+        <div class="icon-with-text">
+          {{ b.svg_icon1 }}
+          {{ b.text1 }}
+        </div>
+        {% render 'icons', icon: 'down-arrow' %}
+      </summary>
+      <div class="detail-expand rte description">
+        {{
+          b.description1
+          | replace: '<table', '<div class="table-responsive"><table '
+          | replace: '</table>', '</table></div>'
+        }}
+      </div>
+      <span class="product-content-pdp-read read-more">Read more</span>
+    </details>
+  {% endif %}
+
+  {% if b.text2 != blank or b.description2 != blank or b.svg_icon2 != blank %}
+    {% if specification_data != blank %}
+      <details class="product_accordion" data-accordion-open open>
+        <summary>
+          <div class="icon-with-text">
+            {{ b.svg_icon2 }}
+            {{ b.text2 }}
+          </div>
+          {% render 'icons', icon: 'down-arrow' %}
+        </summary>
+        <div class="detail-expand rte">
+          <table class="product-specs-pdp">
+            {% for data in specification_data %}
+              <tr>
+                <th>{{ data.type }}</th>
+                <td>{{ data.value }}</td>
+              </tr>
+            {% endfor %}
+          </table>
+        </div>
+      </details>
+    {% endif %}
+  {% endif %}
+
+  {% if b.text3 != blank or b.description3 != blank or b.svg_icon3 != blank %}
+    {% if hazard_and_warning_data != blank %}
+      <details class="product_accordion" data-accordion-open>
+        <summary>
+          <div class="icon-with-text">
+            {{ b.svg_icon3 }}
+            {{ b.text3 }}
+          </div>
+          {% render 'icons', icon: 'down-arrow' %}
+        </summary>
+        <div class="detail-expand rte">
+          {% if hazard_and_warning_data.image != blank %}
+            <div class="pdp-hazard-warning-img">
+              <img src="{{ hazard_and_warning_data.image | image_url }} " height="" width="" class="pdp-hazard-warning">
+            </div>
+          {% endif %}
+
+          {% if hazard_and_warning_data.link != blank %}
+            <a href="{{ hazard_and_warning_data.link }}" target="_blank" class="read-more">
+              View the safety data sheet
+            </a>
+          {% endif %}
+          {% comment %} {{ hazard_and_warning_data.link }} {% endcomment %}
+
+          {{
+            b.description3
+            | replace: '<table', '<div class="table-responsive"><table '
+            | replace: '</table>', '</table></div>'
+          }}
+        </div>
+      </details>
+    {% endif %}
+  {% endif %}
+
+  {% if b.text4 != blank or b.description4 != blank or b.svg_icon4 != blank %}
+    {% if b.description4 != blank %}
+      {% comment %} <details class="product_accordion product-delivery-returns product-content-pdp expanded" data-accordion-open>
+        <summary>
+          <div class="icon-with-text">
+            {{ b.svg_icon4 }}
+            {{ b.text4 }}
+          </div>
+          {% render 'icons', icon: 'down-arrow' %}
+        </summary>
+        <div class="detail-expand rte">
+          {{
+            b.description4
+            | replace: '<table', '<div class="table-responsive"><table '
+            | replace: '</table>', '</table></div>'
+            | replace: '<p> <p>', ''
+            | replace: '<p><strong> </strong></p>', ''
+          }}
+        </div>
+        {% comment %} <span class="delivery-shipping-read  product-content-pdp-read read-more">Read more</span> {% endcomment %}
+      </details> {% endcomment %}
+    {% endif %}
+  {% endif %}
+
+  {%- comment -%} Repeat for text3/text4/text5 if needed {%- endcomment -%}
+</div>
+
+{% javascript %}
+  // document.addEventListener('DOMContentLoaded', function () {
+  //   const sections = document.querySelectorAll('.product-content-pdp');
+
+  //   sections.forEach(function (section) {
+  //     const descriptionEl = section.querySelector('.detail-expand');
+  //     const contentWithDescClass = section.querySelector('.detail-expand.description'); // special case
+  //     const toggle = section.querySelector('.product-content-pdp-read');
+
+  //     if (!descriptionEl || !toggle) return;
+
+  //     // Helper: set initial button label
+  //     const setLabel = () => {
+  //       toggle.textContent = section.classList.contains('expanded') ? 'Read less' : 'Read more';
+  //     };
+
+  //     if (contentWithDescClass) {
+  //       // Apply word limit ONLY for .detail-expand.description
+  //       const wordCount = contentWithDescClass.textContent.trim().split(/\s+/).length;
+  //       const isSmallScreen = window.innerWidth <= 768;
+  //       const limit = isSmallScreen ? 35 : 80;
+
+  //       if (wordCount <= limit) {
+  //         // Short content: hide toggle and keep expanded
+  //         toggle.style.display = 'none';
+  //         section.classList.add('expanded');
+  //         return;
+  //       }
+
+  //       // Long content: enable toggle with label
+  //       setLabel();
+  //       toggle.addEventListener('click', function () {
+  //         section.classList.toggle('expanded');
+  //         setLabel();
+  //       });
+  //     } else {
+  //       // Normal behavior for sections with ONLY .detail-expand (no word counting)
+  //       setLabel();
+  //       toggle.addEventListener('click', function () {
+  //         section.classList.toggle('expanded');
+  //         setLabel();
+  //       });
+  //     }
+  //   });
+  // });
+  document.addEventListener('DOMContentLoaded', function () {
+  const sections = document.querySelectorAll('.product-content-pdp');
+
+  sections.forEach(function (section) {
+    const descriptionEl = section.querySelector('.detail-expand.description');
+    const toggle = section.querySelector('.product-content-pdp-read');
+
+    if (!descriptionEl || !toggle) return;
+
+    const setLabel = () => {
+      toggle.textContent = section.classList.contains('expanded') ? 'Read less' : 'Read more';
+    };
+
+    // Hide toggle if content is short
+    const wordCount = descriptionEl.textContent.trim().split(/\s+/).length;
+    const isSmallScreen = window.innerWidth <= 768;
+    const limit = isSmallScreen ? 35 : 80;
+
+    if (wordCount <= limit) {
+      toggle.style.display = 'none';
+      section.classList.add('expanded');
+      return;
+    }
+
+    setLabel();
+
+    toggle.addEventListener('click', function () {
+      section.classList.toggle('expanded');
+      setLabel();
+
+      // Force repaint for Safari/iOS fix
+      descriptionEl.style.webkitLineClamp = section.classList.contains('expanded') ? 'unset' : '5';
+      descriptionEl.style.display = 'none';
+      descriptionEl.offsetHeight; // trigger reflow
+      descriptionEl.style.display = '';
+    });
+  });
+});
+
+{% endjavascript %}
+
+{% comment %}
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('details.product-content-pdp').forEach(detailsEl => {
+      const readMore = detailsEl.querySelector('.product-content-pdp-read');
+      const content = detailsEl.querySelector('.detail-expand');
+      if (!readMore || !content) return;
+
+      // Count words in the content
+      const wordCount = content.textContent.trim().split(/\s+/).length;
+
+      const isSmallScreen = window.innerWidth <= 768; // adjust breakpoint
+      const limit = isSmallScreen ? 20 : 80;
+
+      if (wordCount <= limit) {
+        // Hide the toggle if content is short
+        readMore.style.display = 'none';
+        // Force expanded state
+        detailsEl.classList.add('expanded');
+        return;
+      }
+
+      if(readMore){
+      // Click handler: toggle class & update label
+      readMore.addEventListener('click', () => {
+        detailsEl.classList.toggle('expanded');
+        if (detailsEl.classList.contains('expanded')) {
+          readMore.textContent = 'Read less';
+        } else {
+          readMore.textContent = 'Read more';
+        }
+      });
+      }
+    });
+  });
+{% endcomment %}

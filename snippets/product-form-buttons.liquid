@@ -1,0 +1,96 @@
+{% liquid
+  assign preorder = false
+  if settings.enable_preorder and current_variant.inventory_policy == 'continue' and current_variant.inventory_quantity <= 0
+    assign preorder = true
+  endif
+%}
+
+{% assign stockValue = settings.low_inventory %}
+
+{% assign variant_cart_quantity = 0 %}
+{% for item in cart.items %}
+  {% if item.variant_id == current_variant.id %}
+    {% assign variant_cart_quantity = item.quantity %}
+  {% endif %}
+{% endfor %}
+
+<div class="pdp-action-wrapper">
+  {% comment %}
+    {% if stickyProduct %}
+      {{ quantitySelectorBlock }}
+    {% endif %}
+  {% endcomment %}
+  {% if source == 'sticky-product' %}
+    {% if settings.enable_terms_checkbox and settings.terms_conditions_text != blank %}
+      <div
+        class="terms-conditions-block"
+        data-terms-conditions
+        {% unless current_variant.available %}
+          style="display:none;"
+        {% endunless %}
+      >
+        <div class="checkbox-box">
+          <input
+            type="checkbox"
+            class="checkbox-input"
+            name="sticky-terms-conditions"
+            value=""
+            id="sticky-terms-conditions"
+            data-product-terms
+          >
+          <span class="checkbox-tick"></span>
+          <label class="filter-hand-icon" for="sticky-terms-conditions" title="terms-conditions">
+            {{- settings.terms_conditions_text -}}
+          </label>
+        </div>
+      </div>
+    {% endif %}
+  {% endif %}
+ 
+  <button
+    {% unless stickyProduct %}
+      id="AddToCart-{{ formid }}"
+    {% endunless %}
+    type="button"
+    name="add"
+     data-max="{{ current_variant.quantity_rule.max }}"
+    class="{% if stickyProduct %}medium-btn button{% else %} large-btn button{% endif %}{% if settings.enable_button_shadow %} button-shadow{% endif %}"
+    {% if stickyProduct %}
+      data-form="{{ formid }}"
+    {% endif %}
+    data-add-to-cart
+    {% if settings.Cart_type == 'drawer' %}
+      data-side-drawer-open
+    {% endif %}
+    {% if current_variant.available == false %}
+      disabled="true"
+      data-sold-out
+    {% endif %}
+    data-variant-id="{{ current_variant.id }}"
+
+    {% unless current_variant.available %}
+      disabled
+    {% elsif settings.enable_terms_checkbox and settings.terms_conditions_text != blank %}
+      disabled
+    {% endunless %}
+  >
+    {%- if current_variant == null -%}
+      <span>{{ 'products.product.unavailable' | t }}</span>
+    {%- else -%}
+      {%- unless current_variant.available -%}
+        <span>{{ 'products.product.sold_out' | t }}</span>
+      {%- else -%}
+        {%- if preorder -%}
+          <span>{{ 'products.product.preorder' | t }}</span>
+        {%- else -%}
+            <span>Add to Basket</span>
+        {%- endif -%}
+      {%- endunless -%}
+    {%- endif -%}
+  </button>
+  {% unless stickyProduct %}
+    {%- if block.settings.show_dynamic_checkout and current_variant.available -%}
+      {{ form | payment_button }}
+    {%- endif -%}
+  {% endunless %}
+</div>

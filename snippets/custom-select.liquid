@@ -1,0 +1,337 @@
+{% comment %}
+  Custom Select Component - No Label Version - FIXED WITH INDEX
+  Usage:
+  {% render 'custom-select',
+    id: 'make-selector',
+    name: 'make',
+    placeholder: 'Select Make',
+    options: shop.metafields.custom.vehicle_makes,
+    searchable: true,
+    class: 'fw-select-custom'
+  %}
+{% endcomment %}
+
+<style>
+  /* ===== CUSTOM SELECT COMPONENT - NO LABEL ===== */
+  .custom-select-wrapper {
+    position: relative;
+    width: 100%;
+    font-family: inherit;
+  }
+
+  .fw-select-ymm {
+    width:160px;
+      min-width: 160px;
+  }
+
+  .custom-select-container {
+    position: relative;
+    width: 100%;
+    user-select: none;
+  }
+
+  /* Trigger Button */
+  .custom-select-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-height:36px;
+    padding: 8px 14px;
+    background: var(--fw-select-bg, #ffffff);
+    border: 1px solid var(--fw-select-border, #d1d5db);
+    border-radius: var(--fw-border-radius, 4.4px);
+    color: var(--fw-text, #333333);
+    font-size: 14px;
+    line-height: 1.4;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+  }
+
+  .custom-select-trigger:hover {
+    border-color: #999;
+  }
+
+  .custom-select-trigger[aria-expanded="true"] {
+    border-color: #0072bb;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  .custom-select-trigger[aria-expanded="true"] .custom-select-arrow svg {
+    transform: rotate(180deg);
+  }
+
+  .custom-select-trigger-text {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .custom-select-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 8px;
+    transition: transform 0.2s ease;
+  }
+
+  .custom-select-arrow svg {
+    width: 12px;
+    height: 8px;
+    transition: transform 0.2s ease;
+  }
+
+  /* Dropdown */
+  .custom-select-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: 280px;
+    background: #ffffff;
+    border: 1px solid #0072bb;
+    border-top: none;
+    border-radius: 0 0 var(--fw-border-radius, 4.4px) var(--fw-border-radius, 4.4px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 50;
+      opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all 0.2s ease;
+    overflow: hidden;
+  }
+
+  .custom-select-trigger[aria-expanded="true"] + .custom-select-dropdown {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  /* Search Input */
+  .custom-select-search {
+    position: relative;
+    padding: 8px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .custom-select-search-input {
+    width: 100%;
+    padding: 8px 32px 8px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s ease;
+    box-sizing: border-box;
+  }
+
+  .custom-select-search-input:focus {
+    border-color: #0072bb;
+  }
+
+  .custom-select-search-icon {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #9ca3af;
+    pointer-events: none;
+  }
+
+  /* Options Container */
+  .custom-select-options {
+    max-height: 220px;
+    overflow-y: auto;
+    padding: 4px 0;
+  }
+
+  /* Custom Scrollbar */
+  .custom-select-options::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .custom-select-options::-webkit-scrollbar-track {
+    background: #f1f1f1;
+  }
+
+  .custom-select-options::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 3px;
+  }
+
+  .custom-select-options::-webkit-scrollbar-thumb:hover {
+    background: #555;
+  }
+
+  /* Options */
+  .custom-select-option {
+    padding: 10px 14px;
+    font-size: 14px;
+    color: #333;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    position: relative;
+  }
+
+  .custom-select-option:hover {
+    background-color: #f3f4f6;
+  }
+
+  .custom-select-option.selected {
+    background-color: #e5f0ff;
+    color: #0072bb;
+    font-weight: 500;
+  }
+
+  .custom-select-option.selected::after {
+    content: "✓";
+    float: right;
+    color: #0072bb;
+    font-weight: bold;
+    position: absolute;
+    right: 3px;
+  }
+
+  .custom-select-option.disabled {
+    color: #9ca3af;
+    cursor: not-allowed;
+    font-style: italic;
+  }
+
+  .custom-select-option.disabled:hover {
+    background-color: transparent;
+  }
+
+  /* Disabled State */
+  .custom-select-container.is-disabled .custom-select-trigger {
+    background-color: #f3f4f6;
+    border-color: #d1d5db;
+    color: #9ca3af;
+    cursor: not-allowed;
+    pointer-events: none;
+    opacity: 0.6;
+  }
+
+  /* Loading State */
+  .custom-select-container.is-loading .custom-select-trigger::after {
+    content: "";
+    width: 16px;
+    height: 16px;
+    border: 2px solid #f3f4f6;
+    border-top-color: #0072bb;
+    border-radius: 50%;
+    animation: custom-select-spinner 0.6s linear infinite;
+    margin-left: 8px;
+  }
+
+  @keyframes custom-select-spinner {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .custom-select-trigger {
+      min-height: 44px;
+      font-size: 16px;
+    }
+
+    .custom-select-dropdown {
+      max-height: 250px;
+    }
+
+    .custom-select-options {
+      max-height: 220px;
+    }
+  }
+</style>
+
+{% assign select_id = id | default: 'custom-select-' | append: section.id %}
+{% assign select_name = name | default: 'custom-select' %}
+{% assign select_placeholder = placeholder | default: 'Choose an option' %}
+{% assign is_searchable = searchable | default: true %}
+{% assign select_class = class | default: '' %}
+{% assign options_list = options | default: false %}
+
+<div class="custom-select-wrapper {{ select_class }}" data-select-id="{{ select_id }}">
+  <div class="custom-select-container" id="{{ select_id }}-container">
+    <!-- Hidden native select for form submission - FIXED: using forloop.index0 for value -->
+    <select
+      name="{{ select_name }}"
+      id="{{ select_id }}"
+      class="custom-select-native"
+      style="display: none;"
+    >
+      <option value="">{{ select_placeholder }}</option>
+      {% if options_list %}
+        {% for option in options_list %}
+          <!-- FIXED: Use forloop.index0 for value, option for display text -->
+          <option value="{{ forloop.index0 }}">{{ option }}</option>
+        {% endfor %}
+      {% endif %}
+    </select>
+
+    <!-- Custom select trigger -->
+    <div
+      class="custom-select-trigger"
+      tabindex="0"
+      role="button"
+      aria-expanded="false"
+      aria-haspopup="listbox"
+      data-placeholder="{{ select_placeholder | escape }}"
+    >
+      <span class="custom-select-trigger-text">{{ select_placeholder }}</span>
+      <span class="custom-select-arrow">
+        <svg width="7" height="4" viewBox="0 0 7 4" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g clip-path="url(#clip0_4_2)">
+          <path d="M6.78476 0.533812L3.6593 3.65908C3.63027 3.68813 3.5958 3.71118 3.55786 3.72691C3.51992 3.74264 3.47925 3.75073 3.43817 3.75073C3.3971 3.75073 3.35643 3.74264 3.31849 3.72691C3.28055 3.71118 3.24607 3.68813 3.21705 3.65908L0.0915933 0.533812C0.0329471 0.47517 0 0.395633 0 0.3127C0 0.229767 0.0329471 0.15023 0.0915933 0.0915876C0.15024 0.0329449 0.229781 0 0.312719 0C0.395658 0 0.475199 0.0329449 0.533845 0.0915876L3.43817 2.99613L6.3425 0.0915876C6.37154 0.0625507 6.40602 0.0395174 6.44396 0.0238027C6.4819 0.00808808 6.52256 0 6.56363 0C6.6047 0 6.64536 0.00808808 6.6833 0.0238027C6.72124 0.0395174 6.75572 0.0625507 6.78476 0.0915876C6.81379 0.120624 6.83683 0.155096 6.85254 0.193035C6.86826 0.230973 6.87635 0.271636 6.87635 0.3127C6.87635 0.353764 6.86826 0.394427 6.85254 0.432365C6.83683 0.470304 6.81379 0.504776 6.78476 0.533812Z" fill="#454B4C"/>
+          </g>
+          <defs>
+          <clipPath id="clip0_4_2">
+          <rect width="7" height="4" fill="white"/>
+          </clipPath>
+          </defs>
+        </svg>
+      </span>
+    </div>
+
+    <!-- Custom select dropdown -->
+    <div class="custom-select-dropdown">
+      {% if is_searchable %}
+        <div class="custom-select-search">
+          <input
+            type="text"
+            class="custom-select-search-input"
+            placeholder="Search..."
+            aria-label="Search options"
+          >
+          <span class="custom-select-search-icon">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M7.25 12.5C10.1495 12.5 12.5 10.1495 12.5 7.25C12.5 4.35051 10.1495 2 7.25 2C4.35051 2 2 4.35051 2 7.25C2 10.1495 4.35051 12.5 7.25 12.5Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M11 11L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </div>
+      {% endif %}
+
+      <div class="custom-select-options" role="listbox">
+        {% if options_list %}
+          {% for option in options_list %}
+            <div class="custom-select-option" data-value="{{ forloop.index0 }}" role="option">
+              {{ option }}
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="custom-select-option disabled" role="option">No options available</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,77 @@
+{%- for block in section.blocks -%}
+  {%- case block.type -%}
+    {% when 'tab_group' %}
+      <div class="product_tab">
+         {% if block.settings.title1 !=blank %}  <button class="tablinks" onclick="openTab(event, '{{ block.id }}-tab1')">{{ block.settings.title1 }}</button>{% endif %}
+     {% if block.settings.title2 !=blank %}   <button class="tablinks" onclick="openTab(event, '{{ block.id }}-tab2')">{{ block.settings.title2 }}</button> {% endif %}
+         {% if block.settings.title3 !=blank %}  <button class="tablinks" onclick="openTab(event, '{{ block.id }}-tab3')">{{ block.settings.title3 }}</button>{% endif %}
+         {% if block.settings.title4 !=blank %}  <button class="tablinks" onclick="openTab(event, '{{ block.id }}-tab4')">{{ block.settings.title4 }}</button>{% endif %}
+      </div>
+
+      <div id="{{ block.id }}-tab1" class="tabcontent">
+        
+
+        {{ product.description }}
+      </div>
+
+      <div id="{{ block.id }}-tab2" class="tabcontent" style="display: none;">
+        {{
+          block.settings.description2
+          | replace: '<table', '<div class="table-responsive"><table'
+          | replace: '</table>', '</table></div>'
+          | replace: '<p></p>', ''
+          | replace: '<p> </p>', ''
+        }}
+      </div>
+
+      <div id="{{ block.id }}-tab3" class="tabcontent" style="display: none;">
+        {% if block.settings.description3 != blank  %}
+        {{
+          block.settings.description3
+          | replace: '<table', '<div class="table-responsive"><table'
+          | replace: '</table>', '</table></div>'
+          | replace: '<p></p>', ''
+          | replace: '<p> </p>', ''
+        }}
+
+        
+        {% endif %}
+      </div>
+
+      <div id="{{ block.id }}-tab4" class="tabcontent" style="display: none;">
+        {{
+          block.settings.description4
+          | replace: '<table', '<div class="table-responsive"><table'
+          | replace: '</table>', '</table></div>'
+          | replace: '<p></p>', ''
+          | replace: '<p> </p>', ''
+        }}
+      </div>
+  {% endcase %}
+{%- endfor %}
+
+<script>
+  function openTab(evt, tabId) {
+    var i, tabcontent, tablinks;
+    tabcontent = document.getElementsByClassName("tabcontent");
+    for (i = 0; i < tabcontent.length; i++) {
+      tabcontent[i].style.display = "none";
+    }
+    tablinks = document.getElementsByClassName("tablinks");
+    for (i = 0; i < tablinks.length; i++) {
+      tablinks[i].classList.remove("active");
+    }
+    document.getElementById(tabId).style.display = "block";
+    evt.currentTarget.classList.add("active");
+  }
+
+
+  document.addEventListener("DOMContentLoaded", function() {
+    var firstTabButton = document.querySelector(".tablinks");
+    var firstTabContent = document.getElementsByClassName("tabcontent")[0];
+    if (firstTabButton && firstTabContent) {
+      firstTabButton.classList.add("active");
+      firstTabContent.style.display = "block";
+    }
+  });
+</script>

@@ -1,0 +1,110 @@
+{% if section.settings.full_width_content %}
+  {% assign hideDescriptionAndContent = true %}
+{% else %}
+  {% assign hideDescriptionAndContent = false %}
+{% endif %}
+{% assign show_query_form_block = false %}
+{%- for block in section.blocks -%}
+  {%- case block.type -%}
+    {% when 'query_form' %}
+      {% capture queryForm %}  
+        <div class="ask-question {% if section.settings.enable_sticky_product and block.settings.sticky_form and section.settings.sticky_type == 'stickyform' %} d-block d-xl-none{% endif %}">
+          <a
+            href="#productQueryForm"
+            class="variant-info hyperlink"
+            data-side-drawer-open
+          >
+            {% render 'icons', icon: 'question' %}
+            <span>{{ block.settings.title }}</span>
+          </a>
+          {%- liquid
+            if block.settings.title != blank
+              render 'product-query-form', block: block, formTrigger: false
+            endif
+          -%}
+        </div>
+      {% endcapture %}
+
+      {% liquid
+        if block.settings.is_query_form_with_share
+          assign show_query_form_block = true
+        endif
+      %}
+  {%- endcase -%}
+{%- endfor -%}
+
+{%- for block in section.blocks -%}
+  {%- case block.type -%}
+      {% comment %}
+        {%- when '@app' -%}
+        <div data-app-block-wrapper-desk>
+          {% render block %}
+        </div>
+      {% endcomment %}
+
+    {%- when 'title' -%}
+      {% liquid
+        assign tag = 'a'
+        if mainProduct
+          assign tag = 'h2'
+        endif
+      %}
+      <{{ tag }}
+        {% unless mainProduct %}
+          {%- if product == blank %}role="link" aria-disabled="true"{% else %}href="{{ product.url }}"{% endif -%}
+        {% endunless -%}
+        class="h2 product-heading heading-font"
+      >
+        {% liquid
+          if product != blank
+            echo product.title | strip_html
+          else
+            echo 'onboarding.product_title' | t
+          endif
+        -%}
+      </{{ tag }}>
+
+    {% when 'sku' %}
+      {% if current_variant.sku != blank %}
+        <p
+          class="product-detail-item sku{% if section.settings.enable_sticky_product and block.settings.sticky_form and section.settings.sticky_type == 'stickyform' %} d-block d-xl-none{% endif %}"
+          data-variant-sku
+          {{ block.shopify_attributes }}
+        >
+          Item number: {{ current_variant.sku }}
+        </p>
+      {% endif %}
+
+    {%- when 'vendor' -%}
+      {% if product.metafields.custom.brand_logo %}
+        <div class="brand-image-wrapper">
+          <img src="{{ product.metafields.custom.brand_logo | img_url: 'master' }}" alt="{{ product.vendor | escape }}">
+        </div>
+      {% elsif product.vendor %}
+        <p class="product-detail-item vendor {% if section.settings.enable_sticky_product and block.settings.sticky_form and section.settings.sticky_type == 'stickyform' %} d-block d-xl-none{% endif %}">
+          {% if product != blank %}
+            {{ product.vendor | strip_html }}
+          {% else %}
+            {{ 'onboarding.vendor' | t }}
+          {% endif %}
+        </p>
+      {% endif %}
+
+    {%- when 'text' -%}
+      {% if block.settings.text != blank %}
+        <p class="product-detail-item text{% if section.settings.enable_sticky_product and block.settings.sticky_form and section.settings.sticky_type == 'stickyform' %} d-block d-xl-none{% endif %}">
+          {{ block.settings.text }}
+        </p>
+      {% endif %}
+    {%- when 'rating' -%}
+      <div class="star-rating-wrapper">
+        <div
+          class="yotpo-widget-instance"
+          data-yotpo-instance-id="361637"
+          data-yotpo-product-id="{{product.id}}"
+          data-yotpo-cart-product-id="{{item.product.id}}"
+          data-yotpo-section-id="{{template.name}}"
+        ></div>
+      </div>
+  {% endcase %}
+{% endfor %}

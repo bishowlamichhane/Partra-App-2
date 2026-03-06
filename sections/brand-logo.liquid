@@ -1,0 +1,123 @@
+<div class="shop-by-brand-bg">
+  <div class="container">
+    <div class="header-brand ">
+      {% if section.settings.heading != blank %}
+        <h2 class="brand-section-header shop_by_title">
+          {{ section.settings.heading }}
+        </h2>
+      {% endif %}
+    </div>
+  </div>
+  <div class="outside-{{ section.settings.css_class }}">
+    <div class="container {{ section.settings.css_class }}">
+      <div class="inside{{ section.settings.css_class }}">
+        <div class="brandswiper swiper">
+          <div class="swiper-wrapper">
+            {% for block in section.blocks %}
+              <div class="swiper-slide">
+                {% if block.settings.image %}
+                  {% if block.settings.image_url != blank %}
+                    <a href="{{ block.settings.image_url }}">
+                      <img src="{{ block.settings.image | img_url: '480x' }}" alt="Brand Logo" loading="lazy">
+                    </a>
+                  {% else %}
+                    <img src="{{ block.settings.image | img_url: '480x' }}" alt="Brand Logo" loading="lazy">
+                  {% endif %}
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+
+          <div class="swiper-button-prev">
+          <svg width="10" height="14" viewBox="0 0 10 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M9.7727 2.21021C9.7727 2.67254 9.52884 3.10088 9.12473 3.34565L3.2163 6.94912L3.2163 7.04431L9.12473 10.6546C9.52884 10.8993 9.7727 11.3277 9.7727 11.79C9.77271 12.8575 8.56733 13.4966 7.64762 12.9186L0.854325 8.62168C0.464145 8.37691 0.227251 7.94857 0.227251 7.49304L0.22725 6.50718C0.22725 6.05165 0.464145 5.63011 0.854325 5.37855L7.64762 1.08157C8.56036 0.503659 9.7727 1.14277 9.7727 2.21021Z" fill="white"></path>
+</svg>
+          </div>
+          <div class="swiper-button-next">
+            <svg width="10" height="14" viewBox="0 0 10 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M0.227295 11.7899C0.227295 11.3276 0.471157 10.8992 0.875271 10.6545L6.7837 7.051V6.95582L0.875271 3.34554C0.471157 3.10078 0.227295 2.67244 0.227295 2.21011C0.227295 1.14266 1.43267 0.503558 2.35238 1.08147L9.14567 5.37845C9.53585 5.62321 9.77275 6.05155 9.77275 6.50708V7.49294C9.77275 7.94847 9.53585 8.37001 9.14567 8.62157L2.35238 12.9185C1.43964 13.4965 0.227295 12.8574 0.227295 11.7899Z" fill="white"></path>
+</svg>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const swiper = new Swiper('.brandswiper', {
+      loop: false,
+      spaceBetween: 5,
+      navigation: {
+        nextEl: '.swiper-button-next',
+        prevEl: '.swiper-button-prev'
+      },
+      breakpoints: {
+        320: {
+          slidesPerView: 5,
+          spaceBetween: 5
+        },
+        768: {
+          slidesPerView: 6,
+          spaceBetween: 20
+        },
+        1024: {
+          slidesPerView: 10,
+          spaceBetween: 20
+        }
+      }
+    });
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Images",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading"
+    },
+    {
+      "type": "text",
+      "id": "css_class",
+      "label": "CSS Class"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+
+  ],
+  "blocks": [
+    {
+      "type": "brand_image",
+      "name": "Brand Image",
+      "settings": [
+        {
+          "type": "header",
+          "content": "Brand Detail"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Brand Image"
+        },
+        {
+          "type": "url",
+          "id": "image_url",
+          "label": "Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Shop By Brand"
+    }
+  ]
+}
+{% endschema %}

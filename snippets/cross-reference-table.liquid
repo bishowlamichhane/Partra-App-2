@@ -1,0 +1,209 @@
+{% comment %}
+  Snippet: Cross Reference Table
+  Expected variables:
+  - title (String)
+  - items (Array of objects: { name, value })
+{% endcomment %}
+
+
+<style>
+.xref-container  {
+   padding: 8px 0px;
+   display: flex;
+   flex-direction: column;
+   height:400px;
+   max-height:400px;
+   overflow-y:auto;
+   gap: 10px;
+   border: 2px solid rgb(var(--borderColor));
+   border-radius: 10px;
+  }
+.xref-container h2{
+    font-family: 'Rubik', sans-serif;
+    font-weight: 600;
+    font-size: 20px;
+    letter-spacing: 1.6px;
+    line-height: 100%;
+    color: #000000;
+    padding: 10px 15px;
+}
+.xref-table-container {
+  overflow-x: auto;
+  background-color: #ffffff;
+  height:100%
+}
+
+.xref-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 400px;
+  border-radius: 10px;
+}
+
+.xref-table-header {
+  background-color: #2c3e50;
+  color: #ffffff;
+}
+
+.xref-header-row th {
+  padding: 16px 20px;
+  text-align: left;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  border-bottom: 2px solid #3498db;
+}
+
+.xref-col-name {
+  width: 40%;
+  border-right: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.xref-col-value {
+  width: 60%;
+}
+
+.xref-table-body tr {
+  border-bottom: 1px solid #ecf0f1;
+}
+
+.xref-table-body tr:hover {
+  background-color: #f8f9fa;
+}
+
+.xref-data-row td {
+  padding: 14px 20px;
+  color: #333333;
+  border: 0;
+}
+
+.xref-data-name, .xref-data-value {
+  letter-spacing: 1.4px;
+  font-weight: 400;
+  color: #000000;
+  border-right: 0;
+  line-height: 100%;
+  font-family: 'Rubik', sans-serif;
+  font-size:21px;
+}
+
+
+
+.xref-alt-row {
+  background-color: #f8f9f9;
+}
+
+.xref-duplicate-value {
+  position: relative;
+}
+
+.xref-duplicate-value:after {
+  content: "↻";
+  position: absolute;
+  right: 10px;
+  color: #e74c3c;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.xref-footer-note {
+  margin-top: 15px;
+  text-align: right;
+  font-size: 13px;
+  color: #7f8c8d;
+  font-style: italic;
+}
+</style>
+
+{% comment %}
+Params:
+- title
+- items
+- type: oem | cross | specs
+{% endcomment %}
+
+<div class="xref-container">
+
+  <div class="xref-table-container">
+  <h2>{{ title }}</h2>
+
+    <table class="xref-data-table">
+     
+
+      {% comment %} <tbody>
+        {% for item in items %}
+          {% assign row_mod = forloop.index0 | modulo: 2 %}
+
+        <tr class="xref-data-row {% if row_mod == 1 %}xref-alt-row{% endif %}">
+            <td class="xref-data-name">
+              {% if type == 'specs' %}
+                {{ item.criteriaAbbrDescription }}
+              {% else %}
+                {{ item.mfrName | remove: 'osm-' | strip }}
+              {% endif %}
+            </td>
+
+            <td class="xref-data-value">
+              {% if type == 'specs' %}
+                {{ item.formattedValue }}{% if item.criteriaUnit %} {{ item.criteriaUnit }}{% endif %}
+              {% else %}
+                {{ item.articleNumber }}
+              {% endif %}
+            </td>
+          </tr> 
+
+          
+        {% endfor %}
+      </tbody> {% endcomment %}
+
+      <tbody>
+
+        {% if type == 'cross' %}
+        
+        
+         {% for item in items %}
+              <tr class="xref-data-row">
+                <td class="xref-data-name">
+                  {{ item.mfrName | remove: 'ams-' | strip }}
+                </td>
+                <td class="xref-data-value" data-sku-cell>
+                  <span data-sku="{{ item.articleNumber | escape }}">{{ item.articleNumber }}</span>
+                </td>
+              </tr>
+            {% endfor %}
+        
+          
+     
+
+
+          
+        
+        {% else %}
+        
+          {% for item in items %}
+            {% assign row_mod = forloop.index0 | modulo: 2 %}
+            <tr class="xref-data-row {% if row_mod == 1 %}xref-alt-row{% endif %}">
+              <td class="xref-data-name">
+                {% if type == 'specs' %}
+                  {{ item.criteriaAbbrDescription }}
+                {% else %}
+                  {{ item.mfrName | remove: 'ams-' | strip }}
+                {% endif %}
+              </td>
+              <td class="xref-data-value">
+                {% if type == 'specs' %}
+                  {{ item.formattedValue }}{% if item.criteriaUnit %} {{ item.criteriaUnit }}{% endif %}
+                {% else %}
+                  {{ item.articleNumber }}
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        
+        {% endif %}
+        
+        </tbody>
+        
+    </table>
+  </div>
+
+</div>

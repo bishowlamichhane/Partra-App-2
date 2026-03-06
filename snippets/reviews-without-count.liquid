@@ -1,0 +1,73 @@
+{%- liquid 
+  if cardProduct.metafields.app--2519111--reviews.review_count
+     assign pr = cardProduct.metafields.app--2519111--reviews.review_count | plus: 0
+  endif   
+  if cardProduct.metafields.reviews.rating_count
+    assign pr = cardProduct.metafields.reviews.rating_count | plus: 1
+  endif
+  if cardProduct.metafields.reviews.rating.value.rating
+    assign avg_rating = cardProduct.metafields.reviews.rating.value.rating 
+  endif
+  if cardProduct.metafields.app--2519111--reviews.review_average_rating
+     assign avg_rating = cardProduct.metafields.app--2519111--reviews.review_average_rating
+  endif
+-%}
+{%- if pr > 0 and settings.product_rating -%}
+  <div
+    class="product-reviews-badge {% if block.settings.sticky_form and section.settings.sticky_type == 'stickyform' %} d-block d-md-none{% endif %}"
+    {{ block.shopify_attributes }}
+  >
+    {% liquid
+      assign productRating = avg_rating | floor
+      assign decimalProductRating = 0
+      assign decimal = avg_rating | modulo: 1
+      if decimal >= 0.3 and decimal <= 0.7
+        assign decimalProductRating = 0.5
+      endif
+    -%}
+    <ul class="unstylish-list star-rating">
+      {% for i in (1..5) %}
+        <li>
+          {% if i <= productRating %}
+            <svg class="fill-review" viewBox="0 0 380 362" width="15" height="19">
+              <path fill-rule="evenodd" fill="currentcolor"
+                d="m204.7 10.5l37.5 116.1l122-0.3c15.4 0 21.2 19.1 7.7 28.9l-97.5 70.5l37.9 115.9c4.9 14.8-12.9 26.5-24.6 16.5l-97.6-71.2l-98.6 71.9c-13.4 9.7-28.2-3.4-22.6-20.4l36.9-112.7l-98.8-71.5c-12.6-9.1-5.2-28.9 10.1-27.9l120.9 0.3l37.5-116.1c4.5-14.2 24.7-14.1 29.2 0z" />
+            </svg>
+          {% elsif productRating < i and decimalProductRating == 0.5 %}
+            <svg class="half-fill-review" viewBox="0 0 19.89 19.01">
+              <defs>
+                <style>.d {fill: #ddd;} .e {fill: currentcolor;}</style>
+              </defs>
+              <g />
+              <g>
+                <g>
+                  <g>
+                    <path
+                      class="e"
+                      d="M9.18,.56l-1.97,6.09-6.35-.02c-.8-.05-1.19,.99-.53,1.46l5.19,3.75-1.94,5.92c-.29,.89,.48,1.58,1.19,1.07l5.17-3.77V0c-.32,0-.65,.19-.76,.56Z"
+                    />
+                    <path
+                      class="d"
+                      d="M19.08,6.63l-6.4,.02L10.71,.56C10.59,.19,10.27,0,9.94,0V15.07h0l5.12,3.73c.61,.52,1.55-.09,1.29-.87l-1.99-6.08,5.12-3.7c.71-.51,.4-1.52-.4-1.52Z"
+                    />
+                  </g>
+                </g>
+              </g>
+            </svg>
+          {% else %}
+            <svg class="unfill-review" viewBox="0 0 380 362" width="20" height="19">
+              <path
+                fill-rule="evenodd"
+                fill="#ddd"
+                d="m204.7 10.5l37.5 116.1l122-0.3c15.4 0 21.2 19.1 7.7 28.9l-97.5 70.5l37.9 115.9c4.9 14.8-12.9 26.5-24.6 16.5l-97.6-71.2l-98.6 71.9c-13.4 9.7-28.2-3.4-22.6-20.4l36.9-112.7l-98.8-71.5c-12.6-9.1-5.2-28.9 10.1-27.9l120.9 0.3l37.5-116.1c4.5-14.2 24.7-14.1 29.2 0z"
+              />
+            </svg>
+          {% endif %}
+        </li>
+      {% endfor %}
+      <span>{{ pr }}</span>
+      <!-- Review
+      {%- if pr != 1 %}s{% endif %} -->
+    </ul>
+  </div>
+{% endif %}

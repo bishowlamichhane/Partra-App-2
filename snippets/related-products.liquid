@@ -1,0 +1,56 @@
+
+<div class="related-product-grid">
+  <h3>{{ section.settings.related_product_collection }}</h3>
+
+      <div
+          class="product-grid-wrapper{% if section.settings.collection_style != 'carousel' %} stacked view-{{  section.settings.grid_style }}{%  if section.settings.swipe_on_mobile%} enable-swipe{% endif %}{% else %} slider{% endif %}"
+          {% if section.settings.collection_style == 'carousel' %}
+          data-slideshow='{
+             "cellAlign":"left",
+             "contain": true,
+             "pageDots": {% if section.settings.slider_thumbnail == 'dots' %}true{% else %}false{% endif %},
+             "draggable": true,
+             "prevNextButtons": false,
+             "wrapAround":false,
+             "groupCells": true,
+             "cellSelector":".product-grid-box"
+             }'
+          {% else %}
+          data-grid
+          {% endif %}>
+          {% for product in section.settings.collection_grid.products limit: section.settings.products_to_show %}
+            {% assign aos_delay = forloop.index | times : 100 %}
+
+            <div class="{% if cardSize == 'large' %}card-size-large{% elsif cardSize == 'medium' %}card-size-medium{% elsif cardSize == 'small' %}card-size-small{% else %} card-size-default{% endif %} product-grid-box" >
+              {% liquid
+                capture placeholderIndex
+                cycle cycleGroup: '1', '2', '3', '4'
+                endcapture
+
+                render 'product-card-grid', section: section, cardProduct: product, showCount: true, comparePrice: true, unitPrice: true, cycleIndex: placeholderIndex, gridImageSize: section.settings.grid_image_size, quickViewtrue: true, compareTrue: true, aosDelay: aos_delay
+              %}
+            </div>
+          {% else %}
+
+            {% for i in (1..section.settings.products_to_show) %}
+              
+              {% liquid
+                capture placeholderIndex
+                  cycle cycleGroup: '1', '2', '3', '4'
+                endcapture
+
+                assign aos_delay = forloop.index | times : 100
+              %}
+              <div class="{% if cardSize == 'large' %}card-size-large{% elsif cardSize == 'medium' %}card-size-medium{% elsif cardSize == 'small' %}card-size-small{% else %} card-size-default{% endif %} product-grid-box" >
+                {% render 'product-card-grid', cycleIndex: placeholderIndex, gridImageSize: section.settings.grid_image_size, aosDelay: aos_delay %}
+              </div>
+            {% endfor %}
+          {% endfor %}
+          {% liquid
+            if section.settings.collection_style == 'carousel' and section.settings.slider_thumbnail == 'only-arrow'
+              render 'carousal-arrows', class: 'custom-navigation-button-icon'
+            endif
+          %}
+        </div>
+  </div>
+       

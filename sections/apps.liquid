@@ -1,0 +1,34 @@
+<div {% if section.settings.unique_id %} id="{{ section.settings.unique_id }}" {% endif %} class="{% if section.settings.include_margins %}container{% endif %}">
+  {%- for block in section.blocks -%}
+    {%- render block -%}
+  {%- endfor -%}
+</div>
+
+{% schema %}
+{
+  "name": "Apps",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "include_margins",
+      "label": "Include margins",
+      "default": true
+    },
+    {
+       "type": "text",
+      "id": "unique_id",
+      "label": "Unique ID",
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Apps"
+    }
+  ]
+}
+{% endschema %}

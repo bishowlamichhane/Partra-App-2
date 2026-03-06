@@ -1,0 +1,33 @@
+{% layout none %}
+{
+  "id": {{ product.id | json }},
+  "handle": {{ product.handle | json }},
+  "title": {{ product.title | json }},
+  "url": {{ product.url | json }},
+  "vendor": {{ product.vendor | json }},
+  "available": {{ product.available | json }},
+  "featured_image": {{ product.featured_image | json }},
+  "images": {{ product.images | json }},
+  "featured_media": {
+    "preview_image": {
+      "aspect_ratio": {{ product.featured_media.preview_image.aspect_ratio | json }},
+      "width": {{ product.featured_media.preview_image.width | json }},
+      "height": {{ product.featured_media.preview_image.height | json }}
+    }
+  },
+  "variants": [
+    {% for variant in product.variants %}
+    {
+      "id": {{ variant.id | json }},
+      "title": {{ variant.title | json }},
+      "price": {{ variant.price | json }},
+      "compare_at_price": {{ variant.compare_at_price | json }},
+      "available": {{ variant.available | json }},
+      "inventory_quantity": {{ variant.inventory_quantity | json }}
+    }{% unless forloop.last %},{% endunless %}
+    {% endfor %}
+  ],
+  "metafields": {
+    "brand_logo": {{ product.metafields.custom.brand_logo.value | json }}
+  }
+}

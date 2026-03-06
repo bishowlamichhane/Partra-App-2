@@ -1,0 +1,127 @@
+.blog-article-img {
+    border-radius: 0;
+    overflow: hidden;
+    position: relative;
+    width: 100%;
+    background: rgb(var(--background));
+}
+.blog-article-img .media {
+    --imageRatio: 27.5% !important;
+}
+
+.blog-article-heading {
+    margin-bottom: 28px;
+}
+
+.blog-article-desc p {
+    margin-bottom: 15px;
+}
+
+.blog-article-social-icon .social-icons__list {
+    padding: 0;
+    list-style: none;
+    margin: 0;
+}
+
+.blog-article-social-icon {
+    border-top: 1px solid rgb(var(--borderColor));
+    border-bottom: 1px solid rgb(var(--borderColor));
+    padding: 20px 0;
+    margin: 30px 0;
+    display: flex;
+    align-items: center;
+}
+
+.blog-article-social-icon p {
+    margin: 0;
+    font-size: var(--mediumText);
+    font-weight: var(--headingFontWeight);
+    margin-right: 20px;
+}
+
+.blog-article-comment {
+    display: flex;
+    flex-wrap: wrap;
+    background: rgb(var(--alternateBackground));
+    padding: 15px;
+    border-radius: 10px;
+    margin: 0 0 10px 0;
+}
+
+.blog-article-comments-heading {
+    padding-bottom: 10px;
+}
+
+.comment-content-text p {
+    margin-bottom: 10px;
+}
+
+.comment-content-text .comment-date {
+    font-size: var(--smallText);
+}
+
+.comment-form {
+    margin-top: 30px;
+}
+
+
+.blog-article-content .blog-excerpt-meta {
+    padding-bottom: 40px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.blog-article-content .blog-excerpt-meta .publisher-name {
+    padding-right: 12px;
+}
+
+@media screen and (min-width:768px) {
+    .input-fields-column {
+        column-count: 2;
+    }
+}
+
+@media screen and (min-width:1200px) {
+    .comment-form {
+        margin-top: 50px;
+    }
+}
+
+.blog-details-sec {
+    background: #fcfcfc;
+    padding: 20px 10px;
+    margin-top: -150px;
+    position: relative;
+    z-index: 1;         
+}
+.blog-article-content-wrapper {
+    padding: 0 60px;
+}
+
+@media (max-width: 990px) {
+    .blog-details-sec {
+        margin-top: -50px;
+    }
+    .blog-article-content-wrapper {
+         padding: 0;
+    }       
+}
+
+@media (max-width: 767px) {
+    .blog-article-heading {
+        margin-bottom: 20px;    
+    }
+    .blog-details-sec {
+        padding: 10px;
+    }
+    .blog-article-img{
+        max-width: 96%;
+        margin: 0 auto;
+        border-radius: 4px;
+        height: 140px;
+    }   
+    .blog-article-content .blog-excerpt-meta {
+      padding-bottom: 10px;
+    }
+}
+

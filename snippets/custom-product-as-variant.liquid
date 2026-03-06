@@ -1,0 +1,98 @@
+{% assign color_product_list_group = product.metafields.custom.color_product_list.value %}
+{% assign size_product_list_group = product.metafields.custom.size_product_list.value %}
+{% assign finish_product_list_group = product.metafields.custom.finish_product_list.value %}
+{% assign current_handle = product.handle %}
+
+<!-- COLOR SWATCHES -->
+{% if color_product_list_group != blank %}
+  <div class="product-attribute-group color-list-product-groups">
+    <fieldset class="color-item-product-group color-item-pg-style-product-img">
+      <legend class="product-swatch-main-title">Colour:</legend>
+      <div class="color-list-products-group">
+        {% for item in color_product_list_group.product_list.value %}
+          {% assign swatch_color_details = item.metafields.custom.swatch_color_detail.value %}
+          <div class="color-prg-item parent-is-color-active">
+            <a
+              href="{{ item.url | default: '#' }}"
+              class="color-prg-item--link {% if item.handle == current_handle %}is-color-active{% endif %}"
+              data-title="{{ item.title | escape }}"
+              data-image="{{ item.image_url }}"
+            >
+              {% if swatch_color_details.hex_color != blank %}
+                <span
+                  class="color-label-box"
+                  style="display: block; background-color:{{ swatch_color_details.hex_color }};"
+                >
+                  &nbsp;
+                </span>
+              {% else %}
+                <span class="color-label">{{ swatch_color_details.name }}</span>
+              {% endif %}
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+    </fieldset>
+  </div>
+{% endif %}
+
+<!-- SIZE OPTIONS -->
+{% if size_product_list_group != blank %}
+  <div class="product-attribute-group size-list-product-groups">
+    <fieldset class="size-item-product-group size-item-pg-style">
+      <legend class="product-swatch-main-title">Size:</legend>
+      <div class="size-list-products-group">
+        {% for item in size_product_list_group.product_list.value %}
+          {% assign swatch_size_details = item.metafields.custom.swatch_size_detail.value %}
+          <div class="size-prg-item">
+            <a
+              href="{{ item.url | default: '#' }}"
+              class="size-prg-item--link {% if item.handle == current_handle %}is-size-active{% endif %}"
+              data-title="{{ item.title | escape }}"
+              data-image="{{ item.image_url }}"
+            >
+              {% if swatch_size_details.title != blank %}
+               {% comment %} <img src="{{ swatch_size_details.image | image_url }}" alt="{{ swatch_size_details.title }}" height="" width="" />
+              {% else %} {% endcomment %}
+                <span class="size-label">{{ swatch_size_details.title }}</span>
+              {% endif %}
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+    </fieldset>
+  </div>
+{% endif %}
+
+<!-- FINISH OPTIONS -->
+{% if finish_product_list_group != blank %}
+  <div class="product-attribute-group finish-list-product-groups">
+    <fieldset class="finish-item-product-group finish-item-pg-style">
+      <legend class="product-swatch-main-title">Finish:</legend>
+      <div class="finish-list-products-group">
+        {% for item in finish_product_list_group.product_list.value %}
+          {% assign swatch_finish_details = item.metafields.custom.swatch_finish_detail.value %}
+         
+          {% if  swatch_finish_details != blank and swatch_finish_details != "null" %}
+          <div class="finish-prg-item" >
+            <a
+              href="{{ item.url | default: '#' }}"
+              class="finish-prg-item--link {% if item.handle == current_handle %}is-finish-active{% endif %}"
+              data-title="{{ item.title | escape }}"
+              data-image="{{ item.image_url }}"
+            >
+              {% if swatch_finish_details.title != blank %}
+               {% comment %} <img src="{{ swatch_finish_details.image | image_url }}" alt="{{ swatch_finish_details.title }}" class="finish-label" height="" width="" />
+              {% else %} {% endcomment %}
+                <span class="finish-label">{{ swatch_finish_details.title }}</span>
+              {% endif %}
+            </a>
+          </div>
+        {% endif %}
+        {% endfor %}
+      </div>
+    </fieldset>
+  </div>
+{% endif %}
+
+

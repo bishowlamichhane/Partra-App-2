@@ -1,0 +1,111 @@
+{%liquid 
+  if settings.enable_animation 
+assign aosAnimation = 'data-aos="zoom-in"'
+else
+assign aosAnimation =''
+endif
+%}
+
+<div class="{{ class }} blog-item" {{ block.shopify_attributes }} {% if section.settings.blog_style != 'carousel' %}{{ aosAnimation }} {% endif %}>
+  <div class="blog-item-inner">
+  
+  {% if article.image or article_image %}
+    <a
+      {% if article != blank %}
+        href="{{ article.url }}"
+      {% endif -%}
+      class="blog-item-image-container img-zoom"
+      aria-label="{{ article.title }}"
+    >
+    
+      <div class="media" Style="--imageRatio:{{ postImageRatio }}">
+        {% if article.image %}
+          {% render 'lazy-image', image: article.image %}
+        {% else %}
+          {{ placeholder_image | placeholder_svg_tag: 'blog-placeholder-svg' }}
+        {% endif %}
+      </div>
+      {% if article.comments_count > 0 and blog.comments_enabled? and section.settings.show_comment_count %}
+        <div class="article-comments">
+          {% render 'icons', icon: 'comment' %}
+          {{ article.comments_count | prepend: '0' | slice: -2, 2 }}
+        </div>
+      {% endif %}
+      
+     
+    </a>
+  {% else %}
+    <a class="blog-item-image-container img-zoom">
+      <div class="media" Style="--imageRatio:{{ postImageRatio }}">
+        {{ placeholder_image | placeholder_svg_tag: 'blog-placeholder-svg' }}
+      </div>
+    </a>
+  {% endif %}
+  <div class="blog-item-content">
+    {% capture postContent %}
+      {% unless  section.settings.show_author == blank and section.settings.show_date == blank %} 
+        {% if article != blank or search_show_author or search_show_date and section.settings.show_author or section.settings.show_date %}
+          <div class="blog-excerpt-meta">
+            {% if search_show_author or article != blank and section.settings.show_author %}
+              <span class="blog-excerpt-meta-item publisher-name">{{ article.author }}</span>
+            {% endif %}
+            {% if section.settings.show_date or search_show_date %}
+              {% if article != blank %}
+                <span class="blog-excerpt-meta-item date">
+                  {% comment %} <span class="blog-excerpt-meta-item-text"> Published by </span> {% endcomment %}
+                 
+                <span class="blog-excerpt-meta-item-date">{{ article.published_at | date: "%B %d, %Y" }} </span>
+                  </span>
+              {% endif %}
+            {% endif %}
+          </div>
+        {% endif %}
+      {% endunless %}
+      {% endcapture %}
+    {{ postContent }}
+    <a
+      class="blog-item-heading text-xlarge"
+      {% if article != blank %}
+        href="{{ article.url }}"
+      {% else %}
+        role="link" aria-disabled="true"
+      {% endif %}
+    >
+     {% if article != blank %}{{ article.title }}{% else %}{{ 'Blog post' }}{% endif %}
+    </a>
+    {% if section.settings.show_excerpt %}
+      <p class="blog-item-desc">
+        {% liquid
+          if article != blank
+            echo article.excerpt_or_content | strip_html | truncatewords: 14
+          else
+            echo 'Give your customers a summary of your blog post'
+          endif
+        %}
+      </p>
+    {% endif %}
+    {% if section.settings.show_tags and article.tags.size > 0 %}
+      <ul class="list-unstyled post-tags">
+        {% for tag in article.tags %}
+          <li>
+            <a class="unstyled-link" aria-label="{{ tag }}" href="{{ blog.url }}/tagged/{{tag}}">{{ tag }}</a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+      {% if section.settings.show_blog_read_button %}                
+      <a href="{{ article.url }}" class="blog-read-more full-unstyled-link">
+              <span class="blog-read-more-text">
+                Read More
+              </span>
+        <span class="blog-read-more-icon">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+<circle cx="13.837" cy="13.8371" r="13.8369" fill="#FFD603"/>
+<path d="M9.43414 18.2555C9.43414 17.829 9.6591 17.4339 10.0319 17.2081L15.4821 13.8841L15.4821 13.7963L10.0319 10.466C9.6591 10.2402 9.43414 9.84505 9.43414 9.41857C9.43414 8.43389 10.546 7.84435 11.3944 8.37745L17.661 12.3412C18.0209 12.567 18.2394 12.9621 18.2394 13.3823L18.2394 14.2917C18.2394 14.712 18.0209 15.1008 17.661 15.3329L11.3944 19.2966C10.5525 19.8297 9.43415 19.2402 9.43414 18.2555Z" fill="white"/>
+</svg></span></a>
+  {% endif %}
+
+  </div>
+  </div>
+</div>

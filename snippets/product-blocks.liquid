@@ -1,0 +1,1117 @@
+{% if section.settings.full_width_content %}
+  {% assign hideDescriptionAndContent = true %}
+{% else %}
+  {% assign hideDescriptionAndContent = false %}
+{% endif %}
+{% assign show_query_form_block = false %}
+{%- for block in section.blocks -%}
+  {%- case block.type -%}
+    {% when 'query_form' %}
+      {% capture queryForm %}  
+        <div class="ask-question {% if section.settings.enable_sticky_product and block.settings.sticky_form and section.settings.sticky_type == 'stickyform' %} d-block d-xl-none{% endif %}">
+          <a
+            href="#productQueryForm"
+            class="variant-info hyperlink"
+            data-side-drawer-open
+          >
+            {% render 'icons', icon: 'question' %}
+            <span>{{ block.settings.title }}</span>
+          </a>
+          {%- liquid
+            if block.settings.title != blank
+              render 'product-query-form', block: block, formTrigger: false
+            endif
+          -%}
+        </div>
+      {% endcapture %}
+
+      {% liquid
+        if block.settings.is_query_form_with_share
+          assign show_query_form_block = true
+        endif
+      %}
+  {%- endcase -%}
+{%- endfor -%}
+
+{%- for block in section.blocks -%}
+  {%- case block.type -%}
+    {%- when '@app' -%}
+      <div data-app-block-wrapper>
+        {% render block %}
+      </div>
+    {%- when 'title' -%}
+      {% liquid
+        assign tag = 'a'
+        if mainProduct
+          assign tag = 'h2'
+        endif
+      %}
+      <{{ tag }}
+        {% unless mainProduct %}
+          {%- if product == blank %}role="link" aria-disabled="true"{% else %}href="{{ product.url }}"{% endif -%}
+        {% endunless -%}
+        class="product-heading-lg h2 product-heading heading-font "
+      >
+        {% liquid
+          if product != blank
+            echo product.title | strip_html
+          else
+            echo 'onboarding.product_title' | t
+          endif
+        -%}
+      </{{ tag }}>
+    {%- when 'vendor' -%}
+      {% if product.metafields.custom.brand_logo %}
+        <div class="brand-image-wrapper vendor vendor-lg">
+          <a href="/collections/vendors?q={{  product.vendor | url_encode   }}" class="vendor-link-pdp">
+            <img
+              src="{{ product.metafields.custom.brand_logo | img_url: 'master' }}"
+              alt="{{ product.vendor | escape }}"
+            >
+          </a>
+        </div>
+      {% elsif product.vendor %}
+        <p class="product-detail-item vendor vendor-lg {% if section.settings.enable_sticky_product and block.settings.sticky_form and section.settings.sticky_type == 'stickyform' %} d-block d-xl-none{% endif %}">
+          <a href="/collections/vendors?q={{  product.vendor | url_encode  }}" class="vendor-link-pdp">
+            {% if product != blank %}
+              {{ product.vendor | strip_html }}
+            {% else %}
+              {{ 'onboarding.vendor' | t }}
+            {% endif %}
+          </a>
+        </p>
+      {% endif %}
+
+    {%- when 'text' -%}
+      {% if block.settings.text != blank %}
+        <p class="product-detail-item text{% if section.settings.enable_sticky_product and block.settings.sticky_form and section.settings.sticky_type == 'stickyform' %} d-block d-xl-none{% endif %}">
+          {{ block.settings.text }}
+        </p>
+      {% endif %}
+    {%- when 'rating' -%}
+      {% comment %} {% render 'reviews-without-count', cardProduct: product, section: section, block: block %} {% endcomment %}
+      <div class="star-rating-wrapper desktop">
+        <div
+          class="yotpo-widget-instance"
+          data-yotpo-instance-id="361637"
+          data-yotpo-product-id="{{product.id}}"
+          data-yotpo-cart-product-id="{{item.product.id}}"
+          data-yotpo-section-id="{{template.name}}"
+        ></div>
+      </div>
+   {% comment %} DO NOT REMOVE THISS _ PARTRA APP {% endcomment %}
+      {%- when 'verify-fitment' -%}
+
+      {% render 'partra-verify-fitment' %}
+
+    {%- when 'price' -%}
+      {% liquid
+        assign compare_at_price = current_variant.compare_at_price
+        assign price = current_variant.price
+        assign money_price = price | money
+        assign offText = 'Off'
+      %}
+      <div class="product-price-and-status-wrapper">
+        <div
+          class="product-price no-js-hidden {% if section.settings.enable_sticky_product and block.settings.sticky_form and section.settings.sticky_type == 'stickyform' %} d-block d-xl-none{% endif %}"
+          data-saving-status="{{ discountPercent }}"
+          data-saving-type="{{ settings.sale_label_type }}"
+          data-price
+          data-price-main
+          {{ block.shopify_attributes }}
+        >
+          {% if discountPercent %}
+            <div class="dicounted-percent-wrapper {% unless compare_at_price > price %}hidden{% endunless %}">
+              <span class="discounted-price-item"> Save {{ compare_at_price | minus: price | money }} </span>
+              {% if settings.sale_label_type == 'percent-off' %}
+                <span
+                  class="product-percent-off "
+                  data-price-saving
+                >
+                  ( {{ compare_at_price | minus: price | times: 100 | divided_by: compare_at_price | append: '% ' }}
+                  )
+                </span>
+              {% endif %}
+            </div>
+          {% endif %}
+          <div class="price-item-wrapper">
+            <span class="price-item actual-price {% if priceTag != false %}h3{% endif %}" data-regular-price>
+              {%- if product.quantity_price_breaks_configured? -%}
+                {{ product.price_min | money }} - {{ product.price_max | money }}
+              {% else %}
+                {{- money_price -}}
+              {% endif %}
+            </span>
+            <span
+              class="price-item  compare-price {% unless compare_at_price > price  %} hidden{% endunless %}"
+              data-compare-price
+            >
+              {{ compare_at_price | money }}
+            </span>
+          </div>
+
+          <span class="hidden">{{ 'products.product.price.unit_price' | t }}</span>
+          <span
+            class="product-unit-price {% if unitSize %}text-xsmall{% else %}text-small{% endif %} {% unless current_variant.unit_price_measurement %} hidden{% endunless %}"
+            data-unit-price
+          >
+            {{ current_variant.unit_price | money }} /
+            {% if current_variant.unit_price_measurement.reference_value != 1 -%}
+              {{- current_variant.unit_price_measurement.reference_value -}}
+            {%- endif %}
+            {{ current_variant.unit_price_measurement.reference_unit }}
+          </span>
+          <span data-soldout-text class="text-small hidden">
+            {%- unless current_variant.available -%}{{ 'products.product.sold_out' | t }}{%- endunless -%}
+          </span>
+          {%- if product.quantity_price_breaks_configured? -%}
+            <p class="text-small volume-pricing-note" id="Volume-Note-{{ section.id }}">
+              <span>{{ 'products.product.volume_pricing.note' | t }}</span>
+            </p>
+          {%- endif -%}
+          {% unless block.settings.hide_shipping_content %}
+            {%- if cart.taxes_included or shop.shipping_policy.body != blank -%}
+              <p class="text-small product-tax-shipping">
+                {%- if cart.taxes_included -%}
+                  {{ 'products.product.include_taxes' | t }}
+                {%- endif -%}
+                {%- if shop.shipping_policy.body != blank -%}
+                  {{ 'products.product.shipping_policy_html' | t: link: shop.shipping_policy.url }}
+                {%- endif -%}
+              </p>
+            {%- endif -%}
+          {% endunless %}
+        </div>
+        {% if product != blank %}
+          {%- assign product_form_installment_id = 'product-form-installment-' | append: formid %}
+          {%- form 'product', product, id: product_form_installment_id -%}
+            <input
+              type="hidden"
+              name="id"
+              value="{{ product.selected_or_first_available_variant.id }}"
+              disabled
+            >
+            {{ form | payment_terms }}
+          {%- endform -%}
+        {% endif %}
+    {% when 'inventory-status' %}
+      {% if block.settings['inventory-status'] %}
+        <div
+          class="product-block inventory-counter {% if section.settings.enable_sticky_product and block.settings.sticky_form and section.settings.sticky_type == 'stickyform' %} d-block d-xl-none{% endif %}"
+          data-stock="{{ current_variant.inventory_quantity }}"
+          data-min="{{ settings.low_inventory }}"
+          data-product-inventory-bar-wrapper
+        >
+          {% assign stockValue = settings.low_inventory %}
+          <ul>
+            {% if block.settings['inventory-status'] -%}
+              <li
+                class="{%- if current_variant.inventory_quantity > 0 or current_variant.available == true %}avialable-stock {% endif %}{% if current_variant.inventory_quantity > stockValue %}inventory-in-stock instock{% else %}inventory-low-stock lowstock{% endif %}"
+                data-inventory-status
+              >
+                {% if current_variant.inventory_management != blank and current_variant.inventory_quantity > 0 %}
+                  <!-- {% render 'icons', icon: 'instock' -%} -->
+                  <span class="product-inventory-count">
+                    <!--
+                      {%- if current_variant.inventory_quantity > 0 %}
+                        {{ current_variant.inventory_quantity -}}
+                      {%- endif -%}
+                    -->
+                    {%- if current_variant.inventory_quantity > stockValue %}
+                      {{ 'products.product.instock' | t }}
+                    {% else %}
+                      {{ 'products.product.lowstock' | t }}
+                    {%- endif %}
+                  </span>
+                {% else %}
+                  <span class="product-inventory-count not-stock-text"> Out of stock </span>
+                {% endif %}
+              </li>
+            {%- endif %}
+          </ul>
+        </div>
+      {% endif %}
+      </div>
+
+    {%- when 'countdown' -%}
+      {% if block.settings.end_date != blank %}
+        {% assign launch_date = block.settings.end_date %}
+
+        <div class="lowest-price-offer" {{ block.shopify_attributes }}>
+          {% if block.settings.heading_text != blank %}
+            <span>{{ block.settings.heading_text }}</span>
+          {% endif %}
+          <div
+            class="count-timer"
+            {% if block.settings.end_date != blank %}
+              data-launch-date="{{ launch_date }}"
+              data-countdown-timer
+            {% endif %}
+          >
+            <div class="count count-day"><span class="days"></span>d</div>
+            <div class="count count-hours"><span class="hours"></span>h</div>
+            <div class="count count-minutes"><span class="minutes"></span>m</div>
+            <div class="count count-sec"><span class="seconds"></span>s</div>
+          </div>
+        </div>
+      {% endif %}
+    {%- when 'Icon-with-text' -%}
+      <div class="image_with_text_blocks" {{ block.shopify_attributes }}>
+        {% for i in (1..5) %}
+          {% capture service_text %}text{{ i }}{% endcapture %}
+          {% assign text = block.settings[service_text] %}
+          {% capture service_icon %}svg_icon{{ i }}{% endcapture %}
+          {% assign Icon = block.settings[service_icon] %}
+          {%- if text != blank or Icon != blank -%}
+            <div class="block" {{ block.shopify_attributes }}>
+              <div class="block_content">
+                <div class="block-icon">
+                  {{ Icon }}
+                </div>
+                <p>{{ text }}</p>
+              </div>
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+
+    {%- when 'quantity_selector' -%}
+      <div class="quntity-selector-buy-button">
+        {%- liquid
+          assign cart_qty = cart | item_count_for_variant: product.selected_or_first_available_variant.id
+          assign left_qty = product.selected_or_first_available_variant.quantity_rule.max | minus: cart_qty
+          assign volume_pricing_array = product.selected_or_first_available_variant.quantity_price_breaks | sort: 'quantity' | reverse
+          assign current_qty_for_volume_pricing = cart_qty | plus: product.selected_or_first_available_variant.quantity_rule.min
+          if cart_qty > 0
+            assign current_qty_for_volume_pricing = cart_qty | plus: product.selected_or_first_available_variant.quantity_rule.increment
+          endif
+        -%}
+        <div class="product-quantity-wrapper" {{ block.shopify_attributes }} data-product-quantity-wrapper>
+          {% if block.settings.show_quantity_label %}
+          {% endif %}
+
+          {% assign current_variant = product.selected_or_first_available_variant %}
+          {% assign variant_inventory_quantity = current_variant.inventory_quantity %}
+          {% assign variant_cart_quantity = 0 %}
+
+          {% for item in cart.items %}
+            {% if item.variant_id == current_variant.id %}
+              {% assign variant_cart_quantity = item.quantity %}
+            {% endif %}
+          {% endfor %}
+
+          {% assign stockValue = variant_inventory_quantity | minus: variant_cart_quantity %}
+
+          <div
+            class="product-quantity-inner product-quantity pdp-product-qty pdp-main-product-qty"
+            data-quantity-wrapper
+          >
+            <button
+              type="button"
+              class="quantity-button no-js-hidden "
+              data-quantity-decrement
+              {% if section.settings.enable_sticky_product and section.settings.sticky_type != 'onscroll' %}
+                data-qty-decrement
+              {% endif %}
+              title="{{ 'products.product.quantity.decrease' | t }}"
+            >
+              <span class="hidden">{{ 'products.product.quantity.decrease' | t }}</span>
+              <svg x="0px" y="0px" width="10px" height="10px" viewBox="0 0 14 14">
+                <rect x="6" transform="matrix(6.123234e-17 -1 1 6.123234e-17 0 14)" width="2.1" height="14"></rect>
+              </svg>
+            </button>
+            <input
+              type="number"
+              class="quantity-input product-quantity product-main-quantity"
+              name="quantity"
+              data-cart-qty="{{ cart_qty }}"
+              data-cartQty="{{ cart_qty }}"
+              data-available="{{ stockValue }}"
+              data-availablestock="{{ variant_inventory_quantity }}"
+              data-product-title="{{ product.title | strip_html | escape }}"
+              data-min=""
+              min="{{ product.selected_or_first_available_variant.quantity_rule.min | default : 1 }}"
+              {% if product.selected_or_first_available_variant.quantity_rule.max != null
+                and left_qty > product.selected_or_first_available_variant.quantity_rule.increment
+              %}
+                data-max="{{ product.selected_or_first_available_variant.quantity_rule.max }}"
+                max="{{ left_qty }}"
+              {% endif %}
+              step="{{ product.selected_or_first_available_variant.quantity_rule.increment | default : 1}}"
+              value="{{ product.selected_or_first_available_variant.quantity_rule.min | default : 1}}"
+              data-quantity-input
+              {% if section.settings.enable_sticky_product and section.settings.sticky_type != 'onscroll' %}
+                data-qty-input
+              {% endif %}
+              placeholder="1"
+              form="{{formid}}"
+            >
+
+            <button
+              type="button"
+              class="quantity-button no-js-hidden"
+
+              data-quantity-increment
+              {% if section.settings.enable_sticky_product and section.settings.sticky_type != 'onscroll' %}
+                data-qty-increment
+              {% endif %}
+              title="{{ 'products.product.quantity.increase' | t }}"
+            >
+              <span class="hidden">{{ 'products.product.quantity.increase' | t }}</span>
+              <svg x="0px" y="0px" width="10px" height="10px" viewBox="0 0 14 14">
+                <polygon points="14,6 8,6 8,0 6,0 6,6 0,6 0,8 6,8 6,14 8,14 8,8 14,8 "></polygon>
+              </svg>
+            </button>
+          </div>
+          {%- if product.quantity_price_breaks_configured? -%}
+            <quantity-based-price
+              id="Price-Per-Item-{{ section.id }}"
+              data-section-id="{{ section.id }}"
+              data-variant-id="{{ product.selected_or_first_available_variant.id }}"
+              qty-in-cart="{{ cart_qty }}"
+              data-price-label="{{- 'products.product.volume_pricing.price_at_each' | t -}}"
+              data-cart-label="{{- 'products.product.volume_pricing.in_cart' | t -}}"
+            >
+              {%- if product.selected_or_first_available_variant.quantity_price_breaks.size > 0 -%}
+                {%- assign variant_price_compare = product.selected_or_first_available_variant.compare_at_price -%}
+                <div class="price-per-item">
+                  {%- if variant_price_compare -%}
+                    <dl class="price-per-item--current">
+                      <dt class="visually-hidden">
+                        {{ 'products.product.price.regular_price' | t }}
+                      </dt>
+                      <dd>
+                        <s class="variant-item__old-price">
+                          {{ variant_price_compare | money_with_currency }}
+                        </s>
+                      </dd>
+                    </dl>
+                  {%- endif -%}
+                  {%- if current_qty_for_volume_pricing < volume_pricing_array.last.minimum_quantity -%}
+                    {%- assign variant_price = product.selected_or_first_available_variant.price
+                      | money_with_currency
+                    -%}
+                    <span class="price-per-item--current" price-per-item--current>
+                      {{- 'products.product.volume_pricing.price_at_each' | t: price: variant_price -}}
+                    </span>
+                  {%- else -%}
+                    {%- for price_break in volume_pricing_array -%}
+                      {%- if current_qty_for_volume_pricing >= price_break.minimum_quantity -%}
+                        {%- assign price_break_price = price_break.price | money_with_currency -%}
+                        <span class="price-per-item--current" price-per-item--current>
+                          {{- 'products.product.volume_pricing.price_at_each' | t: price: price_break_price -}}
+                        </span>
+                        {%- break -%}
+                      {%- endif -%}
+                    {%- endfor -%}
+                  {%- endif -%}
+                </div>
+                <script type="application/json" data-variant-price-breaks>
+                     {%- assign reverseArray = product.selected_or_first_available_variant.quantity_price_breaks | reverse -%}
+                     {%- assign variant_price = product.selected_or_first_available_variant.price
+                         | money_with_currency
+                       -%}
+                  [
+                     {%- for price_break in reverseArray -%}
+                       {%- assign price_break_price = price_break.price | money_with_currency -%}
+                     {
+                       "qty":{{ price_break.minimum_quantity }},
+                   "label":"{{- 'products.product.volume_pricing.price_at_each' | t: price: price_break_price -}}"
+                     },{%- endfor -%}
+                     {"qty":{{ product.selected_or_first_available_variant.quantity_rule.increment }},
+                   "label":"{{- 'products.product.volume_pricing.price_at_each' | t: price: variant_price -}}"}]
+                </script>
+              {%- else -%}
+                {%- assign variant_price = product.selected_or_first_available_variant.price | money_with_currency -%}
+                {%- assign variant_price_compare = product.selected_or_first_available_variant.compare_at_price -%}
+                <div class="price-per-item">
+                  {%- if variant_price_compare -%}
+                    <dl class="price-per-item--current">
+                      <dt class="visually-hidden">
+                        {{ 'products.product.price.regular_price' | t }}
+                      </dt>
+                      <dd>
+                        <s class="variant-item__old-price">
+                          {{ variant_price_compare | money_with_currency }}
+                        </s>
+                      </dd>
+                      <dt class="visually-hidden">
+                        {{ 'products.product.price.sale_price' | t }}
+                      </dt>
+                      <dd>
+                        <span class="price-per-item--current">
+                          {{- 'products.product.volume_pricing.price_at_each' | t: price: variant_price -}}
+                        </span>
+                      </dd>
+                    </dl>
+                  {%- else -%}
+                    <span class="price-per-item--current">
+                      {{- 'products.product.volume_pricing.price_at_each' | t: price: variant_price -}}
+                    </span>
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
+              <span
+                {% if cart_qty == 0 %}
+                  class="hidden"
+                {% endif -%}
+                data-items-in-cart
+              >
+                {{- 'products.product.volume_pricing.in_cart' | t: item: cart_qty -}}
+              </span>
+            </quantity-based-price>
+          {%- endif -%}
+
+          <div class="quantity__rules caption" id="Quantity-Rules-{{ section.id }}">
+            {%- if product.selected_or_first_available_variant.quantity_rule.increment > 1 -%}
+              <span class="divider">
+                {{-
+                  'products.product.quantity.multiples_of'
+                  | t: quantity: product.selected_or_first_available_variant.quantity_rule.increment
+                -}}
+              </span>
+            {%- endif -%}
+            {%- if product.selected_or_first_available_variant.quantity_rule.min > 1 -%}
+              <span class="divider">
+                {{-
+                  'products.product.quantity.minimum_of'
+                  | t: quantity: product.selected_or_first_available_variant.quantity_rule.min
+                -}}
+              </span>
+            {%- endif -%}
+            {%- if product.selected_or_first_available_variant.quantity_rule.max != null -%}
+              <span class="divider">
+                {{-
+                  'products.product.quantity.maximum_of'
+                  | t: quantity: product.selected_or_first_available_variant.quantity_rule.max
+                -}}
+              </span>
+            {%- endif -%}
+          </div>
+          {%- if product.quantity_price_breaks_configured? -%}
+            <div class="parent-display" id="Volume-{{ section.id }}">
+              {%- if product.selected_or_first_available_variant.quantity_price_breaks.size > 0 -%}
+                <span class="caption-large">{{ 'products.product.volume_pricing.title' | t }}</span>
+                <ul class="list-unstyled">
+                  <li>
+                    <span>{{ product.selected_or_first_available_variant.quantity_rule.min }}+</span>
+                    {%- assign price = product.selected_or_first_available_variant.price | money_with_currency -%}
+                    <span data-text="{{ 'products.product.volume_pricing.price_at_each' | t: price: variant_price }}">
+                      {{- 'products.product.volume_pricing.each' | t: money: price -}}
+                    </span>
+                  </li>
+                  {%- for price_break in product.selected_or_first_available_variant.quantity_price_breaks -%}
+                    {%- assign price_break_price = price_break.price | money_with_currency -%}
+                    <li class="">
+                      <span>
+                        {{- price_break.minimum_quantity -}}
+                        <span aria-hidden="true">+</span></span
+                      >
+                      <span data-text="{{ 'products.product.volume_pricing.price_at_each' | t: price: price_break_price }}">
+                        {{- 'products.product.volume_pricing.each' | t: money: price_break_price -}}
+                      </span>
+                    </li>
+                  {%- endfor -%}
+                </ul>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+        </div>
+    {%- when 'buttons' -%}
+      {% unless section.settings.enable_sticky_product
+        and block.settings.sticky_form
+        and section.settings.sticky_type == 'stickyform'
+      %}
+        <div
+          class="pdp-form-action-wrapper {% if section.settings.enable_sticky_product and block.settings.sticky_form and section.settings.sticky_type == 'stickyform' %} d-block d-xl-none{% endif %}"
+          {{ block.shopify_attributes }}
+        >
+          {% if settings.enable_terms_checkbox and settings.terms_conditions_text != blank %}
+            <div
+              class="terms-conditions-block"
+              data-terms-conditions
+              {% unless current_variant.available %}
+                style="display:none;"
+              {% endunless %}
+            >
+              <div class="checkbox-box">
+                <input
+                  type="checkbox"
+                  class="checkbox-input"
+                  name="terms-conditions"
+                  value=""
+                  id="terms-conditions"
+
+                  data-product-terms
+                >
+                <span class="checkbox-tick"></span>
+                <label class="filter-hand-icon" for="terms-conditions" title="terms-conditions">
+                  {{- settings.terms_conditions_text -}}
+                </label>
+              </div>
+            </div>
+          {% endif %}
+          <div class="product_form_wrapper">
+            {% if product != blank %}
+              {% form 'product',
+                product,
+                id: formid,
+                class: 'form',
+                novalidate: 'novalidate',
+                data-type: 'add-to-cart-form'
+              %}
+                <script type="application/json" data-product-variants>
+                  {{ product.variants | json }}
+                </script>
+                <input
+                  type="hidden"
+                  name="id"
+                  value="{{ current_variant.id }}"
+                  disabled
+                >
+                {% assign quantitySelectors = section.blocks | where: 'type', 'quantity_selector' %}
+                {% if quantitySelectors.size == 0 %}
+                  <input type="hidden" name="quantity" value="1" data-quantity-input>
+                {% endif %}
+                {%- liquid
+                  assign gift_card_recipient_feature_active = false
+                  if block.settings.show_recipient_form and product.gift_card?
+                    assign gift_card_recipient_feature_active = true
+                  endif
+                %}
+                {% if gift_card_recipient_feature_active %}
+                  {% render 'gift-card-recipient-form', product: product, form: form, section: section %}
+                {% endif %}
+                <div class="form-message error hidden" data-form-error style="display:none;"></div>
+                {% render 'product-form-buttons',
+                  product: product,
+                  section: section,
+                  block: block,
+                  current_variant: current_variant,
+                  formid: formid,
+                  form: form
+                %}
+                {% assign multiplierValue = block.settings.add_multipliers | split: ',' %}
+                {% if multiplierValue != blank %}
+                  <div class="with-add-multipliers">
+                    {% for multiplier in multiplierValue %}
+                      {% if multiplier != blank %}
+                        <div class="add-multiplier">
+                          <button
+                            type="button"
+                            class="btn btn--add-multiplier"
+                            data-value="{{- multiplier -}}"
+                            data-add-multiplier
+                          >
+                            ×
+                            {{- multiplier -}}
+                          </button>
+                        </div>
+                      {% endif %}
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              {% endform %}
+            {% else %}
+              <div class="pdp-action-wrapper">
+                <button
+                  type="submit"
+                  class="large-btn button{% if settings.enable_button_shadow %} button-shadow{% endif %}"
+                  {% unless product.selected_or_first_available_variant.available %}
+                    disabled="true"
+                  {% endunless %}
+                >
+                  {%- if product.selected_or_first_available_variant == null -%}
+                    <span>{{ 'products.product.unavailable' | t }}</span>
+                  {% elsif product.selected_or_first_available_variant.available == false %}
+                    <span>{{ 'products.product.sold_out' | t }}</span>
+                  {% else %}
+                    <span>{{ 'products.product.add_to_cart' | t }}</span>
+                  {% endif %}
+                </button>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      {% endunless %}
+
+      <!-- buttons code -->
+      {% comment %}
+        {% unless section.settings.enable_sticky_product
+          and block.settings.sticky_form
+          and section.settings.sticky_type == 'stickyform'
+        %}
+          <div
+            class="pdp-form-action-wrapper {% if section.settings.enable_sticky_product and block.settings.sticky_form and section.settings.sticky_type == 'stickyform' %} d-block d-xl-none{% endif %}"
+            {{ block.shopify_attributes }}
+          >
+            {% if settings.enable_terms_checkbox and settings.terms_conditions_text != blank %}
+              <div
+                class="terms-conditions-block"
+                data-terms-conditions
+                {% unless current_variant.available %}
+                  style="display:none;"
+                {% endunless %}
+              >
+                <div class="checkbox-box">
+                  <input
+                    type="checkbox"
+                    class="checkbox-input"
+                    name="terms-conditions"
+                    value=""
+                    id="terms-conditions"
+                    data-product-terms
+                    checked
+                  >
+                  <span class="checkbox-tick"></span>
+                  <label class="filter-hand-icon" for="terms-conditions" title="terms-conditions">
+                    {{- settings.terms_conditions_text -}}
+                  </label>
+                </div>
+              </div>
+            {% endif %}
+            <div class="product_form_wrapper">
+              {% if product != blank %}
+                {% form 'product',
+                  product,
+                  id: formid,
+                  class: 'form',
+                  novalidate: 'novalidate',
+                  data-type: 'add-to-cart-form'
+                %}
+                  <script type="application/json" data-product-variants>
+                    {{ product.variants | json }}
+                  </script>
+                  <input
+                    type="hidden"
+                    name="id"
+                    value="{{ current_variant.id }}"
+                    disabled
+                  >
+                  {% assign quantitySelectors = section.blocks | where: 'type', 'quantity_selector' %}
+                  {% if quantitySelectors.size == 0 %}
+                    <input type="hidden" name="quantity" value="1" data-quantity-input>
+                  {% endif %}
+                  {%- liquid
+                    assign gift_card_recipient_feature_active = false
+                    if block.settings.show_recipient_form and product.gift_card?
+                      assign gift_card_recipient_feature_active = true
+                    endif
+                  %}
+                  {% if gift_card_recipient_feature_active %}
+                    {% render 'gift-card-recipient-form', product: product, form: form, section: section %}
+                  {% endif %}
+                  <div class="form-message error hidden" data-form-error></div>
+                  {% render 'product-form-buttons',
+                    product: product,
+                    section: section,
+                    block: block,
+                    current_variant: current_variant,
+                    formid: formid,
+                    form: form
+                  %}
+                  {% assign multiplierValue = block.settings.add_multipliers | split: ',' %}
+                  {% if multiplierValue != blank %}
+                    <div class="with-add-multipliers">
+                      {% for multiplier in multiplierValue %}
+                        {% if multiplier != blank %}
+                          <div class="add-multiplier">
+                            <button
+                              type="button"
+                              class="btn btn--add-multiplier"
+                              data-value="{{- multiplier -}}"
+                              data-add-multiplier
+                            >
+                              ×
+                              {{- multiplier -}}
+                            </button>
+                          </div>
+                        {% endif %}
+                      {% endfor %}
+                    </div>
+                  {% endif %}
+                {% endform %}
+              {% else %}
+                <div class="pdp-action-wrapper">
+                  <button
+                    type="submit"
+                    class="large-btn button{% if settings.enable_button_shadow %} button-shadow{% endif %}"
+                    {% unless product.selected_or_first_available_variant.available %}
+                      disabled="true"
+                    {% endunless %}
+                  >
+                    {%- if product.selected_or_first_available_variant == null -%}
+                      <span>{{ 'products.product.unavailable' | t }}</span>
+                    {% elsif product.selected_or_first_available_variant.available == false %}
+                      <span>{{ 'products.product.sold_out' | t }}</span>
+                    {% else %}
+                      <span>Add to Basket</span>
+                    {% endif %}
+                  </button>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        {% endunless %}
+      {% endcomment %}
+
+      </div>
+      <div
+        id="stock-error-message"
+        class="stock-message stock-error-message "
+        style="color: red; margin-top: 10px; display: none;"
+      ></div>
+
+    {% when 'sku' %}
+      {% if current_variant.sku != blank %}
+        <p
+          class="product-detail-item-lg product-detail-item sku{% if section.settings.enable_sticky_product and block.settings.sticky_form and section.settings.sticky_type == 'stickyform' %} d-block d-xl-none{% endif %}"
+          data-variant-sku
+          {{ block.shopify_attributes }}
+        >
+          Item Number: {{ current_variant.sku }}
+        </p>
+      {% endif %}
+    {% when 'custom_liquid' %}
+      <div class="custom-liquid" {{ block.shopify_attributes }}>
+        {{
+          block.settings.custom_liquid
+          | replace: '<table', '<div class="table-responsive"><table '
+          | replace: '</table>', '</table></div>'
+        }}
+      </div>
+    {%- when 'variant_picker' -%}
+      {% unless product.has_only_default_variant %}
+        {% if product.metafields.custom.show_product_as_swatch %}
+          {% render 'custom-product-as-variant',
+            product: product,
+            block: block,
+            formid: formid,
+            current_variant: current_variant
+          %}
+        {% else %}
+          {% render 'product-options',
+            product: product,
+            block: block,
+            formid: formid,
+            current_variant: current_variant
+          %}
+        {% endif %}
+      {% endunless %}
+
+    {% when 'description' %}
+      {% unless hideDescriptionAndContent %}
+        <div
+          id="description-{{ block.id }}"
+          class="product-description product-detail-item rte{% if block.settings.description_visibility == 'large'  %} d-none d-md-block{%  elsif block.settings.description_visibility == 'small'  %} d-block d-md-none{% endif %}"
+          {{ block.shopify_attributes }}
+        >
+          {{
+            product.description
+            | replace: '<table', '<div class="table-responsive"><table '
+            | replace: '</table>', '</table></div>'
+          }}
+        </div>
+      {% endunless %}
+    {% when 'size-guide' %}
+      {% assign optionName = '' %}
+      {% for option in product.options %}
+        {% assign optionList = settings.size_name | downcase %}
+        {% assign currentOptionName = option | downcase %}
+        {% if optionList contains currentOptionName %}
+          {% assign optionName = currentOptionName %}
+          {%- if block.settings.size_chart != blank -%}
+            <div class="product-block product-size-guide">
+              {% assign sizeChart = pages[block.settings.size_chart] %}
+              {% if sizeChart != blank %}
+                <a
+                  href="#sizeGuide"
+                  class="unstyled-link variant-info"
+                  data-side-drawer-open
+                >
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path fill-rule="evenodd" clip-rule="evenodd" d="M3.28594 9.88566L4.22878 8.94282L5.64301 10.3571C5.90336 10.6174 6.32547 10.6174 6.58582 10.3571C6.84617 10.0967 6.84617 9.6746 6.58582 9.41425L5.17159 8.00002L6.11438 7.05722L7.05719 8.00004C7.31754 8.26039 7.73965 8.26039 8 8.00004C8.26035 7.73969 8.26035 7.31758 8 7.05723L7.05719 6.11442L8.00001 5.17159L9.41426 6.58583C9.6746 6.84618 10.0967 6.84618 10.3571 6.58583C10.6174 6.32548 10.6174 5.90337 10.3571 5.64302L8.94282 4.22878L9.88561 3.28599L10.8284 4.22881C11.0888 4.48916 11.5109 4.48916 11.7712 4.22881C12.0316 3.96846 12.0316 3.54635 11.7712 3.286L10.8284 2.34318L11.2998 1.87178L14.1282 4.70021L4.70015 14.1283L1.87172 11.2999L2.34314 10.8285L3.28595 11.7713C3.5463 12.0316 3.96841 12.0316 4.22876 11.7713C4.48911 11.5109 4.48911 11.0888 4.22876 10.8285L3.28594 9.88566ZM9.41422 1.87179L5.64298 5.64302L1.87174 9.41426L0.928915 10.3571C0.408216 10.8778 0.408216 11.722 0.928915 12.2427L3.75734 15.0711C4.27804 15.5918 5.12226 15.5918 5.64296 15.0711L15.0711 5.64302C15.5918 5.12232 15.5918 4.2781 15.0711 3.7574L12.2426 0.928977C11.7219 0.408278 10.8777 0.408277 10.357 0.928976L9.41422 1.87179Z" fill="currentColor"></path>
+                  </svg>
+                  <span>{{ block.settings.title }}</span>
+                </a>
+              {% endif %}
+              {% render 'size-chart', block: block, sizeGuide: false, sizeChart: sizeChart %}
+            </div>
+          {% endif %}
+          {% break %}
+        {% endif %}
+      {% endfor %}
+
+    {% when 'product-accordion' %}
+      <div class="product-block product-block--tab">
+        {% for i in (1..5) %}
+          {% capture accordion_text %}text{{ i }}{% endcapture %}
+          {% assign text = block.settings[accordion_text] %}
+          {% capture accordion_icon %}svg_icon{{ i }}{% endcapture %}
+          {% assign Icon = block.settings[accordion_icon] %}
+          {% capture accordion_description %}description{{ i }}{% endcapture %}
+          {% assign description = block.settings[accordion_description] %}
+          {% if text != blank and description != blank or Icon != blank %}
+            <details class="product_accordion" data-accordion-open>
+              <summary>
+                <div class="icon-with-text heading-font">
+                  {{ Icon }}
+                  {{ text }}
+                </div>
+                {% render 'icons', icon: 'plus' %}
+              </summary>
+              <p class="detail-expand rte">{{ description }}</p>
+            </details>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% when 'custom-content' %}
+      <div class="product-detail-tab-mobile">
+        {% render 'custom-content-pdp', product: product, block: block, current_variant: current_variant %}
+      </div>
+
+    {% when 'pickup' %}
+      {%- assign pickupAvailabilities = current_variant.store_availabilities | where: 'pick_up_enabled', true -%}
+
+      <div
+        class="pickup-availability__container{% if pickupAvailabilities.size == 0 %} hidden{% endif %}"
+        id="pickup-availability__container"
+        data-root-url="{{ routes.root_url }}"
+        {% if current_variant.available and pickupAvailabilities.size > 0 %}
+          available
+        {% endif %}
+        data-pickup-availability{{ block.shopify_attributes }}
+      >
+        {%- render 'pickup-availability-content',
+          product: product,
+          current_variant: current_variant,
+          showList: false
+        -%}
+      </div>
+    {% when 'query_form' %}
+      {% if show_query_form_block == false %}{{ queryForm }}{% endif %}
+      {% comment %}
+        <div class="ask-question {% if section.settings.enable_sticky_product and block.settings.sticky_form and section.settings.sticky_type == 'stickyform' %} d-block d-xl-none{% endif %}">
+          <a
+            href="#productQueryForm"
+            class="variant-info hyperlink"
+            data-side-drawer-open
+          >
+            {% render 'icons', icon: 'question' %}
+            <span>{{ block.settings.title }}</span>
+          </a>
+          {%- liquid
+            if block.settings.title != blank
+              render 'product-query-form', block: block, formTrigger: false
+            endif
+          -%}
+        </div>
+      {% endcomment %}
+    {% when 'information_content' %}
+      {% if block.settings.heading != blank %}
+        <div class="need-help" {{ block.shopify_attributes }}>
+          {% capture content %}
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M7 0C3.13895 0 0 3.13895 0 7C0 10.8611 3.13895 14 7 14C10.8611 14 14 10.8611 14 7C14 3.13895 10.8611 0 7 0ZM7 12.6589C3.87579 12.6589 1.34105 10.1242 1.34105 7C1.34105 3.87579 3.87579 1.34105 7 1.34105C10.1242 1.34105 12.6589 3.87579 12.6589 7C12.6589 10.1242 10.1242 12.6589 7 12.6589Z" fill="currentColor"></path>
+            <path d="M7.02949 3.14062C5.45265 3.14062 4.64213 4.21641 4.48002 5.35115C4.45055 5.5722 4.62739 5.77852 4.86318 5.77852H5.46739C5.65897 5.77852 5.80634 5.64589 5.83581 5.45431C5.90949 5.02694 6.17476 4.48168 7.02949 4.48168C7.69265 4.48168 7.95791 4.83536 8.07581 5.04168C8.23791 5.35115 8.20844 5.70484 8.01686 5.9701C7.82528 6.23536 7.64844 6.35326 7.44213 6.50062C6.94107 6.85431 6.52844 7.22273 6.45476 8.25431C6.44002 8.47536 6.61686 8.66694 6.83792 8.66694H7.42739C7.61897 8.66694 7.79581 8.51957 7.81055 8.31326C7.84002 7.87115 7.95791 7.78273 8.22318 7.60589C8.45897 7.44378 8.78318 7.20799 9.10739 6.76589C9.60844 6.08799 9.66739 5.18905 9.28423 4.42273C8.8716 3.62694 8.01686 3.14062 7.02949 3.14062Z" fill="currentColor"></path>
+            <path d="M7.11799 10.8615C7.57377 10.8615 7.94325 10.492 7.94325 10.0362C7.94325 9.58042 7.57377 9.21094 7.11799 9.21094C6.66221 9.21094 6.29272 9.58042 6.29272 10.0362C6.29272 10.492 6.66221 10.8615 7.11799 10.8615Z" fill="currentColor"></path>
+          </svg>
+          <span>{{ block.settings.heading }}</span>
+          {% endcapture %}
+          {% if block.settings.type == 'link' %}
+            <a
+              {% if block.settings.link == blank %}
+                role="link"
+                aria-disabled="true"
+              {% else %}
+                href="{{ block.settings.link }}"
+              {% endif %}
+              title="{{ block.settings.heading }}"
+              class="need-help-text hyperlink"
+            >
+              {{ content }}
+            </a>
+          {% else %}
+            <button href="#need-help-side-drawer" class="need-help-text" data-side-drawer-open>
+              {{ content }}
+            </button>
+          {% endif %}
+        </div>
+      {% endif %}
+    {% when 'shareicons', 'social_icons' %}
+      {% if section.blocks.size > 1 %}
+        <div class="share-icons-parent {% if section.settings.enable_sticky_product and block.settings.sticky_form and section.settings.sticky_type == 'stickyform' %} d-block d-xl-none{% endif %}{% if show_query_form_block == true %} share-icons-with-ask-form{% endif %}">
+          <span class="share-icons">{{ 'products.product.share' | t }}:</span>
+          {% render 'social-sharing-icons',
+            block: block,
+            share_title: product.title,
+            share_permalink: product.url,
+            share_image: product
+          %}
+          {% if show_query_form_block == true %}
+            {{ queryForm }}
+          {% endif %}
+        </div>
+      {% endif %}
+
+    {% when 'complementary_products' %}
+      {%- liquid
+        render 'complementary-products', product , section, block: block, leftbar: true
+      -%}
+
+    {% when 'payment-icons' %}
+      {% if block.settings.enable_payment_icons %}
+        <div class="product-payments {% if section.settings.enable_sticky_product and block.settings.sticky_form and section.settings.sticky_type == 'stickyform' %} d-block d-xl-none{% endif %}">
+          <ul class="unstylish-list list-payment">
+            {%- for type in shop.enabled_payment_types -%}
+              <li class="list-payment-item">
+                {{ type | payment_type_svg_tag: class: 'icon' }}
+              </li>
+            {%- endfor -%}
+          </ul>
+        </div>
+      {% endif %}
+    {% when 'product_variations' %}
+      {% render 'product-variations', product: product, current_variant: current_variant, block: block %}
+
+    {% when 'delivery_timer' %}
+      {% comment %} <div class="delivery-timer-section-block">
+        <div class="delivery-timer-icon">
+          <svg width="81" height="44" viewBox="0 0 81 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M58.668 30.3117H70.452L70.452 25H79.0809C79.6332 25 80.0809 24.5523 80.0809 24C80.0809 23.4477 79.6332 23 79.0809 23H70.452L70.4519 20H79.0809C79.6332 20 80.0809 19.5523 80.0809 19C80.0809 18.4477 79.6332 18 79.0809 18H70.4519L70.4519 15H79.0809C79.6332 15 80.0809 14.5523 80.0809 14C80.0809 13.4477 79.6332 13 79.0809 13H70.4519L70.4517 0H27.001V30.3117H50.7774C51.938 29.6637 53.2873 29.2806 54.7156 29.2806C56.1439 29.2806 57.4933 29.6638 58.668 30.3117ZM70.4519 13L70.4519 15H51.0809C50.5286 15 50.0809 14.5523 50.0809 14C50.0809 13.4477 50.5286 13 51.0809 13H70.4519ZM70.4519 18L70.4519 20H62.0809C61.5286 20 61.0809 19.5523 61.0809 19C61.0809 18.4477 61.5286 18 62.0809 18H70.4519ZM70.452 23H67.0809C66.5286 23 66.0809 23.4477 66.0809 24C66.0809 24.5523 66.5286 25 67.0809 25H70.452L70.452 23Z" fill="#0F8348"/>
+            <path d="M0.00140214 36.9096V32.7995C0.00140214 32.3319 0.384528 31.9487 0.852174 31.9487H1.70294C2.17058 31.9487 2.55371 32.3319 2.55371 32.7995V37.5153H0.612743C0.283145 37.5153 0.00140214 37.2477 0.00140214 36.9096Z" fill="#0F8348"/>
+            <path d="M14.7439 30.9174C18.3413 30.9174 21.2852 33.8528 21.2852 37.4587C21.2852 41.0646 18.3498 44 14.7439 44C11.1465 44 8.20262 41.0646 8.20262 37.4587C8.20262 33.8528 11.138 30.9174 14.7439 30.9174ZM14.7439 41.36C16.9074 41.36 18.654 39.5994 18.654 37.4499C18.654 35.2864 16.9074 33.5398 14.7439 33.5398C12.6029 33.5398 10.8337 35.2864 10.8337 37.4499C10.8337 39.5994 12.5944 41.36 14.7439 41.36Z" fill="#0F8348"/>
+            <path d="M14.7432 29.2861C10.2499 29.2861 6.57371 32.9567 6.57371 37.4555C6.57371 37.4696 6.5878 37.4978 6.5878 37.5119H4.19328V32.7961C4.19328 31.4917 3.17628 30.4297 1.90016 30.3283L1.89734 21.3893L9.32039 7.70142H25.293V37.5148H22.8985C22.8985 37.5007 22.9125 37.4725 22.9125 37.4584C22.9069 32.9567 19.2363 29.2861 14.7432 29.2861ZM20.5915 11.6541C20.5915 11.2005 20.2393 10.8456 19.783 10.8456H11.1714C10.8756 10.8456 10.6164 10.9892 10.4643 11.2428L4.83859 20.7334C4.69491 20.987 4.69491 21.2884 4.83859 21.5419C4.98226 21.8096 5.24988 21.9532 5.54568 21.9532H19.7773C20.2309 21.9532 20.5858 21.6011 20.5858 21.1447L20.583 11.6541L20.5915 11.6541ZM19.7773 24.2011H16.38C15.9264 24.2011 15.5714 24.5532 15.5714 25.0096C15.5714 25.4631 15.9236 25.8181 16.38 25.8181H19.7773C20.2309 25.8181 20.5858 25.466 20.5858 25.0096C20.5915 24.556 20.2365 24.2011 19.7773 24.2011Z" fill="#0F8348"/>
+            <path d="M46.4668 37.4505C46.4668 37.4646 46.4809 37.4928 46.4809 37.5068H26.9219V31.9402H48.6387C47.3033 33.3967 46.4668 35.3236 46.4668 37.4505Z" fill="#0F8348"/>
+            <path d="M54.6316 30.9174C58.229 30.9174 61.1729 33.8528 61.1729 37.4587C61.1729 41.0646 58.2375 44 54.6316 44C51.0341 44 48.0903 41.0646 48.0903 37.4587C48.0903 33.8528 51.0341 30.9174 54.6316 30.9174ZM54.6316 41.36C56.7951 41.36 58.5417 39.5994 58.5417 37.4499C58.5417 35.2864 56.7951 33.5398 54.6316 33.5398C52.4906 33.5398 50.7214 35.2864 50.7214 37.4499C50.7214 39.5994 52.4906 41.36 54.6316 41.36Z" fill="#0F8348"/>
+            <path d="M71.6064 31.94C71.8825 31.94 72.1191 32.1795 72.1191 32.4612V36.991C72.1191 37.2868 71.8825 37.5178 71.6064 37.5178H62.8088V37.4615C62.8088 35.3346 61.9862 33.4077 60.6453 31.9513L71.6064 31.9484V31.94Z" fill="#0F8348"/>
+            <path d="M54.6291 35.1797C55.8912 35.1797 56.9082 36.1967 56.9082 37.4587C56.9082 38.7067 55.8912 39.7378 54.6291 39.7378C53.3812 39.7378 52.3501 38.7067 52.3501 37.4587C52.3585 36.1883 53.3812 35.1797 54.6291 35.1797Z" fill="#0F8348"/>
+            <path d="M14.7424 35.1797C16.0045 35.1797 17.0215 36.1967 17.0215 37.4587C17.0215 38.7067 16.0045 39.7378 14.7424 39.7378C13.4944 39.7378 12.4634 38.7067 12.4634 37.4587C12.4634 36.1883 13.486 35.1797 14.7424 35.1797Z" fill="#0F8348"/>
+            <path d="M11.6282 12.4626H18.9697V20.3364H6.96866L11.6282 12.4626Z" fill="#0F8348"/>
+          </svg>
+        </div>
+
+        {% assign delivery_days = product.metafields.custom.delivery_date_count.value %}
+        {% if delivery_days == blank %}
+          {% assign delivery_days = settings.delivery_range %}
+        {% endif %}
+        {% assign cutoff_hour = settings.delivery_timer_cut_off_time %}
+        {% assign show_timer = settings.show_delivery_time %}
+        {% if show_timer %}
+          <div
+            class="delivery-timer-texts"
+            id="custom-delivery-timer"
+            data-delivery-days="{{ delivery_days | escape }}"
+            data-cutoff-time="{{ cutoff_hour }}:00"
+            data-highlight-message="{{ settings.delivery_highlighted_message | escape }}"
+            data-price-claim-message="{{ settings.delivery_price_claim_message | escape }}"
+          ></div>
+        {% endif %}
+      </div> {% endcomment %}
+
+
+      <div class="delivery-timer-section-block">
+        <div class="delivery-timer-icon">
+          <svg width="81" height="44" viewBox="0 0 81 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M58.668 30.3117H70.452L70.452 25H79.0809C79.6332 25 80.0809 24.5523 80.0809 24C80.0809 23.4477 79.6332 23 79.0809 23H70.452L70.4519 20H79.0809C79.6332 20 80.0809 19.5523 80.0809 19C80.0809 18.4477 79.6332 18 79.0809 18H70.4519L70.4519 15H79.0809C79.6332 15 80.0809 14.5523 80.0809 14C80.0809 13.4477 79.6332 13 79.0809 13H70.4519L70.4517 0H27.001V30.3117H50.7774C51.938 29.6637 53.2873 29.2806 54.7156 29.2806C56.1439 29.2806 57.4933 29.6638 58.668 30.3117ZM70.4519 13L70.4519 15H51.0809C50.5286 15 50.0809 14.5523 50.0809 14C50.0809 13.4477 50.5286 13 51.0809 13H70.4519ZM70.4519 18L70.4519 20H62.0809C61.5286 20 61.0809 19.5523 61.0809 19C61.0809 18.4477 61.5286 18 62.0809 18H70.4519ZM70.452 23H67.0809C66.5286 23 66.0809 23.4477 66.0809 24C66.0809 24.5523 66.5286 25 67.0809 25H70.452L70.452 23Z" fill="#0F8348"/>
+            <path d="M0.00140214 36.9096V32.7995C0.00140214 32.3319 0.384528 31.9487 0.852174 31.9487H1.70294C2.17058 31.9487 2.55371 32.3319 2.55371 32.7995V37.5153H0.612743C0.283145 37.5153 0.00140214 37.2477 0.00140214 36.9096Z" fill="#0F8348"/>
+            <path d="M14.7439 30.9174C18.3413 30.9174 21.2852 33.8528 21.2852 37.4587C21.2852 41.0646 18.3498 44 14.7439 44C11.1465 44 8.20262 41.0646 8.20262 37.4587C8.20262 33.8528 11.138 30.9174 14.7439 30.9174ZM14.7439 41.36C16.9074 41.36 18.654 39.5994 18.654 37.4499C18.654 35.2864 16.9074 33.5398 14.7439 33.5398C12.6029 33.5398 10.8337 35.2864 10.8337 37.4499C10.8337 39.5994 12.5944 41.36 14.7439 41.36Z" fill="#0F8348"/>
+            <path d="M14.7432 29.2861C10.2499 29.2861 6.57371 32.9567 6.57371 37.4555C6.57371 37.4696 6.5878 37.4978 6.5878 37.5119H4.19328V32.7961C4.19328 31.4917 3.17628 30.4297 1.90016 30.3283L1.89734 21.3893L9.32039 7.70142H25.293V37.5148H22.8985C22.8985 37.5007 22.9125 37.4725 22.9125 37.4584C22.9069 32.9567 19.2363 29.2861 14.7432 29.2861ZM20.5915 11.6541C20.5915 11.2005 20.2393 10.8456 19.783 10.8456H11.1714C10.8756 10.8456 10.6164 10.9892 10.4643 11.2428L4.83859 20.7334C4.69491 20.987 4.69491 21.2884 4.83859 21.5419C4.98226 21.8096 5.24988 21.9532 5.54568 21.9532H19.7773C20.2309 21.9532 20.5858 21.6011 20.5858 21.1447L20.583 11.6541L20.5915 11.6541ZM19.7773 24.2011H16.38C15.9264 24.2011 15.5714 24.5532 15.5714 25.0096C15.5714 25.4631 15.9236 25.8181 16.38 25.8181H19.7773C20.2309 25.8181 20.5858 25.466 20.5858 25.0096C20.5915 24.556 20.2365 24.2011 19.7773 24.2011Z" fill="#0F8348"/>
+            <path d="M46.4668 37.4505C46.4668 37.4646 46.4809 37.4928 46.4809 37.5068H26.9219V31.9402H48.6387C47.3033 33.3967 46.4668 35.3236 46.4668 37.4505Z" fill="#0F8348"/>
+            <path d="M54.6316 30.9174C58.229 30.9174 61.1729 33.8528 61.1729 37.4587C61.1729 41.0646 58.2375 44 54.6316 44C51.0341 44 48.0903 41.0646 48.0903 37.4587C48.0903 33.8528 51.0341 30.9174 54.6316 30.9174ZM54.6316 41.36C56.7951 41.36 58.5417 39.5994 58.5417 37.4499C58.5417 35.2864 56.7951 33.5398 54.6316 33.5398C52.4906 33.5398 50.7214 35.2864 50.7214 37.4499C50.7214 39.5994 52.4906 41.36 54.6316 41.36Z" fill="#0F8348"/>
+            <path d="M71.6064 31.94C71.8825 31.94 72.1191 32.1795 72.1191 32.4612V36.991C72.1191 37.2868 71.8825 37.5178 71.6064 37.5178H62.8088V37.4615C62.8088 35.3346 61.9862 33.4077 60.6453 31.9513L71.6064 31.9484V31.94Z" fill="#0F8348"/>
+            <path d="M54.6291 35.1797C55.8912 35.1797 56.9082 36.1967 56.9082 37.4587C56.9082 38.7067 55.8912 39.7378 54.6291 39.7378C53.3812 39.7378 52.3501 38.7067 52.3501 37.4587C52.3585 36.1883 53.3812 35.1797 54.6291 35.1797Z" fill="#0F8348"/>
+            <path d="M14.7424 35.1797C16.0045 35.1797 17.0215 36.1967 17.0215 37.4587C17.0215 38.7067 16.0045 39.7378 14.7424 39.7378C13.4944 39.7378 12.4634 38.7067 12.4634 37.4587C12.4634 36.1883 13.486 35.1797 14.7424 35.1797Z" fill="#0F8348"/>
+            <path d="M11.6282 12.4626H18.9697V20.3364H6.96866L11.6282 12.4626Z" fill="#0F8348"/>
+          </svg>
+        </div>
+
+        {% assign delivery_days = product.metafields.custom.delivery_date_count.value %}
+        {% if delivery_days == blank %}
+          {% assign delivery_days = settings.delivery_range %}
+        {% endif %}
+        {% assign cutoff_hour = settings.delivery_timer_cut_off_time %}
+        {% assign show_timer = settings.show_delivery_time %}
+        {% if show_timer %}
+          {% assign matched_tag = '' %}
+          {% assign tag_patterns = 'twodays,tendays,thirtydays' | split: ',' %}
+
+          {% for tag in product.tags %}
+            {% assign normalized_tag = tag | downcase %}
+            {% for pattern in tag_patterns %}
+              {% if normalized_tag == pattern and matched_tag == '' %}
+                {% assign matched_tag = tag | downcase %}
+              {% endif %}
+            {% endfor %}
+          {% endfor %}
+     
+          <div
+            class="delivery-timer-texts"
+            id="custom-delivery-timer"
+            data-delivery-tag="{{ matched_tag }}"
+            data-delivery-days="{{ delivery_days | escape }}"
+            data-cutoff-time="{{ cutoff_hour }}:00"
+            data-highlight-message="{{ settings.delivery_highlighted_message | escape }}"
+            data-price-claim-message="{{ settings.delivery_price_claim_message | escape }}"
+          ></div>
+        {% endif %}
+      </div>
+
+    {% when 'mobile_product_sticky_bar' %}
+      <div class="mobile_product_sticky_bar ">
+        {% render 'mobile-sticky-product-bar',
+          product: product,
+          section: section,
+          block: block,
+          current_variant: current_variant
+        %}
+      </div>
+    {% when 'upsell_product' %}
+      {% assign upsell_products = product.metafields.custom.upsell_products.value %}
+      <div class="upsell-product-mobile-wrapper d-md-none">
+        {% if upsell_products %}
+          {% render 'custom-frequently-bought-products' %}
+        {% endif %}
+      </div>
+
+    {% when 'click_and_collect' %}
+      <div class="click-and-collect-wrapper">
+        <div class="click-and-collect">
+          {% if block.settings.first_img != blank %}
+            {% if block.settings.first_img_link != blank %}
+              <a href="{{ block.settings.first_img_link }}" class="click-and-collect-img">
+                <img src="{{ block.settings.first_img | image_url }}" height="" width="">
+              </a>
+            {% else %}
+              <div class="click-and-collect-img">
+                <img src="{{ block.settings.first_img | image_url }}" height="" width="">
+              </div>
+            {% endif %}
+          {% endif %}
+
+          {% if block.settings.second_img != blank %}
+            {% if block.settings.second_img_link != blank %}
+              <a href="{{ block.settings.second_img_link }}" class="click-and-collect-img">
+                <img src="{{ block.settings.second_img | image_url }}" height="" width="">
+              </a>
+            {% else %}
+              <div class="click-and-collect-img">
+                <img src="{{ block.settings.second_img | image_url }}" height="" width="">
+              </div>
+            {% endif %}
+          {% endif %}
+        </div>
+      </div>
+
+      {% when 'multiple_discount' %}
+      {% render 'multiple-discount-option', product: product %}
+
+      {%when 'sub_title' %}
+        {%if product.metafields.custom.subtitle %}
+        <div class="subtitle-pdp">
+          <p class="subtitle-content"><b> {{  product.metafields.custom.subtitle }} </b></p>
+        </div>
+        {%endif %}
+
+  {% endcase %}
+{% endfor %}

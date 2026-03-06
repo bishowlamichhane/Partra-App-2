@@ -1,0 +1,56 @@
+{% assign oem = product.metafields.custom.oem_numbers.value %}
+{% assign cross = product.metafields.custom.cross_references.value%}
+{% assign specs = product.metafields.custom.specifications.value %}
+
+ {{ oem  | json }}
+ {{ cross  | json }}
+ {{ specs | json }}
+
+<style>
+  .custom-desc{
+  padding:10px 15px !important;
+  border:2px solid #e5e5e5;
+  border-radius:10px;
+  max-height:412px;
+  height:400px;
+  overflow-x:scroll;
+  }
+  .xref-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:23px;
+  }
+</style>
+<div class="xref-grid">
+<div class="product-detail-tab product-detail-tab-desktop custom-desc">
+  {% render 'custom-content-pdp',title:'Description',
+  %}
+</div>
+{% if specs %}
+  {% render 'cross-reference-table',
+    title: 'Specifications',
+    items: specs,
+    type: 'specs'
+  %}
+{% endif %}
+
+
+{% if cross %}
+  {% render 'cross-reference-table',
+    title: 'Cross References',
+    items: cross,
+    type: 'cross'
+  %}
+{% endif %}
+
+{% if oem %}
+  {% render 'cross-reference-table',
+    title: 'OEM Numbers',
+    items: oem,
+    type: 'oem'
+  %}
+{% endif %}
+
+</div>
+
+

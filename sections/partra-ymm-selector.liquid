@@ -1,0 +1,457 @@
+{% comment %}
+  IMPORTANT: THIS BLOCK IS ADDED FROM PARTRA APP - DO NOT REMOVE IT
+  If you need to modify this code, please contact Partra support
+  App: Partra
+  Version: 1.0
+{% endcomment %}
+
+{% assign f = shop.metafields.fitment.settings.value %}
+{% assign fw = f.fitmentWidget %}
+{% assign fd = shop.metafields.custom.vehicle_fitment_data.value %}
+{{ 'fitment-widget.css' | asset_url | stylesheet_tag }}
+
+<style>
+  :root {
+    /* Colors */
+    --fw-bg: {{ fw.colors.containerBackground }};
+    --fw-border: {{ fw.colors.containerBorder }};
+    --fw-title: {{ fw.colors.title }};
+    --fw-subtitle: {{ fw.colors.subtitle }};
+    --fw-select-bg: {{ fw.colors.selectBackground }};
+    --fw-select-border: {{ fw.colors.selectBorder }};
+    --fw-text: {{ fw.colors.selectText }};
+    --fw-search-bg: {{ fw.colors.searchButtonBackground }};
+    --fw-search-text: {{ fw.colors.searchButtonText }};
+    --fw-reset-bg: {{ fw.colors.resetButtonBackground }};
+    --fw-reset-text: {{ fw.colors.resetButtonText }};
+
+    /* Layout */
+    --fw-select-height: 35px;
+    --fw-border-radius: 4.4px;
+    --fw-btn-border-radius: 3px;
+    --fw-font-plate: 'UKNumberPlate', sans-serif;
+  }
+   
+</style>
+
+{% assign is_collection = false %}
+{% if template.name == 'collection'
+  or request.path contains '/collections'
+  or request.path == '/pages/vehicle-search'
+  or request.path == '/pages/car-parts'
+%}
+  {% assign is_collection = true %}
+{% endif %}
+
+<div
+  class="fw ymm-selector"
+  data-active="registration"
+  data-layout="{% if is_collection and fw.settings.collectionLayout != blank %}{{ fw.settings.collectionLayout }}{% else %}{{ fw.settings.layout }}{% endif %}"
+>
+  <div class="fw-container">
+       <div class="fw-loading" id="fw-skeleton">
+        <div class="fw-loading-bar">
+          {% render 'loading-bar' %}
+          <p>Loading please waiPlease wait a short moment while we retrieve your vehicle details.</p>
+        </div>
+      </div>
+    <div class="fw-inner hidden" id="fw-inner">
+   
+
+      <!-- HORIZONTAL SUMMARY BAR (Hidden by default) -->
+      <div class="fw-summary " id="fw-summary">
+        <div class="fw-summary-content">
+          <div class="fw-horizontal-wrapper">
+            <div class="fw-summary-label-horizontal">
+              <img
+                src="https://cdn.shopify.com/s/files/1/0949/9443/2370/files/Vector_5.svg?v=1769755579"
+                height=""
+                width=""
+              >
+            </div>
+            <strong class="fw-summary-text" id="fw-selected-text"></strong>
+          </div>
+
+          <div class="fw-summary-actions">
+            {% comment %} <button id="fw-find-parts" class="fw-btn fw-btn-search">Find Parts</button> {% endcomment %}
+            <button id="fw-change" class="fw-btn fw-btn-reset">Change Vehicle</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- VERTICAL SUMMARY BAR (Hidden by default) -->
+      <div class="fw-vertical-summary" id="fw-vertical-summary">
+        <div class="fw-vertical-summary-content">
+          <div class="fw-summary-vertical-info">
+            <div class="fw-summary-label-vertical">
+              <img
+                src="https://cdn.shopify.com/s/files/1/0949/9443/2370/files/Vector_5.svg?v=1769755579"
+                height=""
+                width=""
+              >
+            </div>
+            <strong class="fw-vertical-summary-text" id="fw-vertical-selected-text"></strong>
+          </div>
+          <div class="fw-vertical-summary-actions">
+            <button id="fw-vertical-find-parts" class="fw-btn fw-btn-search">Find Parts</button>
+            <button id="fw-vertical-change" class="fw-btn fw-btn-reset">Change Vehicle</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- HEADER SECTION with SVG icon (Horizontal only) -->
+      <div class="fw-header">
+        <svg class="fw-icon" viewBox="0 0 38 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16.8776 17.3513C16.8797 15.6906 17.3012 14.0562 18.1046 12.5934C18.908 11.1306 20.0685 9.88491 21.4827 8.9671C22.8968 8.04929 24.5209 7.48784 26.2104 7.33272C27.8998 7.1776 29.6022 7.43362 31.1662 8.078C30.3044 6.02654 29.2797 3.80412 28.6237 2.87717C27.3699 1.11443 25.5494 0.624362 24.2839 0.40782C22.201 0.0961597 20.0944 -0.0373099 17.9878 0.00892473C15.8812 -0.0372907 13.7746 0.0961788 11.6917 0.40782C10.4301 0.624362 8.58632 1.11443 7.35194 2.87717C6.64547 3.86871 5.52366 6.34185 4.63475 8.51868C4.0778 7.96743 3.32981 7.64072 2.53863 7.60312H1.84381C1.35574 7.60611 0.888534 7.79719 0.543413 8.13496C0.198292 8.47272 0.00305368 8.92998 0 9.40765C0 9.78755 0 10.2054 0 10.7107C0.0138709 11.1987 0.219189 11.6627 0.573347 12.0065C0.927506 12.3503 1.40331 12.5474 1.90203 12.557H2.70943H2.81811C2.72237 12.6811 2.63179 12.8077 2.5464 12.9369C1.65935 14.2536 1.20679 15.8052 1.24991 17.3817V26.1612C1.24886 26.6453 1.44327 27.1101 1.79079 27.4545C2.13832 27.7989 2.61081 27.9949 3.10536 27.9999H5.53142C5.77926 28.0019 6.02505 27.9558 6.25457 27.8643C6.48409 27.7727 6.69278 27.6376 6.86858 27.4666C7.04437 27.2956 7.18379 27.0922 7.27875 26.8681C7.37371 26.6441 7.42233 26.4038 7.42181 26.1612V24.786H20.2314C20.1189 24.6834 20.0063 24.5808 19.8937 24.4707C18.9348 23.5383 18.1744 22.4289 17.6567 21.2068C17.1389 19.9848 16.8741 18.6743 16.8776 17.3513ZM10.9464 18.3163H7.51109C7.124 18.3163 6.75277 18.1658 6.47905 17.8979C6.20534 17.63 6.05157 17.2667 6.05157 16.8879V16.0065C6.05145 15.7881 6.1025 15.5726 6.2008 15.3765C6.2991 15.1805 6.44203 15.0091 6.6186 14.8755C6.79517 14.742 7.00068 14.6498 7.21932 14.6062C7.43797 14.5625 7.66394 14.5685 7.87985 14.6237L11.3152 15.505C11.661 15.5925 11.9621 15.801 12.1614 16.0912C12.3606 16.3813 12.4443 16.7329 12.3964 17.0793C12.3486 17.4258 12.1726 17.743 11.9018 17.971C11.631 18.199 11.2841 18.3218 10.927 18.3163H10.9464ZM33.8484 21.1465C34.7015 19.7053 35.0452 18.029 34.8262 16.3772C34.6073 14.7255 33.8379 13.1905 32.6373 12.01C31.6174 11.0024 30.3291 10.2952 28.9188 9.9687C27.5086 9.6422 26.0331 9.70952 24.66 10.163C23.2869 10.6165 22.0714 11.438 21.1517 12.534C20.2319 13.63 19.6449 14.9566 19.4573 16.3629C19.2697 17.7693 19.489 19.1989 20.0904 20.4893C20.6918 21.7797 21.6511 22.8791 22.8591 23.6624C24.0672 24.4457 25.4757 24.8815 26.9243 24.9203C28.3729 24.9591 29.8036 24.5993 31.0536 23.8818L34.6752 27.4263C35.052 27.7647 35.5477 27.9476 36.0589 27.9369C36.5702 27.9262 37.0574 27.7226 37.419 27.3688C37.7806 27.0149 37.9886 26.538 37.9995 26.0376C38.0105 25.5373 37.8236 25.0521 37.4778 24.6834L33.8484 21.1465ZM30.3161 20.4437C29.6919 21.0531 28.8971 21.4677 28.0323 21.6352C27.1674 21.8028 26.2712 21.7157 25.4569 21.385C24.6426 21.0543 23.9467 20.4948 23.4571 19.7772C22.9676 19.0596 22.7063 18.2161 22.7063 17.3532C22.7063 16.4904 22.9676 15.6469 23.4571 14.9293C23.9467 14.2117 24.6426 13.6522 25.4569 13.3215C26.2712 12.9908 27.1674 12.9037 28.0323 13.0713C28.8971 13.2388 29.6919 13.6534 30.3161 14.2628C30.7324 14.6677 31.0627 15.1493 31.2882 15.6796C31.5136 16.21 31.6297 16.7788 31.6297 17.3532C31.6297 17.9277 31.5136 18.4965 31.2882 19.0269C31.0627 19.5572 30.7324 20.0388 30.3161 20.4437Z" fill="#0072BB"/>
+        </svg>
+        <div class="fw-header-content">
+          <div class="fw-title fw-title-design">{{ fw.settings.title }}</div>
+          <div class="fw-subtitle fw-title-design">{{ fw.settings.subtitle }}</div>
+        </div>
+      </div>
+
+      <!-- HORIZONTAL DESIGN (Shows by default) -->
+      <div class="fw-controls fw-horizontal-design">
+        <!-- MODEL SELECTION MODE -->
+        <div data-mode="model">
+          <div class="fw-select-container">
+            <div class="fw-message-wrapper-horizontal">
+              <p class="fw-message-horizontal hidden" id="fw-message-box-horizontal">
+              </p>
+              <div id="fw-make-select" class="fw-select-ymm">
+                {% render 'custom-select',
+                  id: 'fw-make',
+                  name: 'make',
+                  label: 'Make',
+                  placeholder: 'Make',
+                  options: fd.options_lookup.make,
+                  searchable: true,
+                  class: 'fw-custom-select'
+                %}
+              </div>
+
+              <!-- Horizontal Model Select -->
+              <div id="fw-model-select" class="fw-select-ymm">
+                {% render 'custom-select',
+                  id: 'fw-model',
+                  name: 'model',
+                  label: 'Model',
+                  placeholder: 'Model',
+                  options: false,
+                  searchable: true,
+                  class: 'fw-custom-select'
+                %}
+              </div>
+
+              <!-- Horizontal Engine Select -->
+              <div id="fw-engine-select" class="fw-select-ymm">
+                {% render 'custom-select',
+                  id: 'fw-engine',
+                  name: 'engine',
+                  label: 'Engine',
+                  placeholder: 'Engine',
+                  options: false,
+                  searchable: true,
+                  class: 'fw-custom-select'
+                %}
+              </div>
+
+              <!-- Horizontal Year Select -->
+              <div id="fw-year-select" class="fw-select-ymm">
+                {% render 'custom-select',
+                  id: 'fw-year',
+                  name: 'year',
+                  label: 'Year',
+                  placeholder: 'Year',
+                  options: false,
+                  searchable: true,
+                  class: 'fw-custom-select'
+                %}
+              </div>
+            </div>
+          </div>
+
+          <!-- BUTTON CONTAINER with both buttons -->
+          <div class="fw-button-container">
+            <button id="fw-search" class="fw-btn fw-btn-search">
+              {{ fw.settings.searchText }}
+            </button>
+            <button class="fw-toggle-btn" id="fw-toggle-mode">By Number Plate</button>
+          </div>
+        </div>
+
+        <!-- REGISTRATION MODE -->
+        <div data-mode="registration">
+          <div class="fw-input-container">
+            <div class="fw-plate-holder-wrapper">
+            <div class="fw-plate-holder">
+              <div class="fw-uk-flag">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 55.2 38.4">
+                  <path fill="#FEFEFE" d="M2.87 38.4h49.46c1.59-.09 2.87-1.42 2.87-3.03V3.03c0-1.66-1.35-3.02-3.01-3.03H3.01C1.35.01 0 1.37 0 3.03v32.33C0 36.98 1.28 38.31 2.87 38.4z"></path><path fill="#C8102E" d="M23.74 23.03V38.4h7.68V23.03H55.2v-7.68H31.42V0h-7.68v15.35H0v7.68h23.74"></path><path fill="#012169" d="M33.98 12.43V0h18.23c1.26.02 2.34.81 2.78 1.92L33.98 12.43zm0 13.54V38.4h18.35c1.21-.07 2.23-.85 2.66-1.92L33.98 25.97zM21.18 25.97V38.4H2.87c-1.21-.07-2.24-.85-2.66-1.94L21.18 25.97zM21.18 12.43V0H2.99c-1.26.02-2.35.82-2.78 1.94L21.18 12.43z"></path><polygon fill="#012169" points="0 12.8 7.65 12.8 0 8.97 0 12.8"></polygon><polygon fill="#012169" points="55.2 12.8 47.51 12.8 55.2 8.95 55.2 12.8"></polygon><polygon fill="#012169" points="55.2 25.6 47.51 25.6 55.2 29.45 55.2 25.6"></polygon><polygon fill="#012169" points="0 25.6 7.65 25.6 0 29.43 0 25.6"></polygon><polygon fill="#C8102E" points="55.2 3.25 36.15 12.8 40.41 12.8 55.2 5.4 55.2 3.25"></polygon><polygon fill="#C8102E" points="19.01 25.6 14.75 25.6 0 32.98 0 35.13 19.05 25.6 19.01 25.6"></polygon><polygon fill="#C8102E" points="10.52 12.81 14.78 12.81 0 5.41 0 7.55 10.52 12.81"></polygon><polygon fill="#C8102E" points="44.63 25.59 40.37 25.59 55.2 33.02 55.2 30.88 44.63 25.59"></polygon>
+                </svg>
+              </div>
+              <input
+                id="fw-plate"
+                class="fw-select"
+                type="text"
+                placeholder="ENTER REG"
+                maxlength="10"
+              >
+            </div>
+            <p class="fw-message-horizontal hidden" id="fw-message-box-horizontal-plate">
+               <span></span>
+            </p>
+          </div>
+            <!-- BUTTON CONTAINER with both buttons -->
+            <div class="fw-button-container">
+              <button id="fw-search-plate" class="fw-btn fw-btn-search">
+                {{ fw.settings.searchText }}
+              </button>
+              <button class="fw-toggle-btn" id="fw-toggle-mode-alt">By Model</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VERTICAL DESIGN (Only shows when layout="vertical") -->
+      <div class="fw-vertical-design">
+        <!-- TOGGLE BUTTONS -->
+        <div class="fw-vertical-toggle">
+          <button class="fw-vertical-btn fw-vertical-registration active" data-vertical-mode="registration">
+            <span class="fw-message-icon by-registration-icon">
+              <svg width="22" height="14" viewBox="0 0 22 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect y="0.362305" width="3.6115" height="3.6115" fill="white"/>
+                <rect y="5.17773" width="3.6115" height="3.6115" fill="white"/>
+                <rect x="4.81592" y="0.362305" width="3.6115" height="3.6115" fill="white"/>
+                <rect x="4.81592" y="5.17773" width="3.6115" height="3.6115" fill="white"/>
+                <rect y="9.99316" width="3.6115" height="3.6115" fill="white"/>
+                <rect x="4.81592" y="9.99316" width="3.6115" height="3.6115" fill="white"/>
+                <rect x="9.63159" y="0.362305" width="3.6115" height="3.6115" fill="white"/>
+                <path d="M9.63159 5.17773H13.2431L10.8354 8.78923H9.63159V5.17773Z" fill="white"/>
+                <path d="M16.9791 6.25176C16.9217 6.33563 16.9007 6.43597 16.9226 6.53085C16.9454 6.62549 17.007 6.70688 17.0956 6.75648C17.1842 6.80608 17.2913 6.81913 17.3933 6.79356C17.4953 6.76799 17.5832 6.70594 17.6382 6.62071L19.623 3.63731C20.0417 3.00541 19.846 2.19408 19.1852 1.82261L18.8502 1.63509L18.9165 1.53548L18.9175 1.53524C19.1816 1.13313 19.0553 0.618149 18.6353 0.383066C18.2153 0.147964 17.6584 0.281334 17.3894 0.680719L17.3222 0.780564L17.2178 0.72213C17.0357 0.62021 16.7946 0.67838 16.679 0.85211L9.85414 11.1095C9.81892 11.1637 9.79782 11.2242 9.79371 11.2855L9.6694 13.264L9.67039 13.2638C9.66162 13.3972 9.73025 13.5206 9.85043 13.5879C9.97039 13.6542 10.1217 13.6547 10.246 13.5868L12.1076 12.5815C12.1661 12.5499 12.2151 12.505 12.2506 12.4517L18.8533 2.52691C19.077 2.71018 19.1238 3.0217 18.9637 3.26743L16.9791 6.25176ZM11.6463 12.0003L10.4919 12.625L10.5684 11.397L16.0268 3.19217L17.105 3.79646L11.6463 12.0003ZM17.5231 3.16667L16.4452 2.56329L17.1294 1.53479L18.2074 2.13816L17.5231 3.16667Z" fill="white"/>
+              </svg>
+            </span>
+            By Registration
+          </button>
+          <button class="fw-vertical-btn fw-vertical-model " data-vertical-mode="model">
+            <span class="fw-message-icon">
+              <svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M18.8781 8.08438C18.6744 7.69501 18.391 7.35079 18.0539 7.07617L16.6686 2.01454C16.3445 0.827634 15.2721 0 14.0609 0H5.19685C3.9856 0 2.91327 0.827634 2.58916 2.01454L1.20568 7.07448C0.446343 7.6952 0 8.63005 0 9.63263V16.7126C0 17.4537 0.594507 18.0575 1.32421 18.0575H3.49111C4.22081 18.0575 4.81532 17.4537 4.81532 16.7126V15.0479H14.446V16.7126C14.446 17.4537 15.0405 18.0575 15.7702 18.0575H17.9371C18.6668 18.0575 19.2613 17.4537 19.2613 16.7126V9.63263C19.2595 9.09278 19.1281 8.5565 18.8781 8.08438ZM3.58017 12.0101C2.98197 12.0101 2.49673 11.5172 2.49673 10.9097C2.49673 10.3021 2.98197 9.80932 3.58017 9.80932C4.17653 9.80932 4.66362 10.3021 4.66362 10.9097C4.66362 11.5172 4.17653 12.0101 3.58017 12.0101ZM4.0154 2.41698C4.16356 1.88089 4.64881 1.50469 5.19702 1.50469H14.061C14.6093 1.50469 15.0945 1.88089 15.2427 2.41698L16.4335 6.77148H2.82468L4.0154 2.41698ZM11.481 11.6619H7.77688C7.36757 11.6619 7.03606 11.3252 7.03606 10.9095C7.03606 10.4938 7.36757 10.1571 7.77688 10.1571H11.481C11.8903 10.1571 12.2218 10.4938 12.2218 10.9095C12.2218 11.3252 11.8903 11.6619 11.481 11.6619ZM15.4926 9.80916C16.0908 9.80916 16.576 10.302 16.576 10.9095C16.576 11.5171 16.0908 12.0099 15.4926 12.0099C14.8962 12.0099 14.4091 11.5171 14.4091 10.9095C14.4091 10.302 14.8962 9.80916 15.4926 9.80916Z" fill="#0072BB"/>
+              </svg>
+            </span>
+            By Model
+          </button>
+        </div>
+
+        <!-- VERTICAL HEADER (Appears after toggle buttons) -->
+        <div class="fw-vertical-header">
+          <svg class="fw-icon" viewBox="0 0 38 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M16.8776 17.3513C16.8797 15.6906 17.3012 14.0562 18.1046 12.5934C18.908 11.1306 20.0685 9.88491 21.4827 8.9671C22.8968 8.04929 24.5209 7.48784 26.2104 7.33272C27.8998 7.1776 29.6022 7.43362 31.1662 8.078C30.3044 6.02654 29.2797 3.80412 28.6237 2.87717C27.3699 1.11443 25.5494 0.624362 24.2839 0.40782C22.201 0.0961597 20.0944 -0.0373099 17.9878 0.00892473C15.8812 -0.0372907 13.7746 0.0961788 11.6917 0.40782C10.4301 0.624362 8.58632 1.11443 7.35194 2.87717C6.64547 3.86871 5.52366 6.34185 4.63475 8.51868C4.0778 7.96743 3.32981 7.64072 2.53863 7.60312H1.84381C1.35574 7.60611 0.888534 7.79719 0.543413 8.13496C0.198292 8.47272 0.00305368 8.92998 0 9.40765C0 9.78755 0 10.2054 0 10.7107C0.0138709 11.1987 0.219189 11.6627 0.573347 12.0065C0.927506 12.3503 1.40331 12.5474 1.90203 12.557H2.70943H2.81811C2.72237 12.6811 2.63179 12.8077 2.5464 12.9369C1.65935 14.2536 1.20679 15.8052 1.24991 17.3817V26.1612C1.24886 26.6453 1.44327 27.1101 1.79079 27.4545C2.13832 27.7989 2.61081 27.9949 3.10536 27.9999H5.53142C5.77926 28.0019 6.02505 27.9558 6.25457 27.8643C6.48409 27.7727 6.69278 27.6376 6.86858 27.4666C7.04437 27.2956 7.18379 27.0922 7.27875 26.8681C7.37371 26.6441 7.42233 26.4038 7.42181 26.1612V24.786H20.2314C20.1189 24.6834 20.0063 24.5808 19.8937 24.4707C18.9348 23.5383 18.1744 22.4289 17.6567 21.2068C17.1389 19.9848 16.8741 18.6743 16.8776 17.3513ZM10.9464 18.3163H7.51109C7.124 18.3163 6.75277 18.1658 6.47905 17.8979C6.20534 17.63 6.05157 17.2667 6.05157 16.8879V16.0065C6.05145 15.7881 6.1025 15.5726 6.2008 15.3765C6.2991 15.1805 6.44203 15.0091 6.6186 14.8755C6.79517 14.742 7.00068 14.6498 7.21932 14.6062C7.43797 14.5625 7.66394 14.5685 7.87985 14.6237L11.3152 15.505C11.661 15.5925 11.9621 15.801 12.1614 16.0912C12.3606 16.3813 12.4443 16.7329 12.3964 17.0793C12.3486 17.4258 12.1726 17.743 11.9018 17.971C11.631 18.199 11.2841 18.3218 10.927 18.3163H10.9464ZM33.8484 21.1465C34.7015 19.7053 35.0452 18.029 34.8262 16.3772C34.6073 14.7255 33.8379 13.1905 32.6373 12.01C31.6174 11.0024 30.3291 10.2952 28.9188 9.9687C27.5086 9.6422 26.0331 9.70952 24.66 10.163C23.2869 10.6165 22.0714 11.438 21.1517 12.534C20.2319 13.63 19.6449 14.9566 19.4573 16.3629C19.2697 17.7693 19.489 19.1989 20.0904 20.4893C20.6918 21.7797 21.6511 22.8791 22.8591 23.6624C24.0672 24.4457 25.4757 24.8815 26.9243 24.9203C28.3729 24.9591 29.8036 24.5993 31.0536 23.8818L34.6752 27.4263C35.052 27.7647 35.5477 27.9476 36.0589 27.9369C36.5702 27.9262 37.0574 27.7226 37.419 27.3688C37.7806 27.0149 37.9886 26.538 37.9995 26.0376C38.0105 25.5373 37.8236 25.0521 37.4778 24.6834L33.8484 21.1465ZM30.3161 20.4437C29.6919 21.0531 28.8971 21.4677 28.0323 21.6352C27.1674 21.8028 26.2712 21.7157 25.4569 21.385C24.6426 21.0543 23.9467 20.4948 23.4571 19.7772C22.9676 19.0596 22.7063 18.2161 22.7063 17.3532C22.7063 16.4904 22.9676 15.6469 23.4571 14.9293C23.9467 14.2117 24.6426 13.6522 25.4569 13.3215C26.2712 12.9908 27.1674 12.9037 28.0323 13.0713C28.8971 13.2388 29.6919 13.6534 30.3161 14.2628C30.7324 14.6677 31.0627 15.1493 31.2882 15.6796C31.5136 16.21 31.6297 16.7788 31.6297 17.3532C31.6297 17.9277 31.5136 18.4965 31.2882 19.0269C31.0627 19.5572 30.7324 20.0388 30.3161 20.4437Z" fill="#0072BB"/>
+          </svg>
+          <div class="fw-vertical-header-content">
+            <div class="fw-vertical-title active" data-vertical-title="model">
+              {{ fw.settings.title }}
+            </div>
+            <div class="fw-vertical-subtitle" data-vertical-title="registration">
+              {{ fw.settings.subtitle }}
+            </div>
+          </div>
+        </div>
+
+        <!-- MODEL SELECTION MODE -->
+        <div class="fw-vertical-content " data-vertical-content="model">
+          <div class="fw-vertical-select-container">
+            <!-- FIXED: Use the correct ID format that matches JavaScript -->
+            <div id="fw-make-select-vertical" class="fw-select-vertical">
+              {% render 'custom-select',
+                id: 'fw-make-vertical',
+                name: 'make',
+                label: 'Make',
+                placeholder: 'Make',
+                options: fd.options_lookup.make,
+                searchable: true,
+                class: 'fw-custom-select'
+              %}
+            </div>
+
+            <div id="fw-model-select-vertical" class="fw-select-vertical">
+              {% render 'custom-select',
+                id: 'fw-model-vertical',
+                name: 'model',
+                label: 'Model',
+                placeholder: 'Model',
+                options: false,
+                searchable: true,
+                class: 'fw-custom-select'
+              %}
+            </div>
+
+            <div id="fw-engine-select-vertical" class="fw-select-vertical">
+              {% render 'custom-select',
+                id: 'fw-engine-vertical',
+                name: 'engine',
+                label: 'Engine',
+                placeholder: 'Engine',
+                options: false,
+                searchable: true,
+                class: 'fw-custom-select'
+              %}
+            </div>
+
+            <div id="fw-year-select-vertical" class="fw-select-vertical">
+              {% render 'custom-select',
+                id: 'fw-year-vertical',
+                name: 'year',
+                label: 'Year',
+                placeholder: 'Year',
+                options: false,
+                searchable: true,
+                class: 'fw-custom-select'
+              %}
+            </div>
+          </div>
+          <div class="fw-vertical-message-wrapper">
+            <p class="fw-vertical-error-message hidden" id="fw-message-box-vertical-model"></p>
+          </div>
+          <!-- SEARCH BUTTON with Success/Loading message below -->
+          <div class="fw-vertical-button-wrapper">
+            <button id="fw-search-vertical" class="fw-btn fw-btn-search">
+              {{ fw.settings.searchText }}
+            </button>
+            <!-- SUCCESS/LOADING MESSAGE (Below button) -->
+            <p class="fw-vertical-success-message hidden" id="fw-success-box-vertical-model"></p>
+          </div>
+        </div>
+
+        <!-- REGISTRATION MODE -->
+        <div class="fw-vertical-content active" data-vertical-content="registration">
+          <div class="fw-vertical-input-container">
+            <div class="fw-plate-holder">
+              <div class="fw-uk-flag">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 55.2 38.4">
+                  <path fill="#FEFEFE" d="M2.87 38.4h49.46c1.59-.09 2.87-1.42 2.87-3.03V3.03c0-1.66-1.35-3.02-3.01-3.03H3.01C1.35.01 0 1.37 0 3.03v32.33C0 36.98 1.28 38.31 2.87 38.4z"></path><path fill="#C8102E" d="M23.74 23.03V38.4h7.68V23.03H55.2v-7.68H31.42V0h-7.68v15.35H0v7.68h23.74"></path><path fill="#012169" d="M33.98 12.43V0h18.23c1.26.02 2.34.81 2.78 1.92L33.98 12.43zm0 13.54V38.4h18.35c1.21-.07 2.23-.85 2.66-1.92L33.98 25.97zM21.18 25.97V38.4H2.87c-1.21-.07-2.24-.85-2.66-1.94L21.18 25.97zM21.18 12.43V0H2.99c-1.26.02-2.35.82-2.78 1.94L21.18 12.43z"></path><polygon fill="#012169" points="0 12.8 7.65 12.8 0 8.97 0 12.8"></polygon><polygon fill="#012169" points="55.2 12.8 47.51 12.8 55.2 8.95 55.2 12.8"></polygon><polygon fill="#012169" points="55.2 25.6 47.51 25.6 55.2 29.45 55.2 25.6"></polygon><polygon fill="#012169" points="0 25.6 7.65 25.6 0 29.43 0 25.6"></polygon><polygon fill="#C8102E" points="55.2 3.25 36.15 12.8 40.41 12.8 55.2 5.4 55.2 3.25"></polygon><polygon fill="#C8102E" points="19.01 25.6 14.75 25.6 0 32.98 0 35.13 19.05 25.6 19.01 25.6"></polygon><polygon fill="#C8102E" points="10.52 12.81 14.78 12.81 0 5.41 0 7.55 10.52 12.81"></polygon><polygon fill="#C8102E" points="44.63 25.59 40.37 25.59 55.2 33.02 55.2 30.88 44.63 25.59"></polygon>
+                </svg>
+              </div>
+              <input
+                id="fw-plate-vertical"
+                class="fw-select"
+                type="text"
+                placeholder="ENTER REG"
+                maxlength="10"
+              >
+            </div>
+
+            <!-- SEARCH BUTTON with Success/Loading message below -->
+            <div class="fw-vertical-button-wrapper">
+              <button id="fw-search-plate-vertical" class="fw-btn fw-btn-search">
+                {{ fw.settings.searchText }}
+              </button>
+              <!-- SUCCESS/LOADING MESSAGE (Below button) -->
+              <p class="fw-vertical-success-message hidden" id="fw-success-box-vertical-plate"></p>
+            </div>
+
+            <!-- ERROR MESSAGE (Above button) -->
+            <div class="fw-vertical-message-wrapper">
+              <p class="fw-vertical-error-message hidden" id="fw-message-box-vertical-plate"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% comment %} 
+
+<!-- Initialize widget data -->
+<script>
+  window.fitmentWidgetData = {
+    fitmentData: {{ fd | json }},
+    fwSettings: {{ fw | json }},
+    config: {
+      autoSubmit: {{ fw.options.autoSubmit | json }},
+      rememberSelection: {{ fw.options.rememberSelection | json }},
+      layout: '{{ fw.settings.layout }}',
+      collectionLayout: '{{ fw.settings.collectionLayout }}'
+    }
+  };
+</script> {% endcomment %}
+
+
+<!-- Initialize widget data with mobile-responsive logic -->
+<script>
+  // Detect if we're on mobile (you can adjust the breakpoint as needed)
+  function isMobile() {
+    return window.innerWidth <= 768; // 768px is common tablet/mobile breakpoint
+  }
+
+  // Get base configuration from metafields
+  const baseConfig = {
+    autoSubmit: {{ fw.options.autoSubmit | json }},
+    rememberSelection: {{ fw.options.rememberSelection | json }},
+    layout: '{{ fw.settings.layout }}',
+    collectionLayout: '{{ fw.settings.collectionLayout }}'
+  };
+
+  // Determine effective layout based on device
+  function getEffectiveLayout() {
+    // On mobile, ALWAYS use vertical layout regardless of settings
+    if (isMobile()) {
+      console.log('Mobile detected - forcing vertical layout');
+      return 'vertical';
+    }
+    
+    // On desktop/tablet, use the configured layout
+    // For collections, use collectionLayout if available
+    const isCollection = {{ is_collection | json }};
+    
+    if (isCollection && baseConfig.collectionLayout) {
+      return baseConfig.collectionLayout;
+    }
+    
+    return baseConfig.layout || 'horizontal';
+  }
+
+  // Store the effective layout for use in the widget
+  const effectiveLayout = getEffectiveLayout();
+  
+  // Log for debugging
+  console.log('Fitment Widget - Effective layout:', effectiveLayout, '(Mobile:', isMobile(), ')');
+
+  window.fitmentWidgetData = {
+    fitmentData: {{ fd | json }},
+    fwSettings: {{ fw | json }},
+    config: {
+      autoSubmit: baseConfig.autoSubmit,
+      rememberSelection: baseConfig.rememberSelection,
+      layout: effectiveLayout, // Override with our computed value
+      collectionLayout: effectiveLayout, // Also override collection layout
+      forceLayout: effectiveLayout, // Add a flag to force this layout
+      isMobileOverride: isMobile() // Track if we're overriding due to mobile
+    }
+  };
+  
+  // Also set a data attribute on the root element for CSS targeting
+  document.addEventListener('DOMContentLoaded', function() {
+    const widgetRoot = document.querySelector('.fw');
+    if (widgetRoot) {
+      widgetRoot.setAttribute('data-layout', effectiveLayout);
+      if (isMobile()) {
+        widgetRoot.setAttribute('data-mobile-override', 'true');
+      }
+    }
+  });
+</script>
+<script src="{{ 'fitment-widget-main.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Fitment Widget",
+  "settings": [],
+  "presets": [
+    {
+      "name": "Fitment Widget"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,610 @@
+{% assign specification_data = product.metafields.custom.product_specification.value %}
+{% assign hazard_and_warning_data = product.metafields.custom.hazard_and_warning.value %}
+{% assign cross_reference_data = product.metafields.custom.cross_reference.value %}
+{% assign oem_numbers_data = product.metafields.custom.oem_numbers.value %}
+{% assign compatibility_data = product.metafields.custom.compatibility.value %}
+
+<div class="custom-vehicle-specific-product">
+  <div class="scheme-{{ section.settings.color_scheme }}{% if section.settings.enable_gradient %} gradiant{% endif %} section-padding">
+    <div class="container">
+      <div class="vehicle-specific-product-inner">
+        {% for block in section.blocks %}
+          {%- case block.type -%}
+            {%- when 'description' -%}
+              {% if block.settings.description_content != blank %}
+                <div class="content-box">
+                  <h3 class="description-heading">Description</h3>
+                  <div class="description-content  product-content-pdp ">
+                    {{ block.settings.description_content }}
+                    <span class="product-content-pdp-read read-more">Read more</span>
+                  </div>
+                </div>
+              {% endif %}
+
+            {%- when 'specification' -%}
+              {% if specification_data != blank %}
+                <div class="content-box">
+                  <h3 class="description-heading">Specification</h3>
+                  <div class="description-content">
+                    {{ block.settings.description_content }}
+
+                    <table class="product-specs-pdp specification-table table">
+                      {% for data in specification_data %}
+                        <tr>
+                          <th>{{ data.type }}</th>
+                          <td>{{ data.value }}</td>
+                        </tr>
+                      {% endfor %}
+                    </table>
+                  </div>
+                </div>
+              {% endif %}
+
+            {%- when 'cross_reference' -%}
+              {% if cross_reference_data != blank %}
+                <div class="content-box">
+                  <h3 class="description-heading">Cross Reference</h3>
+                  <div class="description-content">
+                    {{ block.settings.description_content }}
+
+                    <table class="product-specs-pdp cross_reference-table table">
+                      <tr>
+                        <td colspan="2">Products with similar characteristics</td>
+                      </tr>
+                      {% for data in cross_reference_data %}
+                        <tr>
+                          <th>{{ data.type }}</th>
+                          <td>{{ data.value }}</td>
+                        </tr>
+                      {% endfor %}
+                    </table>
+                  </div>
+                </div>
+              {% endif %}
+
+            {%- when 'oem_numbers' -%}
+              {% if oem_numbers_data != blank %}
+                <div class="content-box">
+                  <h3 class="description-heading">OEM Numbers</h3>
+                  <div class="description-content">
+                    {{ block.settings.oem_numbers_content }}
+
+                    <table class="product-specs-pdp oem_numbers_content-table table">
+                      <tr>
+                        <td colspan="2">Original Equipment Manufacturer (OEM) number(s) comparable to this part</td>
+                      </tr>
+                      {% for data in oem_numbers_data %}
+                        <tr>
+                          <th>{{ data.type }}</th>
+                          <td>{{ data.value }}</td>
+                        </tr>
+                      {% endfor %}
+                    </table>
+                  </div>
+                </div>
+              {% endif %}
+
+    {%- when 'compatibility' -%}
+              {% if compatibility_data != blank %}
+                <div class="content-box">
+                  <h3 class="description-heading">Compatibility</h3>
+                  <div class="description-content">
+                    {{ block.settings.compatibility_content }}
+
+                    <table class="product-specs-pdp compatibility-table table" id="compatibility-table">
+                      <thead>
+                        <tr>
+                          <td>Make</td>
+                          <td>Model</td>
+                          <td>Year</td>
+                          <td>Variant</td>
+                          <td>Type</td>
+                          <td>Chasis</td>
+                          <td>Engine</td>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {% for data in compatibility_data %}
+                          <tr>
+                            <td>{{ data.make }}</td>
+                            <td>{{ data.model }}</td>
+                            <td>{{ data.year }}</td>
+                            <td>{{ data.variant }}</td>
+                            <td>{{ data.type }}</td>
+                            <td>{{ data.chasis }}</td>
+                            <td>{{ data.engine }}</td>
+                          </tr>
+                        {% endfor %}
+                      </tbody>
+                    </table>
+
+                  </div>
+                  
+                    <div id="pagination-wrapper" class="pagination-wrapper"></div>
+                </div>
+
+            
+
+                <script>
+                  document.addEventListener('DOMContentLoaded', function () {
+                    const rowsPerPage = 1;
+                    const tableBody = document.querySelector('#compatibility-table tbody');
+                    const rows = Array.from(tableBody.querySelectorAll('tr'));
+                    const pagination = document.getElementById('pagination-wrapper');
+                    const totalPages = Math.ceil(rows.length / rowsPerPage);
+                    let currentPage = 1;
+
+                    function renderRows() {
+                      rows.forEach((row, i) => {
+                        row.style.display =
+                          i >= (currentPage - 1) * rowsPerPage && i < currentPage * rowsPerPage ? '' : 'none';
+                      });
+                    }
+
+                    function renderPagination() {
+                      pagination.innerHTML = '';
+                      const info = document.createElement('span');
+                      info.textContent = `Page ${currentPage} of ${totalPages}`;
+                      pagination.appendChild(info);
+
+                      const prev = document.createElement('button');
+                      prev.textContent = '<';
+                      prev.disabled = currentPage === 1;
+                      prev.onclick = () => {
+                        currentPage--;
+                        update();
+                      };
+                      pagination.appendChild(prev);
+
+                      const maxButtons = 5;
+                      let start = Math.max(1, currentPage - 2);
+                      let end = Math.min(totalPages, start + maxButtons - 1);
+
+                      if (end - start < maxButtons - 1) start = Math.max(1, end - maxButtons + 1);
+
+                      if (start > 1) {
+                        const first = document.createElement('button');
+                        first.textContent = '1';
+                        first.onclick = () => {
+                          currentPage = 1;
+                          update();
+                        };
+                        pagination.appendChild(first);
+                        if (start > 2) pagination.appendChild(document.createTextNode('...'));
+                      }
+
+                      for (let i = start; i <= end; i++) {
+                        const btn = document.createElement('button');
+                        btn.textContent = i;
+                        if (i === currentPage) btn.classList.add('active');
+                        btn.onclick = () => {
+                          currentPage = i;
+                          update();
+                        };
+                        pagination.appendChild(btn);
+                      }
+
+                      if (end < totalPages) {
+                        if (end < totalPages - 1) pagination.appendChild(document.createTextNode('...'));
+                        const last = document.createElement('button');
+                        last.textContent = totalPages;
+                        last.onclick = () => {
+                          currentPage = totalPages;
+                          update();
+                        };
+                        pagination.appendChild(last);
+                      }
+
+                      const next = document.createElement('button');
+                      next.textContent = '>';
+                      next.disabled = currentPage === totalPages;
+                      next.onclick = () => {
+                        currentPage++;
+                        update();
+                      };
+                      pagination.appendChild(next);
+                    }
+
+                    function update() {
+                      renderRows();
+                      renderPagination();
+                    }
+
+                    update();
+                  });
+                </script>
+              {% endif %}
+
+        
+        
+{% comment %} {%- when 'compatibility' -%}
+{% if compatibility_data != blank %}
+  {%- assign per_page = 1 -%}
+  {%- assign page = request.query_params.page | default: 1 | plus: 0 -%}
+  {%- assign total = compatibility_data.count -%}
+  {%- assign total_pages = total | divided_by: per_page | ceil -%}
+  {%- if page < 1 -%}{% assign page = 1 %}{%- endif -%}
+  {%- if total_pages > 0 and page > total_pages -%}{% assign page = total_pages %}{%- endif -%}
+  {%- assign offset = per_page | times: page | minus: per_page -%}
+
+  <div id="compat-{{ section.id }}" data-section-id="{{ section.id }}" data-total-pages="{{ total_pages }}">
+    <h3 class="description-heading">Compatibility</h3>
+    <div class="description-content">
+      {{ block.settings.compatibility_content }}
+
+      <table class="product-specs-pdp compatibility-table table">
+        <thead>
+          <tr>
+            <td>Make</td><td>Model</td><td>Year</td><td>Variant</td>
+            <td>Type</td><td>Chassis</td><td>Engine</td>
+          </tr>
+        </thead>
+        <tbody>
+          {%- for data in compatibility_data limit: per_page offset: offset -%}
+          <tr>
+            <td>{{ data.make }}</td>
+            <td>{{ data.model }}</td>
+            <td>{{ data.year }}</td>
+            <td>{{ data.variant }}</td>
+            <td>{{ data.type }}</td>
+            <td>{{ data.chasis }}</td>
+            <td>{{ data.engine }}</td>
+          </tr>
+          {%- endfor -%}
+        </tbody>
+      </table>
+
+      {%- if total_pages > 1 -%}
+        {%- assign base_url = request.path -%}
+        {%- capture qs_except_page -%}
+          {%- for pair in request.query_params -%}
+            {%- unless pair.first == 'page' -%}
+              {{ pair.first }}={{ pair.last | url_encode }}&
+            {%- endunless -%}
+          {%- endfor -%}
+        {%- endcapture -%}
+
+        {%- assign prev = page | minus: 1 -%}
+        {%- assign next = page | plus: 1 -%}
+        {%- assign window = 2 -%}
+        {%- assign start = page | minus: window -%}{% if start < 2 %}{% assign start = 2 %}{% endif %}
+        {%- assign total_minus_1 = total_pages | minus: 1 -%}
+        {%- assign end = page | plus: window -%}{% if end > total_minus_1 %}{% assign end = total_minus_1 %}{% endif %}
+
+        <nav class="pagination" aria-label="Compatibility pagination" style="display:flex;gap:6px;margin-top:8px;">
+          <span>Page <span class="page-value">{{ page }}</span> of {{ total_pages }}</span>
+
+          {%- if page > 1 -%}
+            <a href="{{ base_url }}?{{ qs_except_page }}page={{ prev }}" rel="prev">&lt;</a>
+          {%- else -%}
+            <span aria-disabled="true" style="opacity:.4;pointer-events:none;">&lt;</span>
+          {%- endif -%}
+
+          {%- if page == 1 -%}
+            <a href="{{ base_url }}?{{ qs_except_page }}page=1">1</a>
+          {%- else -%}
+            <a href="{{ base_url }}?{{ qs_except_page }}page=1">1</a>
+          {%- endif -%}
+
+          {%- if start > 2 -%}<span>…</span>{%- endif -%}
+
+          {%- if end >= start -%}
+            {%- for i in (start..end) -%}
+              {%- if i == page -%}
+                <strong aria-current="page">{{ i }}</strong>
+              {%- else -%}
+                <a href="{{ base_url }}?{{ qs_except_page }}page={{ i }}">{{ i }}</a>
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endif -%}
+
+          {%- if total_minus_1 > end -%}<span>…</span>{%- endif -%}
+
+          {%- if page == total_pages -%}
+            <strong aria-current="page">{{ total_pages }}</strong>
+          {%- else -%}
+            <a href="{{ base_url }}?{{ qs_except_page }}page={{ total_pages }}">{{ total_pages }}</a>
+          {%- endif -%}
+
+          {%- if page < total_pages -%}
+            <a href="{{ base_url }}?{{ qs_except_page }}page={{ next }}" rel="next">&gt;</a>
+          {%- else -%}
+            <span aria-disabled="true" style="opacity:.4;pointer-events:none;">&gt;</span>
+          {%- endif -%}
+        </nav>
+      {%- endif -%}
+    </div>
+  </div>
+
+  <script>
+  (function() {
+    var rootSel = '#compat-{{ section.id }}';
+    var sectionId = '{{ section.id }}';
+    var totalPages = parseInt(document.querySelector(rootSel)?.dataset.totalPages || '0', 10);
+
+    // Ensure URL always has ?page (so Liquid and JS stay in sync)
+    if (totalPages > 1) {
+      var u = new URL(location.href);
+      if (!u.searchParams.get('page')) {
+        u.searchParams.set('page', '1');
+        history.replaceState({}, '', u);
+      }
+    }
+
+    // Always show the exact page from the browser URL
+    (function setVisiblePage(){
+      var p = new URLSearchParams(location.search).get('page') || '1';
+      var el = document.querySelector(rootSel + ' .page-value');
+      if (el) el.textContent = p;
+      document.documentElement.dataset.page = p; // available for any script
+    })();
+
+    // Intercept pagination clicks to fetch the section with page included
+    document.addEventListener('click', function(e){
+      var a = e.target.closest(rootSel + ' .pagination a');
+      if (!a) return;
+      e.preventDefault();
+
+      var href = a.href;                         // has ?page=N
+      history.pushState({}, '', href);           // update address bar
+
+      var u = new URL(href, location.origin);    // copy all query params
+      var s = new URL(location.pathname, location.origin);
+      u.searchParams.forEach(function(v,k){ s.searchParams.set(k, v); });
+      s.searchParams.set('section_id', sectionId);
+
+      fetch(s.toString(), { credentials: 'same-origin' })
+        .then(function(r){ return r.text(); })
+        .then(function(html){
+          var tmp = document.createElement('div');
+          tmp.innerHTML = html;
+          var fresh = tmp.querySelector(rootSel);
+          var current = document.querySelector(rootSel);
+          if (fresh && current) current.replaceWith(fresh);
+          // Update visible page after swap
+          var p = new URLSearchParams(location.search).get('page') || '1';
+          var el = document.querySelector(rootSel + ' .page-value');
+          if (el) el.textContent = p;
+          document.documentElement.dataset.page = p;
+        });
+    });
+
+    // Back/forward support
+    window.addEventListener('popstate', function(){
+      var u = new URL(location.href);
+      var s = new URL(location.pathname, location.origin);
+      u.searchParams.forEach(function(v,k){ s.searchParams.set(k, v); });
+      s.searchParams.set('section_id', sectionId);
+      fetch(s.toString(), { credentials: 'same-origin' })
+        .then(function(r){ return r.text(); })
+        .then(function(html){
+          var tmp = document.createElement('div');
+          tmp.innerHTML = html;
+          var fresh = tmp.querySelector(rootSel);
+          var current = document.querySelector(rootSel);
+          if (fresh && current) current.replaceWith(fresh);
+          var p = new URLSearchParams(location.search).get('page') || '1';
+          var el = document.querySelector(rootSel + ' .page-value');
+          if (el) el.textContent = p;
+          document.documentElement.dataset.page = p;
+        });
+    });
+  })();
+  </script>
+{% endif %}
+
+
+ {% endcomment %}
+
+        
+        
+        
+        {%- when 'hazard_and_warning' -%}
+              {% if hazard_and_warning_data != blank %}
+                <div class="content-box">
+                  <h3 class="description-heading">Hazard & Warning</h3>
+                  <div class="description-content">
+                    <ul class="hazard-warnings">
+                      {% for warning in hazard_and_warning_data %}
+                        <li>{{ warning }}</li>
+                      {% endfor %}
+                    </ul>
+                  </div>
+                </div>
+              {% endif %}
+          {% endcase %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  #shopify-section-{{ section.id }} {
+    --padding-top: {{ section.settings.top_space_desktop }}px;
+    --padding-bottom: {{ section.settings.bottom_space_desktop }}px;
+  }
+  @media only screen and (max-width: 767px) {
+    #shopify-section-{{ section.id }} {
+      --padding-top: {{ section.settings.top_space_mobile }}px !important;
+      --padding-bottom: {{ section.settings.bottom_space_mobile }}px !important;
+    }
+  }
+</style>
+
+{% javascript %}
+  document.addEventListener('DOMContentLoaded', function () {
+    const readMoreSpans = document.querySelectorAll('.product-content-pdp-read');
+
+    readMoreSpans.forEach(function (span) {
+      const contentDiv = span.closest('.product-content-pdp');
+      const description = contentDiv.querySelector('.product-description');
+
+      if (description && description.textContent.trim().length <= 30) {
+        // Hide the Read more span if description is 30 characters or less
+        span.style.display = 'none';
+      } else {
+        // Set up toggle functionality
+        span.addEventListener('click', function () {
+          if (contentDiv.classList.contains('expanded')) {
+            contentDiv.classList.remove('expanded');
+            span.textContent = 'Read more';
+          } else {
+            contentDiv.classList.add('expanded');
+            span.textContent = 'Read less';
+          }
+        });
+      }
+    });
+  });
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Vehicle Spcific Details",
+  "tag": "section",
+  "class": "section product-section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "default": "primary",
+      "label": "t:global.color_scheme.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_gradient",
+      "label": "t:global.general_labels.gradient",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "t:global.section_padding.label"
+    },
+    {
+      "type": "range",
+      "id": "top_space_desktop",
+      "label": "t:global.section_padding.options.top_space_desktop.label",
+      "default": 10,
+      "min": 0,
+      "max": 150,
+      "step": 5
+    },
+    {
+      "type": "range",
+      "id": "bottom_space_desktop",
+      "label": "t:global.section_padding.options.bottom_space_desktop.label",
+      "default": 70,
+      "min": 0,
+      "max": 150,
+      "step": 5
+    },
+    {
+      "type": "range",
+      "id": "top_space_mobile",
+      "label": "t:global.section_padding.options.top_space_mobile.label",
+      "default": 40,
+      "min": 0,
+      "max": 100,
+      "step": 5
+    },
+    {
+      "type": "range",
+      "id": "bottom_space_mobile",
+      "label": "t:global.section_padding.options.bottom_space_mobile.label",
+      "default": 40,
+      "min": 0,
+      "max": 100,
+      "step": 5
+    }
+  ],
+  "blocks": [
+    {
+      "type": "description",
+      "name": "Description",
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "description_content",
+          "label": "decription"
+        }
+      ]
+    },
+    {
+      "type": "specification",
+      "name": "Specification",
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "specification_content",
+          "label": "Specification"
+        }
+      ]
+    },
+    {
+      "type": "cross_reference",
+      "name": "Cross reference",
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "cross_reference_content",
+          "label": "Cross reference"
+        }
+      ]
+    },
+    {
+      "type": "oem_numbers",
+      "name": "OEM Numbers",
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "oem_numbers_content",
+          "label": "OEM Numbers"
+        }
+      ]
+    },
+    {
+      "type": "compatibility",
+      "name": "Compatibility",
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "compatibility_content",
+          "label": "Compatibility"
+        }
+      ]
+    },
+    {
+      "type": "hazard_and_warning",
+      "name": "Hazard & Warning",
+      "settings": []
+    }
+  ],
+
+  "presets": [
+    {
+      "name": "Vehicle Specific Details",
+      "blocks": [
+        {
+          "type": "description"
+        },
+        {
+          "type": "specification"
+        },
+        {
+          "type": "cross_reference"
+        },
+        {
+          "type": "oem_numbers"
+        },
+        {
+          "type": "compatibility"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

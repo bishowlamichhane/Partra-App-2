@@ -1,0 +1,688 @@
+{% assign current_variant = product.selected_or_first_available_variant %}
+{% liquid
+  assign preorder = false
+  if settings.enable_preorder and current_variant.inventory_policy == 'continue' and current_variant.inventory_quantity <= 0
+    assign preorder = true
+  endif
+
+  assign cart_qty = cart | item_count_for_variant: product.selected_or_first_available_variant.id
+%}
+
+
+
+<div class="product-sticky-bar-outer {% if product.variants.size > 1 %}is-variant-product{% endif %}" id="product-sticky-bar-outer" data-product-wrapper>
+  <div class="container-md">
+    <div
+      id="StickyProductBar"
+      class="sticky-product-bar-wrapper {% if section.settings.enable_sticky %} enablesticky_card {% endif %} {{ section.settings.css_class }}"
+    >
+      {% comment %} START {% endcomment %}
+       <form method="post" class="sticky-product-form" id="stickyProductForm">
+      <div class="sticky-product-bar-inner">
+        <div class="sticky-product-bar-inner-left">
+          <div>
+            <img
+              src="{{ product.featured_image | image_url: width: 60 }}"
+              alt="{{ product.title }}"
+              class="product-image"
+            >
+          </div>
+          <div>
+            <div class="product-title">{{ product.title }}</div>
+            <div class="sticky-product-sku">
+              {% if current_variant.sku != blank %}
+                <p
+                  class="product-detail-item sku"
+                  data-variant-sku
+                >
+                  Item number: {{ current_variant.sku }}
+                </p>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        <div class="sticky-product-bar-inner-right-wrapper">
+          
+            <div class="sticky-product-bar-inner-right">
+              
+ {% if product.variants.size > 1 %}
+                <div class="variant-picker">
+                  <label for="VariantSelector">Choose an option:</label>
+                  <select id="VariantSelector" name="id" form="stickyProductForm">
+                    {% for variant in product.variants %}
+                      <option
+                        value="{{ variant.id }}"
+                        {% if variant.id == current_variant.id %}
+                          selected
+                        {% endif %}
+                        {% unless variant.available %}
+                          disabled
+                        {% endunless %}
+                        data-price="{{ variant.price | money }}"
+                        data-compare-at="{{ variant.compare_at_price | money }}"
+                        data-sku="{{ variant.sku }}"
+                        data-unit-price="{{ variant.unit_price | money }}"
+                        data-available="{{ variant.available }}"
+                      >
+                        {{ variant.title }}
+                      </option>
+                    {% endfor %}
+                  </select>
+                </div>
+              {% endif %}
+              {% liquid
+                assign compare_at_price = current_variant.compare_at_price
+                assign price = current_variant.price
+                assign money_price = price | money
+                assign offText = 'Off'
+              %}
+             {% comment %}
+                {% assign discountPercent = 0 %}
+                {% if compare_at_price and compare_at_price > price %}
+                  {% assign discountPercent = compare_at_price | minus: price | times: 100 | divided_by: compare_at_price %}
+                {% endif %}
+              {% endcomment %}
+              <div class="product-price-and-status-wrapper">
+                <div
+                  class="product-price no-js-hidden {% if section.settings.enable_sticky_product and block.settings.sticky_form and section.settings.sticky_type == 'stickyform' %} d-block d-xl-none{% endif %}"
+                  data-saving-status="{{ discountPercent }}"
+                  data-saving-type="{{ settings.sale_label_type }}"
+                  data-price
+                  data-price-main
+                  {{ block.shopify_attributes }}
+                >
+                  
+                  <!--
+                    {% if discountPercent>0 %}
+                      <span
+                        class="product-percent-off {% unless compare_at_price > price %}hidden{% endunless %}"
+                        data-price-saving
+                      >
+                        {% if settings.sale_label_type == 'percent-off' %}
+                          {{ compare_at_price | minus: price | times: 100 | divided_by: compare_at_price | append: '% ' }}
+                          {{ offText }}
+                        {% else %}
+                          {{ compare_at_price | minus: price | money }}
+                          {{ offText }}
+                        {% endif %}
+                      </span>
+                    {% endif %}
+                  -->
+                  <span class="price-item actual-price {% if priceTag != false %}h3{% endif %}" data-regular-price>
+                    {%- if product.quantity_price_breaks_configured? -%}
+                      {{ product.price_min | money }} - {{ product.price_max | money }}
+                    {% else %}
+                      {{- money_price -}}
+                    {% endif %}
+                  </span>
+                  <span
+                    class="price-item compare-price {% unless compare_at_price > price  %} hidden{% endunless %}"
+                    data-compare-price
+                  >
+                    {{ compare_at_price | money }}
+                  </span>
+
+                  <span class="hidden">{{ 'products.product.price.unit_price' | t }}</span>
+                  <span
+                    class="product-unit-price {% if unitSize %}text-xsmall{% else %}text-small{% endif %} {% unless current_variant.unit_price_measurement %} hidden{% endunless %}"
+                    data-unit-price
+                  >
+                    {{ current_variant.unit_price | money }} /
+                    {% if current_variant.unit_price_measurement.reference_value != 1 -%}
+                      {{- current_variant.unit_price_measurement.reference_value -}}
+                    {%- endif %}
+                    {{ current_variant.unit_price_measurement.reference_unit }}
+                  </span>
+                  <span data-soldout-text class="text-small hidden">
+                    {%- unless current_variant.available -%}{{ 'products.product.sold_out' | t }}{%- endunless -%}
+                  </span>
+                  {%- if product.quantity_price_breaks_configured? -%}
+                    <p class="text-small volume-pricing-note" id="Volume-Note-{{ section.id }}">
+                      <span>{{ 'products.product.volume_pricing.note' | t }}</span>
+                    </p>
+                  {%- endif -%}
+
+
+                 
+
+                </div>
+                {% if product != blank %}
+                  {%- assign product_form_installment_id = 'product-form-installment-' | append: formid %}
+                  {%- form 'product', product, id: product_form_installment_id -%}
+                    <input
+                      type="hidden"
+                      name="id"
+                      value="{{ product.selected_or_first_available_variant.id }}"
+                      disabled
+                    >
+                    {{ form | payment_terms }}
+                  {%- endform -%}
+                {% endif %}
+              </div>
+
+              <!-- <span class="product-price">{{ product.price | money }}</span> -->
+
+              {% assign left_qty = product.selected_or_first_available_variant.inventory_quantity %}
+
+              {% assign current_variant = product.selected_or_first_available_variant %}
+              {% assign variant_inventory_quantity = current_variant.inventory_quantity %}
+              {% assign variant_cart_quantity = 0 %}
+
+              {% for item in cart.items %}
+                {% if item.variant_id == current_variant.id %}
+                  {% assign variant_cart_quantity = item.quantity %}
+                {% endif %}
+              {% endfor %}
+
+              {% assign stockValue = variant_inventory_quantity | minus: variant_cart_quantity %}
+
+              <div class="product-quantity-inner product-quantity  pdp-product-qty pdp-sticky-product-qty" data-quantity-wrapper>
+                <button
+                  type="button"
+                  class="quantity-button no-js-hidden"
+                  data-quantity-decrement
+                  {% if section.settings.enable_sticky_product and section.settings.sticky_type != 'onscroll' %}
+                    data-qty-decrement
+                  {% endif %}
+                  title="{{ 'products.product.quantity.decrease' | t }}"
+                >
+                  <span class="hidden">{{ 'products.product.quantity.decrease' | t }}</span>
+                  <svg x="0px" y="0px" width="10px" height="10px" viewBox="0 0 14 14">
+                    <rect x="6" transform="matrix(6.123234e-17 -1 1 6.123234e-17 0 14)" width="2.1" height="14"></rect>
+                  </svg>
+                </button>
+                <input
+                  type="number"
+                  id="quantity_of_product"
+                  class="quantity-input product-quantity "
+                  name="quantity"
+                  data-cart-qty="{{ variant_cart_quantity }}"
+                  data-cartQty="{{ variant_cart_quantity }}"
+                  data-available="{{ stockValue }}"
+                  data-availablestock="{{ variant_inventory_quantity }}"
+                  data-min="{{ product.selected_or_first_available_variant.quantity_rule.min | default: 1 }}"
+                  min="{{ product.selected_or_first_available_variant.quantity_rule.min | default: 1 }}"
+                  {% if product.selected_or_first_available_variant.quantity_rule.max != null
+                    and left_qty > product.selected_or_first_available_variant.quantity_rule.increment
+                  %}
+                    data-max="{{ product.selected_or_first_available_variant.quantity_rule.max }}"
+                    max="{{ left_qty }}"
+                  {% endif %}
+                  step="{{ product.selected_or_first_available_variant.quantity_rule.increment | default: 1 }}"
+                  value="{{ product.selected_or_first_available_variant.quantity_rule.min | default: 1 }}"
+                  data-quantity-input
+                  {% if section.settings.enable_sticky_product and section.settings.sticky_type != 'onscroll' %}
+                    data-qty-input
+                  {% endif %}
+                  placeholder="1"
+                >
+                <button
+                  type="button"
+                  class="quantity-button no-js-hidden"
+                  data-quantity-increment
+                  {% if section.settings.enable_sticky_product and section.settings.sticky_type != 'onscroll' %}
+                    data-qty-increment
+                  {% endif %}
+                  title="{{ 'products.product.quantity.increase' | t }}"
+                >
+                  <span class="hidden">{{ 'products.product.quantity.increase' | t }}</span>
+                  <svg x="0px" y="0px" width="10px" height="10px" viewBox="0 0 14 14">
+                    <polygon points="14,6 8,6 8,0 6,0 6,6 0,6 0,8 6,8 6,14 8,14 8,8 14,8 "></polygon>
+                  </svg>
+                </button>
+              </div>
+              
+              <!-- <form method="post" action="/cart/add" class="sticky-product-form"> -->
+
+              <div class="sticky-product-form" id="stickyProductForm">
+                {% assign stockValue = settings.low_inventory %}
+
+                {% assign variant_cart_quantity = 0 %}
+                {% for item in cart.items %}
+                  {% if item.variant_id == current_variant.id %}
+                    {% assign variant_cart_quantity = item.quantity %}
+                  {% endif %}
+                {% endfor %}
+
+                <div class="pdp-action-wrapper">
+                  <button
+                    type="submit"
+                    class="btn button"
+                    data-add-to-cart
+                    data-side-drawer-open
+                    data-variant-id="{{ current_variant.id }}"
+                    {% unless current_variant.available %}
+                      disabled aria-disabled="true"
+                    {% endunless %}
+                  >
+                    {%- if current_variant == null -%}
+                      <span>{{ 'products.product.unavailable' | t }}</span>
+
+                    {%- else -%}
+                      {%- unless current_variant.available -%}
+                        <span>{{ 'products.product.sold_out' | t }}</span>
+                      {%- else -%}
+                        {%- if preorder -%}
+                          <span>{{ 'products.product.preorder' | t }}</span>
+                        {%- else -%}
+                          <span class="sticky-atb">Add <span class="mobile-text">to Basket</span></span>
+                        {%- endif -%}
+                      {%- endunless -%}
+                    {%- endif -%}
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="form-message error hidden" data-form-error="" style="display:none;"></div>
+            
+         
+        </div>
+
+      </div>
+      
+      <div class="variant-picker-wrapper">
+      {% if product.variants.size > 1 %}
+                <div class="variant-picker">
+                  <label for="VariantSelector">Choose an option:</label>
+                  <select id="VariantSelector" name="id" form="stickyProductForm">
+                    {% for variant in product.variants %}
+                      <option
+                        value="{{ variant.id }}"
+                        {% if variant.id == current_variant.id %}
+                          selected
+                        {% endif %}
+                        {% unless variant.available %}
+                          disabled
+                        {% endunless %}
+                        data-price="{{ variant.price | money }}"
+                        data-compare-at="{{ variant.compare_at_price | money }}"
+                        data-sku="{{ variant.sku }}"
+                        data-unit-price="{{ variant.unit_price | money }}"
+                        data-available="{{ variant.available }}"
+                      >
+                        {{ variant.title }}
+                      </option>
+                    {% endfor %}
+                  </select>
+                </div>
+              {% endif %}
+            </div>
+
+
+{% comment %} 
+            <div class="test-variant">
+          {%- assign color_index = nil -%}
+{%- for opt in product.options_with_values -%}
+  {%- assign n = opt.name | downcase -%}
+  {%- if n == 'color' or n == 'colour' -%}
+    {%- assign color_index = forloop.index0 -%}
+  {%- endif -%}
+{%- endfor -%}
+
+{%- if color_index != nil and product.options.size > 1 -%}
+  {#-- build "other options" as CSV, then split/uniq --#}
+  {%- assign others_csv = '' -%}
+  {%- for v in product.variants -%}
+    {%- assign other = '' -%}
+    {%- for i in (0..product.options.size-1) -%}
+      {%- unless i == color_index -%}
+        {%- if other != '' -%}{%- assign other = other | append: ' / ' -%}{%- endif -%}
+        {%- assign other = other | append: v.options[i] -%}
+      {%- endunless -%}
+    {%- endfor -%}
+    {%- assign others_csv = others_csv | append: other | append: '||' -%}
+  {%- endfor -%}
+  {%- assign others_arr = others_csv | split: '||' -%}
+  {%- assign uniq_others = others_arr | uniq -%}
+
+  {%- assign cur_other = '' -%}
+  {%- assign cur = product.selected_or_first_available_variant -%}
+  {%- for i in (0..product.options.size-1) -%}
+    {%- unless i == color_index -%}
+      {%- if cur_other != '' -%}{%- assign cur_other = cur_other | append: ' / ' -%}{%- endif -%}
+      {%- assign cur_other = cur_other | append: cur.options[i] -%}
+    {%- endunless -%}
+  {%- endfor -%}
+
+  <label>Choose colour:</label>
+  <select id="ColorSelector">
+    {%- assign color_values = product.options_with_values[color_index].values -%}
+    {%- for c in color_values -%}
+      <option{% if cur.options[color_index] == c %} selected{% endif %}>{{ c }}</option>
+    {%- endfor -%}
+  </select>
+
+  <label>Choose an option:</label>
+  <select id="OtherSelector">
+    {%- for o in uniq_others -%}
+      {%- if o != '' -%}
+        <option{% if o == cur_other %} selected{% endif %}>{{ o }}</option>
+      {%- endif -%}
+    {%- endfor -%}
+  </select>
+
+{%- elsif color_index == nil -%}
+  <label>Choose an option:</label>
+  {%- assign titles = product.variants | map: 'title' | uniq -%}
+  <select id="OtherSelector">
+    {%- for t in titles -%}
+      <option{% if t == product.selected_or_first_available_variant.title %} selected{% endif %}>{{ t }}</option>
+    {%- endfor -%}
+  </select>
+
+{%- else -%}
+  <label>Choose colour:</label>
+  <select id="ColorSelector">
+    {%- assign color_values = product.options_with_values[color_index].values -%}
+    {%- assign cur_color = product.selected_or_first_available_variant.options[color_index] -%}
+    {%- for c in color_values -%}
+      <option{% if c == cur_color %} selected{% endif %}>{{ c }}</option>
+    {%- endfor -%}
+  </select>
+{%- endif -%}
+
+
+              </div>
+
+ {% endcomment %}
+
+
+       </form>
+      {% comment %} end of wrOOWRE {% endcomment %}
+      <div id="sticky-stock-error-message" class="stock-message sticky-stock-error-message " style="color: red; display: none;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+          document.addEventListener('DOMContentLoaded', function () {
+          document.querySelectorAll('.sticky-product-form').forEach(form => {
+            form.addEventListener('submit', function (e) {
+              const visibleQtyInput = document.querySelector('.quantity-input');
+              const hiddenQtyInput = form.querySelector('input[name="quantity"]');
+
+              if (visibleQtyInput && hiddenQtyInput) {
+                hiddenQtyInput.value = visibleQtyInput.value;
+              }
+            });
+          });
+
+            // Sticky BAR
+
+            const stickyBar = document.getElementById('product-sticky-bar-outer');
+            const productSection = document.querySelector('#MainContent'); // outer div of stickyBar
+
+
+    window.addEventListener('scroll', () => {
+    const isMobile = window.innerWidth <= 768; // Adjust breakpoint as needed
+    const threshold = isMobile ? 800 : 700;
+
+    if (window.scrollY >= threshold) {
+      document.body.classList.add('sticky-product-bar-visible');
+    } else {
+      document.body.classList.remove('sticky-product-bar-visible');
+    }
+  });
+
+
+        });
+</script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+
+
+
+
+
+    {% comment %}
+     
+    const selector = document.getElementById('VariantSelector');
+  const colorSel = document.getElementById('ColorSelector');
+  const otherSel = document.getElementById('OtherSelector');
+
+  if (!selector) return;
+
+  // Helper: select a variant option by predicate and fire 'change'
+  function setVariantBy(matchFn) {
+    for (let i = 0; i < selector.options.length; i++) {
+      const opt = selector.options[i];
+      if (opt.disabled) continue;
+      if (matchFn(opt)) {
+        selector.selectedIndex = i;
+        selector.dispatchEvent(new Event('change'));
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // Wire up split pickers (3 cases)
+  if (colorSel && otherSel) {
+    const sync = () => {
+      const c = colorSel.value.trim();
+      const o = otherSel.value.trim();
+      setVariantBy(opt =>
+        opt.getAttribute('data-color') === c &&
+        opt.getAttribute('data-other') === o
+      );
+    };
+    colorSel.addEventListener('change', sync);
+    otherSel.addEventListener('change', sync);
+    sync(); // initial
+  } else if (colorSel) {
+    const sync = () => {
+      const c = colorSel.value.trim();
+      setVariantBy(opt => opt.getAttribute('data-color') === c);
+    };
+    colorSel.addEventListener('change', sync);
+    sync();
+  } else if (otherSel) {
+    const sync = () => {
+      const t = otherSel.value.trim(); // using data-title when no color
+      setVariantBy(opt => opt.getAttribute('data-title') === t);
+    };
+    otherSel.addEventListener('change', sync);
+    sync();
+  }
+    
+    
+    {% endcomment %}
+
+
+
+    
+
+
+    const selector = document.getElementById('VariantSelector');
+    const priceEl = document.querySelector('[data-regular-price]');
+    const compareEl = document.querySelector('[data-compare-price]');
+    const skuEl = document.querySelector('[data-variant-sku]');
+    const unitPriceEl = document.querySelector('[data-unit-price]');
+    const addToCartBtn = document.querySelector('form#stickyProductForm button[type="submit"]');
+    const hiddenInput = document.querySelector('form#stickyProductForm input[name="id"]');
+
+    if (!selector) return;
+
+    selector.addEventListener('change', function () {
+      const selected = selector.options[selector.selectedIndex];
+
+      // Update hidden variant ID input
+      hiddenInput.value = selected.value;
+
+      // Update price
+      const price = selected.dataset.price;
+      const compareAt = selected.dataset.compareAt;
+      const sku = selected.dataset.sku;
+      const unitPrice = selected.dataset.unitPrice;
+      const available = selected.dataset.available === 'true';
+
+      if (priceEl) priceEl.textContent = price;
+      if (compareEl) {
+        if (compareAt && compareAt !== price) {
+          compareEl.textContent = compareAt;
+          compareEl.classList.remove('hidden');
+        } else {
+          compareEl.classList.add('hidden');
+        }
+      }
+
+      if (skuEl) skuEl.textContent = 'Item number: ' + sku;
+      if (unitPriceEl) {
+        unitPriceEl.textContent = unitPrice;
+        unitPriceEl.classList.toggle('hidden', !unitPrice);
+      }
+
+      // Enable/disable button
+      addToCartBtn.disabled = !available;
+    });
+  });
+</script>
+
+
+
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const quantityWrappers = document.querySelectorAll('[data-quantity-wrapper].pdp-sticky-product-qty');
+  const errorMessage = document.getElementById('sticky-stock-error-message');
+  const errorMessagePopup= document.getElementById('stock-error-message-popup')
+
+  function clearError() {
+    if (errorMessage) {
+      errorMessage.textContent = '';
+      errorMessage.style.display = 'none';
+    }
+    const errorMessagePopup = document.getElementById('stock-error-message-popup');
+  if (errorMessagePopup) {
+    errorMessagePopup.textContent = "";
+    errorMessagePopup.style.display = 'none';
+  }
+  }
+
+  function showError(text) {
+    if (errorMessage) {
+      errorMessage.textContent = text;
+      errorMessage.style.display = '';
+    }
+
+     const errorMessagePopup = document.getElementById('stock-error-message-popup');
+  if (errorMessagePopup) {
+    errorMessagePopup.textContent = text;
+    errorMessagePopup.style.display = '';
+  }
+  }
+
+
+  
+
+  function updateAllWrappers() {
+    let errorShown = false;
+
+    quantityWrappers.forEach(wrapper => {
+      const input = wrapper.querySelector('[data-quantity-input]');
+      const plusButton = wrapper.querySelector('[data-quantity-increment]');
+      if (!input || !plusButton) return;
+
+    //   const cartQuantityEl = wrapper.querySelector('[data-cart-qty]');
+    // const cartQuantityValue = parseInt(cartQuantityEl?.dataset.cartQty || '0', 10);
+      
+    //    const stock = wrapper.querySelector('[data-available]');
+       const available = parseInt(input?.dataset.available || '0', 10);
+      const cartQuantityValue = parseInt(input?.dataset.cartQty|| '0', 10);
+       const availableStock = parseInt(input?.dataset.availablestock || '0', 10);
+
+      // const available = parseInt(input.dataset.available || '0', 10);
+      const productTitle = input.dataset.productTitle || 'this product';
+      const current = parseInt(input.value || '0', 10);
+   
+      console.log('available:', available, typeof available);
+      console.log('cartQuantityValue:', cartQuantityValue, typeof cartQuantityValue);
+
+      // Disable or enable plus button based on quantity and stock
+      if (cartQuantityValue >= availableStock && availableStock !=0) {
+        
+        plusButton.disabled = true;
+        plusButton.classList.add('disabled-minus');
+        if (!errorShown) {
+          showError(`The maximum quantity of this item is already in your basket.`);
+          errorShown = true;
+        }
+        return;
+      }
+
+      const atMax = current >= available;
+      plusButton.disabled = atMax;
+      plusButton.classList.toggle('disabled-minus', atMax);
+      
+      if (atMax && !errorShown && availableStock !=0) {
+        // showError(`We don't have enough ${productTitle} set stock on hand for the quantity you selected ${available} units will be added to your basket.`);
+        showError(`Only ${available} items will be added to your basket due to availability.`);
+        
+        errorShown = true;
+      }
+    });
+
+    if (!errorShown) {
+      clearError();
+    }
+  }
+
+  // Initial check on page load
+  updateAllWrappers();
+
+  // Add event listeners for all wrappers
+  quantityWrappers.forEach(wrapper => {
+    const input = wrapper.querySelector('[data-quantity-input]');
+    const plusButton = wrapper.querySelector('[data-quantity-increment]');
+    const minusButton = wrapper.querySelector('[data-quantity-decrement]');
+
+    if (!input || !plusButton) return;
+
+    // Update after typing in input
+    input.addEventListener('input', () => setTimeout(updateAllWrappers, 0));
+    // Update after pressing plus or minus buttons
+    plusButton.addEventListener('click', () => setTimeout(updateAllWrappers, 0));
+    if (minusButton) {
+      minusButton.addEventListener('click', () => setTimeout(updateAllWrappers, 0));
+    }
+  });
+});
+
+
+  
+</script>
+
+
+
+{% schema %}
+{
+  "name": "Sticky Product Bar",
+  "tag": "section",
+  "class": "sticky-product-bar",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id":"enable_sticky",
+      "label":"Make Sticky",
+      "default":false
+    },
+    {
+      "type":"header",
+      "content":"Custom CSS Class"
+    },
+    {
+      "type":"text",
+      "id":"css_class_mobile_bar",
+      "label":"CSS Class"
+    }
+  ],
+  "presets": [
+    {
+      "name":"Sticky Product Bar"
+    }
+  ],
+
+}
+{% endschema %}

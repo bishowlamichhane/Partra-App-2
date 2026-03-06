@@ -1,0 +1,66 @@
+<div id="add-to-cart-popup" style="display:none;" class="add-to-cart-popup">
+  <div class="popup-content">
+    <p id="popup-message">Item added to cart!</p>
+    <a href="/cart" class="btn">View Cart</a>
+    <button onclick="closePopup()">Close</button>
+  </div>
+</div>
+
+<script>
+  function showAddToCartPopup(productTitle = "Item added to cart!") {
+    const popup = document.getElementById("add-to-cart-popup");
+    const message = document.getElementById("popup-message");
+
+    message.innerText = productTitle;
+    popup.style.display = "block";
+
+    setTimeout(() => {
+      popup.style.display = "none";
+    }, 3000); // Hide after 3 seconds
+  }
+
+  function closePopup() {
+    document.getElementById("add-to-cart-popup").style.display = "none";
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.addEventListener("submit", function (e) {
+      const form = e.target;
+      if (form.classList.contains("product-form")) {
+        e.preventDefault();
+        const formData = new FormData(form);
+        fetch("/cart/add.js", {
+          method: "POST",
+          body: formData,
+          headers: {
+            "Accept": "application/json"
+          }
+        })
+        .then(res => res.json())
+        .then(data => {
+          showAddToCartPopup(`${data.title} added to cart!`);
+        })
+        .catch(err => {
+          console.error("Error adding to cart", err);
+        });
+      }
+    });
+  });
+</script>
+
+<style>
+  .add-to-cart-popup {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #fff;
+    border-radius: 8px;
+    padding: 16px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    z-index: 9999;
+  }
+  .add-to-cart-popup .btn {
+    margin-top: 10px;
+    display: inline-block;
+  }
+</style>

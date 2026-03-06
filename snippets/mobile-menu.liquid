@@ -1,0 +1,652 @@
+<style>
+    .mobile-menu-back {
+    padding: 12px 15px;
+    font-size: 16px;
+    font-weight: bold;
+    color: #333;
+    background: #f5f5f5;
+    border-bottom: 1px solid #ddd;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+  },
+    .mobile-menu-back:hover {
+    background: #eee;
+  }
+
+
+</style>
+{% capture customButtons %}
+         <div class="mobile container">
+        <ul>
+          <li class="top-menu-left-item">
+            <a href="  {% if section.settings.first_menu_link != blank %}{{ section.settings.first_menu_link }} {% else %} # {% endif %}">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M6 0C2.69143 0 0 2.69143 0 6C0.329458 13.9596 11.6715 13.9574 12 6C12 2.69143 9.30857 0 6 0ZM6 11.5714C2.92773 11.5714 0.428571 9.07227 0.428571 6C0.734469 -1.39131 11.2666 -1.38912 11.5714 6C11.5714 9.07173 9.07227 11.5714 6 11.5714Z" fill="white"/>
+                <path d="M9.49213 2.52586C6.42041 -0.563561 1.08994 1.59531 1.07129 5.99996C1.07182 8.71758 3.28217 10.9281 5.99993 10.9286C10.3912 10.9104 12.5576 5.60471 9.49227 2.52586H9.49213ZM9.85696 6.21431H10.4891C10.4377 7.29324 10.007 8.272 9.325 9.02204L8.87928 8.57632C8.6784 8.37811 8.38 8.68132 8.57608 8.87953L9.02179 9.32525C8.27178 10.0078 7.2931 10.4385 6.21406 10.4894V9.85721C6.20871 9.57382 5.78977 9.57703 5.78549 9.85721V10.4894C4.70656 10.4379 3.7278 10.0072 2.97777 9.32525L3.42348 8.87953C3.62169 8.67865 3.31848 8.38025 3.12027 8.57632L2.67456 9.02204C1.99205 8.27203 1.56134 7.29335 1.51045 6.21431H2.14259C2.42599 6.20896 2.42278 5.79002 2.14259 5.78574H1.51045C1.56188 4.70681 1.99259 3.72805 2.67456 2.97802L3.12027 3.42373C3.32116 3.62194 3.61955 3.31873 3.42348 3.12052L2.97777 2.67481C3.72777 1.9923 4.70645 1.56159 5.78549 1.5107V2.14284C5.79085 2.42624 6.20978 2.42303 6.21406 2.14284V1.5107C7.29299 1.56213 8.27176 1.99284 9.02179 2.67481L8.57608 3.12052C8.4925 3.20409 8.4925 3.33963 8.57608 3.42373C8.65965 3.5073 8.79519 3.5073 8.87928 3.42373L9.325 2.97802C10.0075 3.72802 10.4382 4.7067 10.4891 5.78574H9.85696C9.57357 5.7911 9.57678 6.21003 9.85696 6.21431Z" fill="white"/>
+                <path d="M7.07151 5.46647C6.96383 5.22701 6.77258 5.03576 6.53365 4.92861L4.13365 3.85022C3.96222 3.76664 3.76562 3.96111 3.85026 4.13361L4.92866 6.53361C5.03633 6.77307 5.22759 6.96432 5.46652 7.07147L7.86652 8.14986C8.03741 8.23344 8.23509 8.03897 8.14991 7.86647L7.07151 5.46647ZM5.64276 6.68041C5.49918 6.61558 5.38455 6.50094 5.31972 6.35737L4.47222 4.4722L6.35738 5.3197C6.50096 5.38452 6.6156 5.49917 6.68042 5.64274L7.52792 7.52791L5.64276 6.68041Z" fill="white"/>
+                <path d="M6.0004 5.78574C5.71862 5.79056 5.71862 6.20949 6.0004 6.21431C6.28219 6.20949 6.28219 5.79057 6.0004 5.78574Z" fill="white"/>
+              </svg>
+
+              {{ section.settings.first_menu_text }}
+            </a>
+          </li>
+
+          <li>
+            <a href="{% if section.settings.second_menu_link != blank %} {{ section.settings.second_menu_link }} {% else %}# {% endif %}">
+              {{ section.settings.second_menu_text }}
+            </a>
+          </li>
+        </ul>
+      </div>
+   
+  {% endcapture %}
+{% capture mobileAccount %}
+  {% if section.settings.enable_account and shop.customer_accounts_enabled %}
+    <div class="menu-btn {{ section.settings.menu_font_size}}-font">
+      <a
+        class="button{% if settings.enable_button_shadow %} button-shadow{% endif %}"
+        href="{%- if customer -%}{{ routes.account_url }}{%- else -%}{{ routes.account_login_url }}{%- endif -%}"
+        aria-label=" {%- if customer -%}{{ 'customer.account_fallback' | t }}{%- else -%}{{ 'customer.log_in' | t }}{%- endif -%}" tabindex="-1"
+      >
+        {%- if customer -%}
+          {{ 'customer.account_fallback' | t }}
+        {%- else -%}
+          SIGN IN / LOG IN
+        {%- endif -%}
+      </a>
+    </div>
+  {% endif %}
+{% endcapture %}
+
+{% liquid
+  assign badgeBlocks = section.blocks | where: 'type', 'promo_badge'
+  capture badgesData
+    for block in badgeBlocks
+      render 'header-promo-badges', block: block, device: 'mobile'
+    endfor
+  endcapture
+%}
+
+<button href="#mobileMenu" class="mobileMenu no-js-hidden cursor-pointer" title="mobileMenu" data-mobile-menu>
+  <div class="menu-toggler-icon">
+    <span class="line"></span>
+    <span class="line"></span>
+    <span class="line"></span>
+  </div>
+</button>
+<div id="mobileMenu" class="side-menu" tabindex="-1">
+  {% liquid
+    assign menuStatus = false
+    assign menuCount = 0
+    if section.settings.menu != blank
+      assign menuStatus = true
+      assign menuCount = menuCount | plus: 1
+    endif
+    if section.settings.category_heading != blank and section.settings.category_menu != blank
+      assign menuStatus = true
+      assign menuCount = menuCount | plus: 1
+    endif
+    assign mainMenuStatus = false
+    if section.settings.menu != blank or badgesData != blank
+      assign mainMenuStatus = true
+    endif
+  %}
+  {% if menuStatus %}
+    <div class="inner-side-outer">
+      {% if menuCount > 1 %}
+        <ul class="list-unstyled mobile-tabs-wrapper">
+          {% if mainMenuStatus %}
+            <li class="menu-tab active" data-tab="side-menu-wrapper">Menu</li>
+          {% endif %}
+          {% if section.settings.category_heading != blank and section.settings.category_menu != blank %}
+            <li
+              class="menu-tab{% if mainMenuStatus == false %} active{% endif %}"
+              data-tab="mobile-category-menu-bar"
+            >
+              {{ section.settings.category_heading }}
+            </li>
+          {% endif %}
+        </ul>
+      {% endif %}
+
+      {% capture quickMenuLables %} 
+      {% for block in section.blocks %}
+        {% case block.type %}
+          {% when 'menu_label' %}
+          {% if block.settings.link != blank and block.settings.title != blank  %}
+              <li class="nav-menu-item nav-quick-links-item">
+                <a class="nav-menu-link nav-quick-links-link" href="{{ block.settings.link }}">
+                  <span class="nav-quick-links-icon">
+                    {% render 'icons', icon: block.settings.icon %}
+                  </span>
+                  <span class="nav-quick-links-text"> 
+                    {{ block.settings.title }}
+                  </span>
+                </a>
+              </li>
+            {% endif %}
+          {% endcase %}
+        {% endfor %}
+    {% endcapture %}
+
+      <div class="inner-side">
+        {% if mainMenuStatus %}
+          <div class="side-menu-wrapper tabcontent active">
+            {% if section.settings.menu != blank %}
+              <ul class="list-unstyled">
+                {%- for link in section.settings.menu.links -%}
+                  {%- liquid
+                    assign megaMenuBlocks = section.blocks | where: 'type', 'mega_menu'
+                    assign megaMenuStatus = false
+                    assign megaMenuData = ''
+                    assign linkTitle = link.title | handleize
+                    capture megaMenuData
+                      for block in megaMenuBlocks
+                        assign blockLabel = block.settings.title | handleize
+                        if blockLabel == linkTitle
+                          render 'mega-menu', block: block, menuType: 'main'
+                        endif
+                      endfor
+                    endcapture
+                  -%}
+                  <li class="nav-item">
+                    {%- assign matched_icon = null -%}
+                    {%- for menu_icon in shop.metaobjects.menu_icons.values -%}
+                      {%- if menu_icon.menu_handle == link.handle -%}
+                        {%- assign matched_icon = menu_icon -%}
+                        {%- break -%}
+                      {%- endif -%}
+                    {%- endfor -%}
+                    <div class="nav-item-header {{ section.settings.menu_font_size}}-font 2">
+                      <a href="{{ link.url }}" data-handle="{{ link.handle }}" title="{{- link.title }}" tabindex="-1">
+                        {%- if matched_icon and matched_icon.menu_handle == link.handle -%}
+                          <img src="{{ matched_icon.menu_image | image_url }}" alt="{{ link.title }} icon">
+                        {%- endif -%}
+                        {{- link.title -}}
+                      </a>
+                      {% assign index = forloop.index %}
+                      {% if link.links.size > 0 or megaMenuData != blank %}
+                        <span data-submenu-trigger="child{{index}}" class="submenu-trigger-icon">
+                          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="7" viewBox="0 0 13 7" fill="none">
+                            <path fill-rule="evenodd" clip-rule="evenodd" d="M7.06434 6.77601L12.7665 1.32535C13.0778 1.00806 13.0778 0.522702 12.7665 0.223992C12.4551 -0.074664 11.9297 -0.074664 11.6182 0.223992L6.5 5.13331L1.38175 0.223992C1.05096 -0.074664 0.544947 -0.074664 0.233525 0.223992C-0.0778416 0.522648 -0.0778416 1.00799 0.233525 1.32535L5.91616 6.77601C6.24695 7.07466 6.75296 7.07466 7.06438 6.77601H7.06434Z" fill="#393939"/>
+                          </svg>
+                        </span>
+                      {% endif %}
+                    </div>
+                    {% if link.links.size > 0 or megaMenuData != blank %}
+                      <div
+                        class="inner-child child {{ section.settings.sub_menu_font}}-font {{ section.settings.submenu_font_size}}-font"
+                        data-inner-item="child{{index}}"
+                      >
+                        {% if link.links.size > 0 %}
+                          <ul class="list-unstyled ">
+                           <div class="mobile-menu-back mobile-menu-back-link"> < Back to {{ link.title }}</div>
+                            {% for childlink in link.links %}
+                              {%- assign matched_icon_child = null -%}
+                              {%- for menu_icon in shop.metaobjects.menu_icons.values -%}
+                                {%- if menu_icon.menu_handle == childlink.handle -%}
+                                  {%- assign matched_icon_child = menu_icon -%}
+                                  {%- break -%}
+                                {%- endif -%}
+                              {%- endfor -%}
+                              <li class="child-menu">
+                                <div class="nav-item-header 3">
+                                  <a
+                                    href="{{ childlink.url }}"
+                                    title="{{- childlink.title }}"
+                                    role="menuitem"
+                                    tabindex="-1"
+                                    data-child-handle="{{ childlink.handle }}"
+                                  >
+                                    {%- if matched_icon_child
+                                      and matched_icon_child.menu_handle == childlink.handle
+                                      and matched_icon_child.menu_image
+                                    -%}
+                                      <img
+                                        src="{{ matched_icon_child.menu_image | image_url }}"
+                                        alt="{{ childlink.title }} icon"
+                                      >
+                                    {%- endif -%}
+                                    {{- childlink.title -}}
+                                  </a>
+                                  {% if childlink.links.size > 0 %}
+                                    <span data-submenu-trigger="grandChild{{index}}{{forloop.index}}">
+                                      <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        width="13"
+                                        height="7"
+                                        viewBox="0 0 13 7"
+                                        fill="none"
+                                      >
+                                        <path fill-rule="evenodd" clip-rule="evenodd" d="M7.06434 6.77601L12.7665 1.32535C13.0778 1.00806 13.0778 0.522702 12.7665 0.223992C12.4551 -0.074664 11.9297 -0.074664 11.6182 0.223992L6.5 5.13331L1.38175 0.223992C1.05096 -0.074664 0.544947 -0.074664 0.233525 0.223992C-0.0778416 0.522648 -0.0778416 1.00799 0.233525 1.32535L5.91616 6.77601C6.24695 7.07466 6.75296 7.07466 7.06438 6.77601H7.06434Z" fill="#393939"/>
+                                      </svg>
+                                    </span>
+                                  {% endif %}
+                                </div>
+                                {% if childlink.links.size > 0 %}
+                                 
+                                  <ul class="child grandchild-section" role="menu" data-inner-item="grandChild{{index}}{{forloop.index}}">
+                                     <li class=" mobile-menu-back-child"  style="color:black"> < Back to {{ childlink.title }}</li>
+                                    {% for grandchild in childlink.links %}
+                                      {%- assign matched_icon_grandchild = null -%}
+                                      {%- for menu_icon in shop.metaobjects.menu_icons.values -%}
+                                        {%- if menu_icon.menu_handle == grandchild.handle -%}
+                                          {%- assign matched_icon_grandchild = menu_icon -%}
+                                          {%- break -%}
+                                        {%- endif -%}
+                                      {%- endfor -%}
+                                      <li>
+                                        <a
+                                          href="{{ grandchild.url }}"
+                                          title="{{- grandchild.title }}"
+                                          role="menuitem"
+                                          tabindex="-1"
+                                          data-grand="{{ grandchild.handle }}"
+                                        >
+                                          {%- if matched_icon_grandchild
+                                            and matched_icon_grandchild.menu_handle == grandchild.handle
+                                            and matched_icon_grandchild.menu_image
+                                          -%}
+                                            <img
+                                              src="{{ matched_icon_grandchild.menu_image | image_url }}"
+                                              alt="{{ grandchild.title }} icon"
+                                            >
+                                          {% endif %}
+                                          {{- grandchild.title -}}
+                                        </a>
+                                      </li>
+                                    {% endfor %}
+                                  </ul>
+                                {% endif %}
+                              </li>
+                            {% endfor %}
+                          </ul>
+                        {% endif %}
+                        {% if megaMenuData != blank %}
+                          <ul class="sidebar-menu-promotion">
+                            {{ megaMenuData }}
+                          </ul>
+                        {% endif %}
+                      </div>
+                    {% endif %}
+                  </li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+
+            {% if quickMenuLables != blank and section.settings.header_style == 'logo_with_search_bar' %}
+              <ul class="list-unstyled nav-mobile-quick-links">
+                {{ quickMenuLables }}
+              </ul>
+            {% endif %}
+
+            {% if badgesData != blank %}
+              <ul class="mobile-badges list-unstyled">
+                {{ badgesData }}
+              </ul>
+            {% endif %}
+            {{ customButtons }}
+            {{ mobileAccount }}
+            <div class="help-part-warpper">
+              {% if section.settings.help_heading %}
+                <h3 class="contact-menu-heading">{{ section.settings.help_heading }}</h3>
+              {% endif %}
+              <ul class="mobile-menu-contact-detail">
+                {% if section.settings.contact_no != blank %}
+                  <li>
+                    <a
+                      href="tel:{{ section.settings.contact_no }}"
+                      class="mobile-menu-contact-detail-link"
+                      aria-label="{{ section.settings.contact_no }}"
+                      tabindex="0"
+                    >
+                      <span class="svg-wrapper">
+                        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path fill-rule="evenodd" clip-rule="evenodd" d="M9.04775 1.01339C8.76973 0.966902 8.58207 0.704357 8.62857 0.42629C8.67505 0.148244 8.93757 -0.0394263 9.21562 0.00707253C10.2933 0.19043 11.3486 0.539077 12.3403 1.05213C13.3009 1.54883 14.1996 2.1979 15.0009 2.99933C15.8014 3.7999 16.4504 4.69947 16.948 5.66012C17.461 6.65095 17.8096 7.70634 17.9929 8.78414C18.0394 9.06219 17.8518 9.3256 17.5737 9.37124C17.2957 9.41773 17.0332 9.23006 16.9867 8.95202C16.8206 7.97841 16.5055 7.02461 16.0416 6.12683C15.5948 5.26341 15.0069 4.45078 14.2778 3.72167C13.5496 2.9934 12.737 2.40544 11.8728 1.95782C10.9751 1.49468 10.0212 1.17867 9.04775 1.01339ZM0.0311537 5.50857C0.22827 8.30115 1.95153 11.3218 4.31447 13.6849C6.67736 16.0479 9.69781 17.7713 12.4902 17.9692L12.5918 17.9769C13.017 18.007 13.2304 18.0225 13.4947 17.927C13.7495 17.834 13.9208 17.6799 14.2642 17.3692L14.3081 17.3296C14.3185 17.3218 14.3279 17.3141 14.3374 17.3046C15.3385 16.4016 15.873 15.657 16.0237 15.0165C16.2036 14.2503 15.9014 13.6675 15.2188 13.1932C14.977 12.9987 14.8367 12.8851 14.7118 12.7843C13.4147 11.7324 12.7966 11.2322 12.0409 11.2055C11.3523 11.1814 10.7695 11.5611 9.65838 12.285C9.42425 12.4374 9.16429 12.607 8.86906 12.7955C7.95493 12.2919 7.28867 11.8305 6.72919 11.271C6.16967 10.7114 5.70831 10.0451 5.20475 9.13093C5.3924 8.83567 5.56197 8.5757 5.71519 8.34155C6.43911 7.2302 6.81869 6.64743 6.79459 5.95887C6.76876 5.20391 6.2678 4.58583 5.21592 3.28772C5.11521 3.1629 5.00159 3.02259 4.80705 2.78068C4.33277 2.09803 3.75001 1.79587 2.98394 1.97581C2.34354 2.12646 1.59895 2.66104 0.695967 3.66218L0.696827 3.66304L0.63141 3.73535C0.320661 4.07882 0.166587 4.25012 0.07364 4.50494C-0.0227665 4.76921 -0.00727304 4.98271 0.0237159 5.40796L0.0311537 5.50857ZM1.04255 5.33382L1.0503 5.4354C1.22934 7.97234 2.83469 10.757 5.03833 12.9601C7.24191 15.1638 10.0257 16.7692 12.5624 16.9484L12.6649 16.9561C12.9481 16.9768 13.0901 16.9871 13.1486 16.9656C13.2192 16.9398 13.3397 16.8305 13.5825 16.6118L13.6272 16.5713C13.6367 16.5619 13.6462 16.5524 13.6565 16.5429C14.494 15.7871 14.9287 15.2172 15.0312 14.7825C15.0992 14.4907 14.9554 14.2479 14.643 14.0293C14.624 14.0172 14.6051 14.0052 14.5879 13.9905C14.4665 13.8924 14.2651 13.7297 14.0714 13.573C12.9541 12.6683 12.4221 12.2362 12.0115 12.2224C11.6414 12.2095 11.1516 12.5288 10.216 13.1383C9.90956 13.338 9.56007 13.5661 9.16327 13.8149L9.16069 13.8158C9.01091 13.9096 8.81638 13.9234 8.64939 13.8339C7.50199 13.2218 6.68942 12.676 6.00598 11.9925C5.32684 11.3133 4.78454 10.5067 4.17683 9.37119C4.08129 9.21193 4.07698 9.00532 4.18286 8.83746C4.43248 8.44061 4.66059 8.09112 4.85942 7.78467C5.46884 6.8498 5.78819 6.35912 5.77527 5.98898C5.76064 5.57835 5.33026 5.04723 4.42472 3.92899C4.2672 3.7353 4.10452 3.53386 4.0064 3.41248L4.00726 3.41162C3.99865 3.40129 3.9909 3.39009 3.9823 3.37804C3.75936 3.05006 3.51232 2.89855 3.21448 2.96828C2.77978 3.06986 2.20996 3.50544 1.4542 4.34304L1.45334 4.34218L1.45248 4.34304L1.3862 4.41621C1.16756 4.65897 1.05824 4.77947 1.03241 4.85008C1.01175 4.90862 1.02189 5.05061 1.04255 5.33382ZM13.0657 8.70752C12.9211 8.27365 12.7266 7.85444 12.4821 7.45845C12.2411 7.06849 11.9553 6.70349 11.6257 6.37379C11.296 6.04409 10.931 5.75828 10.5411 5.51726C10.1451 5.27278 9.72593 5.07823 9.29208 4.93362C9.02525 4.84582 8.73689 4.99044 8.64908 5.25731C8.56042 5.52416 8.70589 5.81254 8.97274 5.90036C9.32911 6.01916 9.67685 6.18012 10.0065 6.38415C10.3207 6.57869 10.622 6.81628 10.9035 7.09778C11.1841 7.37927 11.4225 7.68056 11.617 7.99477C11.821 8.32447 11.982 8.67138 12.1008 9.02863C12.1894 9.29548 12.4769 9.44097 12.7438 9.35232C13.0089 9.26279 13.1535 8.9744 13.0657 8.70752ZM15.5542 8.75573C15.3838 7.99648 15.1075 7.25787 14.7244 6.56319C14.3526 5.88829 13.8817 5.25472 13.3128 4.68571C12.7438 4.11671 12.1111 3.6467 11.4354 3.27396C10.7417 2.89174 10.0023 2.61455 9.24306 2.44412C8.96847 2.38214 8.6956 2.55516 8.63363 2.82977C8.57167 3.10438 8.74467 3.37727 9.01926 3.43924C9.68291 3.58816 10.3319 3.83177 10.944 4.16922C11.5319 4.49377 12.0871 4.90697 12.5889 5.40883C13.0916 5.91068 13.5047 6.46594 13.8284 7.05387C14.1658 7.66592 14.4094 8.31501 14.5583 8.97871C14.6203 9.25331 14.8932 9.42547 15.1669 9.36436C15.4432 9.30324 15.6153 9.03034 15.5542 8.75573Z" fill="#0072BB"/>
+                        </svg>
+                      </span>
+                      <span>{{ section.settings.contact_no }}</span>
+                    </a>
+                  </li>
+                {% endif %}
+                {% if section.settings.mail_id != blank %}
+                  <li>
+                    <a
+                      href="mailto:{{ section.settings.mail_id }}"
+                      class="mobile-menu-contact-detail-link"
+                      aria-label="{{ section.settings.mail_id }}"
+                      tabindex="0"
+                    >
+                      <span class="svg-wrapper">
+                        <svg width="18" height="19" viewBox="0 0 18 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M1.72565 19H16.2743C16.7322 18.9995 17.1711 18.8102 17.4947 18.4737C17.8183 18.1372 18 17.6811 18 17.2055V7.60894C17.9999 7.53497 17.9843 7.46192 17.9542 7.39487C17.9242 7.32782 17.8803 7.26841 17.8259 7.22077L15.4174 5.10718V1.42261C15.4174 1.04531 15.2731 0.683465 15.0163 0.416673C14.7594 0.149882 14.4111 0 14.0478 0H4.04804C3.68481 0 3.33646 0.149882 3.07961 0.416673C2.82277 0.683465 2.67848 1.04531 2.67848 1.42261V5.02995L0.17413 7.22077C0.119653 7.26841 0.0758463 7.32782 0.0457699 7.39487C0.0156934 7.46192 7.30561e-05 7.53497 0 7.60894V17.2055C-2.93611e-07 17.6811 0.181747 18.1372 0.505313 18.4737C0.828879 18.8102 1.2678 18.9995 1.72565 19ZM16.2724 17.9838H1.72565C1.52725 17.9833 1.33715 17.9011 1.19705 17.7552C1.05694 17.6092 0.97826 17.4116 0.978261 17.2055V8.57835L6.55435 12.6755L2.5963 15.8215C2.49252 15.9023 2.42391 16.0227 2.40557 16.1561C2.38722 16.2895 2.42064 16.425 2.49848 16.5328C2.57631 16.6406 2.69219 16.7119 2.82061 16.7309C2.94903 16.75 3.07948 16.7153 3.18326 16.6344L7.39174 13.2892L8.7613 14.3054C8.84395 14.3662 8.94274 14.3988 9.04402 14.3988C9.1453 14.3988 9.24409 14.3662 9.32674 14.3054L10.6963 13.2892L14.9067 16.6283C15.0105 16.7092 15.141 16.7439 15.2694 16.7248C15.3978 16.7058 15.5137 16.6345 15.5915 16.5267C15.6694 16.4189 15.7028 16.2834 15.6844 16.15C15.6661 16.0166 15.5975 15.8962 15.4937 15.8154L11.5435 12.6755L17.0217 8.65151V17.2075C17.0212 17.4132 16.9423 17.6104 16.8023 17.7559C16.6622 17.9013 16.4724 17.9833 16.2743 17.9838H16.2724ZM16.7478 7.60691L15.4174 8.58445V6.4363L16.7478 7.60691ZM4.04804 1.01818H14.0498C14.1536 1.01818 14.2531 1.06101 14.3265 1.13723C14.3999 1.21346 14.4411 1.31684 14.4411 1.42464V9.29779L9.04891 13.2628L3.6587 9.29779V1.42261C3.65921 1.31552 3.7004 1.21296 3.7733 1.13723C3.84621 1.0615 3.94494 1.01872 4.04804 1.01818ZM2.67848 8.58445L1.29326 7.5683L2.67848 6.34891V8.58445ZM9 10.6533H9.12522C9.25494 10.6533 9.37936 10.5998 9.47108 10.5045C9.56281 10.4092 9.61435 10.28 9.61435 10.1453C9.61435 10.0105 9.56281 9.88128 9.47108 9.78599C9.37936 9.69071 9.25494 9.63718 9.12522 9.63718H9C8.38318 9.63718 7.78021 9.44719 7.26735 9.09123C6.75448 8.73527 6.35475 8.22933 6.1187 7.63739C5.88265 7.04545 5.82089 6.3941 5.94123 5.7657C6.06156 5.1373 6.35859 4.56007 6.79475 4.10702C7.23091 3.65397 7.7866 3.34544 8.39157 3.22044C8.99654 3.09545 9.62361 3.1596 10.1935 3.40479C10.7633 3.64998 11.2504 4.06519 11.5931 4.59792C11.9358 5.13066 12.1187 5.75698 12.1187 6.39769V7.26548C12.1104 7.40973 12.0493 7.54523 11.9481 7.64431C11.8468 7.74339 11.7129 7.79856 11.5738 7.79856C11.4347 7.79856 11.3008 7.74339 11.1995 7.64431C11.0983 7.54523 11.0372 7.40973 11.0289 7.26548V6.39769C11.0319 5.91923 10.8785 5.45387 10.5939 5.07771C10.3092 4.70155 9.91007 4.43685 9.46177 4.32689C9.01346 4.21694 8.54251 4.26824 8.12592 4.47241C7.70933 4.67657 7.37176 5.02152 7.16841 5.45085C6.96506 5.88017 6.90796 6.36846 7.00645 6.83586C7.10494 7.30327 7.3532 7.72213 7.71062 8.02395C8.06804 8.32577 8.51348 8.49269 8.97409 8.49742C9.43469 8.50214 9.88322 8.34439 10.2463 8.04995C10.4112 8.3563 10.6696 8.59693 10.9807 8.73392C11.2919 8.87091 11.638 8.89648 11.9647 8.80659C12.2913 8.7167 12.5799 8.51647 12.7849 8.23745C12.9899 7.95842 13.0997 7.61647 13.097 7.26548V6.39769C13.097 5.556 12.8567 4.73322 12.4065 4.03338C11.9563 3.33354 11.3165 2.78809 10.5678 2.46599C9.81922 2.14389 8.99546 2.05961 8.20072 2.22382C7.40599 2.38802 6.67598 2.79333 6.10301 3.3885C5.53004 3.98366 5.13985 4.74194 4.98177 5.56745C4.82368 6.39297 4.90482 7.24864 5.21491 8.02625C5.52499 8.80387 6.05011 9.46851 6.72385 9.93613C7.39759 10.4037 8.1897 10.6533 9 10.6533ZM9 7.48904C8.7922 7.48904 8.58907 7.42503 8.41629 7.30511C8.24351 7.18519 8.10885 7.01475 8.02932 6.81533C7.9498 6.61591 7.929 6.39648 7.96954 6.18478C8.01008 5.97308 8.11014 5.77862 8.25708 5.62599C8.40401 5.47336 8.59122 5.36942 8.79503 5.32731C8.99883 5.2852 9.21009 5.30682 9.40207 5.38942C9.59405 5.47202 9.75814 5.6119 9.87359 5.79137C9.98903 5.97084 10.0507 6.18184 10.0507 6.39769C10.0507 6.68713 9.93996 6.96472 9.74292 7.16939C9.54589 7.37406 9.27865 7.48904 9 7.48904Z" fill="#0072BB"/>
+                        </svg>
+                      </span>
+                      <span>{{ section.settings.mail_id }}</span>
+                    </a>
+                  </li>
+                {% endif %}
+              </ul>
+            </div>
+          </div>
+        {% endif %}
+        {% if section.settings.category_heading != blank and section.settings.category_menu != blank %}
+          <div class="mobile-category-menu-bar tabcontent{% if section.settings.menu != blank %} hidden{% else %} active{% endif %}">
+            <ul class="list-unstyled">
+              {%- for link in section.settings.category_menu.links -%}
+                {% liquid
+                  assign indexForIcon = forloop.index
+                  assign imageSrc = ''
+                  if link.type == 'product_link'
+                    assign imageSrc = link.object.featured_image
+                  elsif link.type == 'collection_link'
+                    assign imageSrc = link.object.featured_image
+                  endif
+                %}
+                {%- liquid
+                  assign categoryMegaMenuBlocks = section.blocks | where: 'type', 'category_mega_menu'
+                  assign categoryMegaMenuData = ''
+                  assign linkTitle = link.title | handleize
+                  capture categoryMegaMenuData
+                    for block in categoryMegaMenuBlocks
+                      assign blockLabel = block.settings.title | handleize
+                      if blockLabel == linkTitle
+                        render 'mega-menu', block: block, menuType: 'category', device: 'mobile'
+                      endif
+                    endfor
+                  endcapture
+                -%}
+                <li class="nav-item">
+                  <div class="nav-item-header {{ section.settings.menu_font_size}}-font 4">
+                    <a
+                      href="{{ link.url }}"
+                      title="{{- link.title }}"
+                      role="menuitem"
+                      tabindex="-1"
+                    >
+                      {% if section.settings.enable_icons_category_menu %}
+                        {% for block in section.blocks %}
+                          {% case block.type %}
+                            {% when 'categories_icon' %}
+                              {% assign selected_icon_id = 'icon_' | append: indexForIcon %}
+                              {% assign icon_id = block.settings[selected_icon_id] %}
+
+                              {% assign selected_svg_id = 'svg_code_' | append: indexForIcon %}
+                              {% assign svg_id = block.settings[selected_svg_id] %}
+
+                              {% if svg_id != blank %}
+                                <span class="categories-mobile-submenu-icon">{{ svg_id }}</span>
+                              {% else %}
+                                {% if icon_id != 'none' %}
+                                  <span class="categories-mobile-submenu-icon">
+                                    {%- render 'category-icons', icon: icon_id -%}
+                                  </span>
+                                {% endif %}
+                              {% endif %}
+                          {% endcase %}
+                        {% endfor %}
+                      {% endif %}
+
+                      {{- link.title -}}
+                    </a>
+                    {% assign index = forloop.index %}
+                    {% if link.links.size > 0 or categoryMegaMenuData != blank %}
+                      <span data-submenu-trigger="categoryChild{{index}}">
+                        <svg width="8" height="12" viewBox="0 0 8 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M0.44 11.874C0.344 11.874 0.26 11.844 0.188 11.784C0.116 11.712 0.08 11.622 0.08 11.514L0.08 9.57C0.08 9.378 0.134 9.234 0.242 9.138C0.35 9.042 0.464 8.958 0.584 8.886L4.49 6.294L0.584 3.72C0.464 3.648 0.35 3.558 0.242 3.45C0.134 3.342 0.08 3.198 0.08 3.018L0.08 1.074C0.08 0.965999 0.116 0.881999 0.188 0.821999C0.26 0.749999 0.344 0.713999 0.44 0.713999C0.488 0.713999 0.536 0.726 0.584 0.75C0.644 0.774 0.698 0.797999 0.746 0.821999L7.244 5.232C7.424 5.352 7.556 5.466 7.64 5.574C7.724 5.682 7.766 5.832 7.766 6.024V6.564C7.766 6.744 7.724 6.894 7.64 7.014C7.556 7.122 7.424 7.236 7.244 7.356L0.746 11.766C0.698 11.79 0.644 11.814 0.584 11.838C0.536 11.862 0.488 11.874 0.44 11.874Z" fill="black"/>
+                        </svg>
+                      </span>
+                    {% endif %}
+                  </div>
+                  {% if link.links.size > 0 or categoryMegaMenuData != blank %}
+                    <div
+                      class="inner-child child {{ section.settings.sub_menu_font}}-font {{ section.settings.submenu_font_size}}-font"
+                      data-inner-item="categoryChild{{index}}"
+                    >
+                      {% if link.links.size > 0 %}
+                        <ul class="list-unstyled ">
+                          {% for childlink in link.links %}
+                            <li class="nav-item-grand">
+                              <div class="nav-item-header 1">
+                                <a
+                                  href="{{ childlink.url }}"
+                                  title="{{- childlink.title }}"
+                                  role="menuitem"
+                                  tabindex="-1"
+                                >
+                                  {{- childlink.title -}}
+                                </a>
+                                {% if childlink.links.size > 0 %}
+                                  <span data-submenu-trigger="categoryGrandChild{{index}}{{forloop.index}}">
+                                    <svg
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      width="13"
+                                      height="7"
+                                      viewBox="0 0 13 7"
+                                      fill="none"
+                                    >
+                                      <path fill-rule="evenodd" clip-rule="evenodd" d="M7.06434 6.77601L12.7665 1.32535C13.0778 1.00806 13.0778 0.522702 12.7665 0.223992C12.4551 -0.074664 11.9297 -0.074664 11.6182 0.223992L6.5 5.13331L1.38175 0.223992C1.05096 -0.074664 0.544947 -0.074664 0.233525 0.223992C-0.0778416 0.522648 -0.0778416 1.00799 0.233525 1.32535L5.91616 6.77601C6.24695 7.07466 6.75296 7.07466 7.06438 6.77601H7.06434Z" fill="#393939"/>
+                                    </svg>
+                                  </span>
+                                {% endif %}
+                              </div>
+                              {% if childlink.links.size > 0 %}
+                                <ul
+                                  class="child "
+                                  role="menu"
+                                  data-inner-item="categoryGrandChild{{index}}{{forloop.index}}"
+                                >
+                                  {% for grandchild in childlink.links %}
+                                    <li>
+                                      <a
+                                        href="{{ grandchild.url }}"
+                                        title="{{- grandchild.title }}"
+                                        role="menuitem"
+                                        tabindex="-1"
+                                      >
+                                        {{- grandchild.title -}}
+                                      </a>
+                                    </li>
+                                  {% endfor %}
+                                </ul>
+                              {% endif %}
+                            </li>
+                          {% endfor %}
+                        </ul>
+                      {% endif %}
+
+                      {% if categoryMegaMenuData != blank %}
+                        <ul class="sidebar-menu-promotion">
+                          {{ categoryMegaMenuData }}
+                        </ul>
+                      {% endif %}
+                    </div>
+                  {% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+            {{ customButtons }}
+            {{ mobileAccount }}
+            <div class="help-part-warpper">
+              <h3 class="contact-menu-heading">{{ section.settings.help_heading }}</h3>
+              <ul class="mobile-menu-contact-detail">
+                {% if section.settings.contact_no != blank %}
+                  <li>
+                    <a
+                      href="tel:{{ section.settings.contact_no }}"
+                      class="mobile-menu-contact-detail-link"
+                      aria-label="{{ section.settings.contact_no }}"
+                      tabindex="0"
+                    >
+                      <span class="svg-wrapper">
+                        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path fill-rule="evenodd" clip-rule="evenodd" d="M9.04775 1.01339C8.76973 0.966902 8.58207 0.704357 8.62857 0.42629C8.67505 0.148244 8.93757 -0.0394263 9.21562 0.00707253C10.2933 0.19043 11.3486 0.539077 12.3403 1.05213C13.3009 1.54883 14.1996 2.1979 15.0009 2.99933C15.8014 3.7999 16.4504 4.69947 16.948 5.66012C17.461 6.65095 17.8096 7.70634 17.9929 8.78414C18.0394 9.06219 17.8518 9.3256 17.5737 9.37124C17.2957 9.41773 17.0332 9.23006 16.9867 8.95202C16.8206 7.97841 16.5055 7.02461 16.0416 6.12683C15.5948 5.26341 15.0069 4.45078 14.2778 3.72167C13.5496 2.9934 12.737 2.40544 11.8728 1.95782C10.9751 1.49468 10.0212 1.17867 9.04775 1.01339ZM0.0311537 5.50857C0.22827 8.30115 1.95153 11.3218 4.31447 13.6849C6.67736 16.0479 9.69781 17.7713 12.4902 17.9692L12.5918 17.9769C13.017 18.007 13.2304 18.0225 13.4947 17.927C13.7495 17.834 13.9208 17.6799 14.2642 17.3692L14.3081 17.3296C14.3185 17.3218 14.3279 17.3141 14.3374 17.3046C15.3385 16.4016 15.873 15.657 16.0237 15.0165C16.2036 14.2503 15.9014 13.6675 15.2188 13.1932C14.977 12.9987 14.8367 12.8851 14.7118 12.7843C13.4147 11.7324 12.7966 11.2322 12.0409 11.2055C11.3523 11.1814 10.7695 11.5611 9.65838 12.285C9.42425 12.4374 9.16429 12.607 8.86906 12.7955C7.95493 12.2919 7.28867 11.8305 6.72919 11.271C6.16967 10.7114 5.70831 10.0451 5.20475 9.13093C5.3924 8.83567 5.56197 8.5757 5.71519 8.34155C6.43911 7.2302 6.81869 6.64743 6.79459 5.95887C6.76876 5.20391 6.2678 4.58583 5.21592 3.28772C5.11521 3.1629 5.00159 3.02259 4.80705 2.78068C4.33277 2.09803 3.75001 1.79587 2.98394 1.97581C2.34354 2.12646 1.59895 2.66104 0.695967 3.66218L0.696827 3.66304L0.63141 3.73535C0.320661 4.07882 0.166587 4.25012 0.07364 4.50494C-0.0227665 4.76921 -0.00727304 4.98271 0.0237159 5.40796L0.0311537 5.50857ZM1.04255 5.33382L1.0503 5.4354C1.22934 7.97234 2.83469 10.757 5.03833 12.9601C7.24191 15.1638 10.0257 16.7692 12.5624 16.9484L12.6649 16.9561C12.9481 16.9768 13.0901 16.9871 13.1486 16.9656C13.2192 16.9398 13.3397 16.8305 13.5825 16.6118L13.6272 16.5713C13.6367 16.5619 13.6462 16.5524 13.6565 16.5429C14.494 15.7871 14.9287 15.2172 15.0312 14.7825C15.0992 14.4907 14.9554 14.2479 14.643 14.0293C14.624 14.0172 14.6051 14.0052 14.5879 13.9905C14.4665 13.8924 14.2651 13.7297 14.0714 13.573C12.9541 12.6683 12.4221 12.2362 12.0115 12.2224C11.6414 12.2095 11.1516 12.5288 10.216 13.1383C9.90956 13.338 9.56007 13.5661 9.16327 13.8149L9.16069 13.8158C9.01091 13.9096 8.81638 13.9234 8.64939 13.8339C7.50199 13.2218 6.68942 12.676 6.00598 11.9925C5.32684 11.3133 4.78454 10.5067 4.17683 9.37119C4.08129 9.21193 4.07698 9.00532 4.18286 8.83746C4.43248 8.44061 4.66059 8.09112 4.85942 7.78467C5.46884 6.8498 5.78819 6.35912 5.77527 5.98898C5.76064 5.57835 5.33026 5.04723 4.42472 3.92899C4.2672 3.7353 4.10452 3.53386 4.0064 3.41248L4.00726 3.41162C3.99865 3.40129 3.9909 3.39009 3.9823 3.37804C3.75936 3.05006 3.51232 2.89855 3.21448 2.96828C2.77978 3.06986 2.20996 3.50544 1.4542 4.34304L1.45334 4.34218L1.45248 4.34304L1.3862 4.41621C1.16756 4.65897 1.05824 4.77947 1.03241 4.85008C1.01175 4.90862 1.02189 5.05061 1.04255 5.33382ZM13.0657 8.70752C12.9211 8.27365 12.7266 7.85444 12.4821 7.45845C12.2411 7.06849 11.9553 6.70349 11.6257 6.37379C11.296 6.04409 10.931 5.75828 10.5411 5.51726C10.1451 5.27278 9.72593 5.07823 9.29208 4.93362C9.02525 4.84582 8.73689 4.99044 8.64908 5.25731C8.56042 5.52416 8.70589 5.81254 8.97274 5.90036C9.32911 6.01916 9.67685 6.18012 10.0065 6.38415C10.3207 6.57869 10.622 6.81628 10.9035 7.09778C11.1841 7.37927 11.4225 7.68056 11.617 7.99477C11.821 8.32447 11.982 8.67138 12.1008 9.02863C12.1894 9.29548 12.4769 9.44097 12.7438 9.35232C13.0089 9.26279 13.1535 8.9744 13.0657 8.70752ZM15.5542 8.75573C15.3838 7.99648 15.1075 7.25787 14.7244 6.56319C14.3526 5.88829 13.8817 5.25472 13.3128 4.68571C12.7438 4.11671 12.1111 3.6467 11.4354 3.27396C10.7417 2.89174 10.0023 2.61455 9.24306 2.44412C8.96847 2.38214 8.6956 2.55516 8.63363 2.82977C8.57167 3.10438 8.74467 3.37727 9.01926 3.43924C9.68291 3.58816 10.3319 3.83177 10.944 4.16922C11.5319 4.49377 12.0871 4.90697 12.5889 5.40883C13.0916 5.91068 13.5047 6.46594 13.8284 7.05387C14.1658 7.66592 14.4094 8.31501 14.5583 8.97871C14.6203 9.25331 14.8932 9.42547 15.1669 9.36436C15.4432 9.30324 15.6153 9.03034 15.5542 8.75573Z" fill="#0072BB"/>
+                        </svg>
+                      </span>
+                      <span>{{ section.settings.contact_no }}</span>
+                    </a>
+                  </li>
+                {% endif %}
+                {% if section.settings.mail_id != blank %}
+                  <li>
+                    <a
+                      href="mailto:{{ section.settings.mail_id }}"
+                      class="mobile-menu-contact-detail-link"
+                      aria-label="{{ section.settings.mail_id }}"
+                      tabindex="0"
+                    >                    
+                      <span class="svg-wrapper">
+                        <svg width="18" height="19" viewBox="0 0 18 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M1.72565 19H16.2743C16.7322 18.9995 17.1711 18.8102 17.4947 18.4737C17.8183 18.1372 18 17.6811 18 17.2055V7.60894C17.9999 7.53497 17.9843 7.46192 17.9542 7.39487C17.9242 7.32782 17.8803 7.26841 17.8259 7.22077L15.4174 5.10718V1.42261C15.4174 1.04531 15.2731 0.683465 15.0163 0.416673C14.7594 0.149882 14.4111 0 14.0478 0H4.04804C3.68481 0 3.33646 0.149882 3.07961 0.416673C2.82277 0.683465 2.67848 1.04531 2.67848 1.42261V5.02995L0.17413 7.22077C0.119653 7.26841 0.0758463 7.32782 0.0457699 7.39487C0.0156934 7.46192 7.30561e-05 7.53497 0 7.60894V17.2055C-2.93611e-07 17.6811 0.181747 18.1372 0.505313 18.4737C0.828879 18.8102 1.2678 18.9995 1.72565 19ZM16.2724 17.9838H1.72565C1.52725 17.9833 1.33715 17.9011 1.19705 17.7552C1.05694 17.6092 0.97826 17.4116 0.978261 17.2055V8.57835L6.55435 12.6755L2.5963 15.8215C2.49252 15.9023 2.42391 16.0227 2.40557 16.1561C2.38722 16.2895 2.42064 16.425 2.49848 16.5328C2.57631 16.6406 2.69219 16.7119 2.82061 16.7309C2.94903 16.75 3.07948 16.7153 3.18326 16.6344L7.39174 13.2892L8.7613 14.3054C8.84395 14.3662 8.94274 14.3988 9.04402 14.3988C9.1453 14.3988 9.24409 14.3662 9.32674 14.3054L10.6963 13.2892L14.9067 16.6283C15.0105 16.7092 15.141 16.7439 15.2694 16.7248C15.3978 16.7058 15.5137 16.6345 15.5915 16.5267C15.6694 16.4189 15.7028 16.2834 15.6844 16.15C15.6661 16.0166 15.5975 15.8962 15.4937 15.8154L11.5435 12.6755L17.0217 8.65151V17.2075C17.0212 17.4132 16.9423 17.6104 16.8023 17.7559C16.6622 17.9013 16.4724 17.9833 16.2743 17.9838H16.2724ZM16.7478 7.60691L15.4174 8.58445V6.4363L16.7478 7.60691ZM4.04804 1.01818H14.0498C14.1536 1.01818 14.2531 1.06101 14.3265 1.13723C14.3999 1.21346 14.4411 1.31684 14.4411 1.42464V9.29779L9.04891 13.2628L3.6587 9.29779V1.42261C3.65921 1.31552 3.7004 1.21296 3.7733 1.13723C3.84621 1.0615 3.94494 1.01872 4.04804 1.01818ZM2.67848 8.58445L1.29326 7.5683L2.67848 6.34891V8.58445ZM9 10.6533H9.12522C9.25494 10.6533 9.37936 10.5998 9.47108 10.5045C9.56281 10.4092 9.61435 10.28 9.61435 10.1453C9.61435 10.0105 9.56281 9.88128 9.47108 9.78599C9.37936 9.69071 9.25494 9.63718 9.12522 9.63718H9C8.38318 9.63718 7.78021 9.44719 7.26735 9.09123C6.75448 8.73527 6.35475 8.22933 6.1187 7.63739C5.88265 7.04545 5.82089 6.3941 5.94123 5.7657C6.06156 5.1373 6.35859 4.56007 6.79475 4.10702C7.23091 3.65397 7.7866 3.34544 8.39157 3.22044C8.99654 3.09545 9.62361 3.1596 10.1935 3.40479C10.7633 3.64998 11.2504 4.06519 11.5931 4.59792C11.9358 5.13066 12.1187 5.75698 12.1187 6.39769V7.26548C12.1104 7.40973 12.0493 7.54523 11.9481 7.64431C11.8468 7.74339 11.7129 7.79856 11.5738 7.79856C11.4347 7.79856 11.3008 7.74339 11.1995 7.64431C11.0983 7.54523 11.0372 7.40973 11.0289 7.26548V6.39769C11.0319 5.91923 10.8785 5.45387 10.5939 5.07771C10.3092 4.70155 9.91007 4.43685 9.46177 4.32689C9.01346 4.21694 8.54251 4.26824 8.12592 4.47241C7.70933 4.67657 7.37176 5.02152 7.16841 5.45085C6.96506 5.88017 6.90796 6.36846 7.00645 6.83586C7.10494 7.30327 7.3532 7.72213 7.71062 8.02395C8.06804 8.32577 8.51348 8.49269 8.97409 8.49742C9.43469 8.50214 9.88322 8.34439 10.2463 8.04995C10.4112 8.3563 10.6696 8.59693 10.9807 8.73392C11.2919 8.87091 11.638 8.89648 11.9647 8.80659C12.2913 8.7167 12.5799 8.51647 12.7849 8.23745C12.9899 7.95842 13.0997 7.61647 13.097 7.26548V6.39769C13.097 5.556 12.8567 4.73322 12.4065 4.03338C11.9563 3.33354 11.3165 2.78809 10.5678 2.46599C9.81922 2.14389 8.99546 2.05961 8.20072 2.22382C7.40599 2.38802 6.67598 2.79333 6.10301 3.3885C5.53004 3.98366 5.13985 4.74194 4.98177 5.56745C4.82368 6.39297 4.90482 7.24864 5.21491 8.02625C5.52499 8.80387 6.05011 9.46851 6.72385 9.93613C7.39759 10.4037 8.1897 10.6533 9 10.6533ZM9 7.48904C8.7922 7.48904 8.58907 7.42503 8.41629 7.30511C8.24351 7.18519 8.10885 7.01475 8.02932 6.81533C7.9498 6.61591 7.929 6.39648 7.96954 6.18478C8.01008 5.97308 8.11014 5.77862 8.25708 5.62599C8.40401 5.47336 8.59122 5.36942 8.79503 5.32731C8.99883 5.2852 9.21009 5.30682 9.40207 5.38942C9.59405 5.47202 9.75814 5.6119 9.87359 5.79137C9.98903 5.97084 10.0507 6.18184 10.0507 6.39769C10.0507 6.68713 9.93996 6.96472 9.74292 7.16939C9.54589 7.37406 9.27865 7.48904 9 7.48904Z" fill="#0072BB"/>
+                        </svg>
+                      </span>
+                      <span>{{ section.settings.mail_id }}</span>
+                    </a>
+                  </li>
+                {% endif %}
+              </ul>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+    <div class="color__mode-wrapper">
+      {% if section.settings.store_content != blank
+        and section.settings.store_detail != blank
+        and section.settings.enable_store_details
+      %}
+        {% render 'support-details', section: section %}
+      {% endif %}
+      {% liquid
+        if settings.enable_dl_mode_toggle
+          render 'color-mode', section: section, device: 'mobile'
+        endif
+      %}
+    </div>
+  {% endif %}
+</div>
+<script
+  src="https://code.jquery.com/jquery-3.7.1.slim.min.js"
+  integrity="sha256-kmHvs0B+OpCW5GVHUNjv9rOmY0IvSIRcf7zGUDTDQM8="
+  crossorigin="anonymous"
+></script>
+
+
+
+<script>
+  
+  $(document).ready(() => {
+    // Create back button element
+    // const $backButton = $('<div class="mobile-menu-back hidden"> < BACK </div>');
+     const $backButton = $('.mobile-menu-back');
+    const $submenuTriggerIcon = $('.submenu-trigger-icon');
+    const $navItem=$('.nav-item');
+              
+      
+
+    // $('.side-menu').prepend($backButton);
+
+    $('.nav-item-header').on('click', function(e) {
+      // Prevent default if clicking on the dropdown trigger
+      if ($(e.target).closest('[data-submenu-trigger]').length) {
+        e.preventDefault();
+      }
+    });
+
+ $submenuTriggerIcon.on('click', function(e) {
+   console.log('clicked on menu')
+
+  if ($(e.target).closest('[data-submenu-trigger]').length) {
+    e.preventDefault();
+  }
+  const $currentNavItem = $(this).closest('.nav-item-header');
+   const $submenu = $currentNavItem.closest('.nav-item').find('.inner-child');
+   const $subgrandmenu=$currentNavItem.closest('.child-menu').find('.grandchild-section')
+   // const $submenu = $currentNavItem.find('.inner-child').first();
+
+  const isActive = $currentNavItem.hasClass('active-bg');
+   console.log('is active checking',isActive)
+if (isActive) {
+  $backButton.removeClass('hidden');
+  $submenu.addClass('inner-child-opened');
+   $subgrandmenu.addClass('inner-grand-child-opened')
+} else {
+  $backButton.addClass('hidden'); 
+}
+  
+});
+
+$('.mobile-menu-back').on('click',function(e){
+    e.preventDefault();
+  e.stopPropagation();
+  console.log("rerwewerrw")
+    $(this).closest('.nav-item').find('.submenu-trigger-icon').removeClass('active')
+    $(this).closest('.nav-item').find('.inner-child').removeClass('inner-child-opened')
+})
+
+
+    // class add when grandchild open 
+
+$('[data-submenu-trigger]').on('click', function (e) {
+  e.preventDefault();
+
+  const $childMenu = $(this).closest('.child-menu');
+  const $grandchildSection = $childMenu.find('.grandchild-section');
+
+  $grandchildSection.toggleClass('inner-grand-child-opened');
+});
+    
+
+
+    
+// Grandchild back button 
+$(document).on('click', '.mobile-menu-back-child', function (e) {
+  console.log('hi')
+  e.preventDefault();
+  e.stopPropagation();
+  
+  const $currentMenu = $(this).closest('[data-inner-item]');
+  if ($currentMenu.length) {
+// $currentMenu.css('display', 'none');
+    $(this).closest('.child-menu').find('[data-submenu-trigger]').removeClass('active');
+    // You can also add history-stack based logic here
+  } else {
+    console.warn('No parent submenu found');
+  }
+
+
+   const $childMenu = $(this).closest('.child-menu');
+
+  // Step 2: Find the .grandchild-section inside that child menu
+  const $grandchildSection = $childMenu.find('.grandchild-section');
+
+  // Step 3: Add the desired class
+  $grandchildSection.removeClass('inner-grand-child-opened');
+
+  
+});
+
+
+
+  //back menu
+
+$(document).on('click', (e) => {
+  const $target = $(e.target);
+
+  if (
+    !$target.closest('.nav-item').length &&
+    !$target.closest('.mobile-menu-back').length
+  ) {
+    $('.nav-item').removeClass('hidden active-bg');  // Reset menu items
+    $('[data-inner-item]').removeClass('active');    // Optional: close submenus
+    $('.main-nav-container').removeClass('hidden');  // Optional: show main menu
+    $backButton.addClass('hidden');                  // Hide back button
+
+    // Optional: Reset history stack
+    if (typeof menuStack !== 'undefined') menuStack.length = 0;
+  }
+});
+  });
+</script>
+

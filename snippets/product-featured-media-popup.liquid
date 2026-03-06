@@ -1,0 +1,150 @@
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.css" />
+
+<style>
+
+  /* Main Swiper */
+.main-swiper {
+  width: 100%;
+  height: 100%;
+}
+
+.main-swiper .swiper-slide {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Thumbnail Swiper */
+.thumbs-swiper {
+  width: 100%;
+  box-sizing: border-box;
+  padding-top: 10px;
+}
+
+.thumbs-swiper .swiper-slide {
+  opacity: 0.5;
+  cursor: pointer;
+  transition: opacity 0.3s;
+}
+
+.thumbs-swiper .swiper-slide-thumb-active,
+.thumbs-swiper .swiper-slide.swiper-slide-active {
+  opacity: 1;
+}
+
+/* Navigation Arrows (Optional, used if enabled) */
+.swiper-button-next,
+.swiper-button-prev {
+  color: #000;
+  width: 32px;
+  height: 32px;
+}
+
+.swiper-button-next::after,
+.swiper-button-prev::after {
+  font-size: 18px;
+}
+
+
+  
+</style>
+      <!-- Swiper -->
+      {%- capture popupContent -%}
+       <!-- Main Swiper -->
+<div class="swiper product-media-popup-swiper main-swiper">
+    <div class="swiper-wrapper">
+      {% assign countmedia = 0 %}
+      {% for media in product.media %}
+        {% if media.media_type == 'image' %}
+          <div class="swiper-slide product-media-popup-slider-item" data-index="{{ countmedia }}" id="{{ media.id }}" >
+            <div class="product-media-popup-slider-item-img">
+              {% render 'lazy-image', image: media.preview_image %}
+            </div>
+          </div>
+          {% assign countmedia = countmedia | plus: 1 %}
+        {% endif %}
+      {% endfor %}
+    </div>
+    {% if product.media.size > 1 %}
+      <div class="swiper-button-prev main-swiper-button-prev custom-navigation-button-icon"></div>
+      <div class="swiper-button-next main-swiper-button-next custom-navigation-button-icon"></div>
+    {% endif %}
+  </div>
+  
+  <!-- Thumbnail Swiper -->
+  {% if product.media.size > 1 %}
+  <div class="product-gallery-thumbnail--img">
+    <div class="swiper product-thumbnail-swiper thumbs-swiper productThumb-{{ product.id }} {% if product.media.size > 4 %}arrow-enabled{% endif %}">
+      <div class="swiper-wrapper">
+        {% assign index = 0 %}
+        {% for media in product.media %}
+          {% if media.media_type == 'image' %}
+            <div class="swiper-slide custom-product-thumbnail-item" data-index="{{ index }}">
+              <div class="custom-product-thumbnail-inner">
+                <div class="media" style="--imageRatio:{{ 1 | divided_by : media.aspect_ratio | times: 100 }}%">
+                  {% render 'lazy-image', image: media.preview_image %}
+                </div>
+              </div>
+            </div>
+            {% assign index = index | plus: 1 %}
+          {% endif %}
+        {% endfor %}
+      </div>
+      {% if product.media.size > 3 %}
+        <div class="swiper-button-prev thumbs-swiper-button-prev"></div>
+        <div class="swiper-button-next thumbs-swiper-button-next"></div>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+  
+          
+    {%- endcapture -%}
+
+    {% if popupContent != blank %}
+      {% render 'popup',
+        id: 'product-fetured-media-popup',
+        class: 'product-media-popup position-center',
+        popupsize: 'fullwidth',
+        popupContent: popupContent
+      %}
+    {% endif %}
+      <!-- Swiper JS -->
+      <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const thumbsSwiperEl = document.querySelector('.thumbs-swiper');
+    const mainSwiperEl = document.querySelector('.main-swiper');
+
+    if (mainSwiperEl) {
+      let thumbSwiper;
+
+      if (thumbsSwiperEl) {
+        thumbSwiper = new Swiper(thumbsSwiperEl, {
+          slidesPerView: 4,
+          spaceBetween: 10,
+          watchSlidesProgress: true,
+         
+          navigation: {
+            nextEl: '.thumbs-swiper-button-next',
+            prevEl: '.thumbs-swiper-button-prev',
+          },
+          breakpoints: {
+            768: { slidesPerView: 5 },
+            1024: { slidesPerView: 8 }
+          }
+        });
+      }
+
+      new Swiper(mainSwiperEl, {
+        slidesPerView: 1,
+        spaceBetween: 10,
+        navigation: {
+          nextEl: '.main-swiper-button-next',
+          prevEl: '.main-swiper-button-prev',
+        },
+        thumbs: thumbsSwiperEl ? { swiper: thumbSwiper } : undefined
+      });
+    }
+  });
+</script>

@@ -1,0 +1,120 @@
+<div id="upsell-products-wrapper">
+  <h3>Frequently Bought Together</h3>
+  <div class="upsell-products-holder">
+    <div id="product-list" class="row">
+      {%- for product in product.metafields.custom.upsell_products.value -%}
+        {% liquid
+          capture placeholderIndex
+            cycle cycleGroup: '1', '2', '3', '4'
+          endcapture
+        %}
+
+        <div
+          class="col-md-6 col-lg-4 col-12 complementary-product-item"
+          data-product-id="{{ product.id }}"
+          data-variant-id="{{ product.selected_or_first_available_variant.id }}"
+        >
+          <label class="product-checkbox-wrapper">
+            <input
+              type="checkbox"
+              class="product-checkbox"
+              value="{{ product.selected_or_first_available_variant.id }}"
+              checked
+            >
+          </label>
+
+          {% render 'product-card-grid',
+            section: section,
+            cardProduct: product,
+            cycleIndex: placeholderIndex,
+            complementary: true
+          %}
+
+          {% unless forloop.last %}
+            <div class="plus-icon" aria-hidden="true">
+              <svg width="23" height="23" viewBox="0 0 23 23" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M8.69687 14.3031V23H14.3031V14.3031H23V8.69688H14.3031V0H8.69687V8.69688H0V14.3031H8.69687Z" fill="#999999"/>
+              </svg>
+            </div>
+          {% endunless %}
+        </div>
+      {%- endfor -%}
+    </div>
+    <div class="text-center mt-4">
+      <button id="add-selected-to-cart" class="button btton-lg medium-btn button-font-md font-lg">
+        Add all to basket
+      </button>
+    </div>
+  </div>
+
+  <!-- Add Selected to Cart Button -->
+</div>
+
+<style>
+  #upsell-products-wrapper .add-to-cart-form {
+    display: none !important;
+  }
+
+  #add-selected-to-cart:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .plus-icon {
+    text-align: center;
+    margin: 0.5rem 0;
+  }
+</style>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const addButton = document.getElementById('add-selected-to-cart');
+    const checkboxes = document.querySelectorAll('.product-checkbox');
+
+    function updateButtonState() {
+      const anyChecked = Array.from(checkboxes).some(cb => cb.checked);
+      addButton.disabled = !anyChecked;
+    }
+
+    checkboxes.forEach(cb => {
+      cb.addEventListener('change', updateButtonState);
+    });
+
+addButton.addEventListener('click', async function () {
+  const checkedBoxes = Array.from(checkboxes).filter(cb => cb.checked);
+  const uniqueVariantIds = [...new Set(checkedBoxes.map(cb => cb.value))];
+
+  if (uniqueVariantIds.length === 0) {
+    alert("Please select at least one product.");
+    return;
+  }
+
+  try {
+    for (const variantId of uniqueVariantIds) {
+      const response = await fetch('/cart/add.js', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          id: parseInt(variantId, 10),
+          quantity: 1
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error(`Failed to add variant ${variantId}`);
+      }
+    }
+    window.location.href = '/cart';
+  } catch (error) {
+    console.error('Error adding items:', error);
+    alert('Error adding one or more items to the cart.');
+  }
+});
+
+
+    // Initial check
+    updateButtonState();
+  });
+</script>

@@ -1,0 +1,99 @@
+{% if heading or description %}
+  <div class="page-banner-content-box">
+    <div class="container">
+      <div class="page-banner-content{% if overlayContent %} {{ section.settings.overlay_content_position }}{% endif %}">
+        {% if heading %}
+          <{{ section.settings.tag }} class="page-banner-title page-content-item {{ section.settings.heading_size }}">
+            {{- collection.title -}}
+          </{{ section.settings.tag }}>
+        {% endif %}
+
+        {% assign vendor_detail = shop.metaobjects.vendor_detail_description.values %}
+         {% paginate shop.metaobjects.vendor_detail_description.values by 250 %}
+        {% for vendor in vendor_detail %}
+         
+          
+          {% assign collection_title = collection.title
+            | strip_html
+            | strip
+            | downcase
+            | replace: "'", ''
+            | replace: '’', ''
+            | replace: '&apos;', ''
+            | replace: '&#39;', ''
+          %}
+
+          {% assign vendor_title = vendor.title
+            | strip_html
+            | strip
+            | downcase
+            | replace: "'", ''
+            | replace: '’', ''
+            | replace: '&apos;', ''
+            | replace: '&#39;', ''
+          %}
+
+         
+          {% if collection_title == vendor_title %}
+            
+            {% comment %} {% if collection.title ==  vendor.title %} {% endcomment %}
+            {% assign desc_text = vendor.description_content | strip_html | strip_newlines %}
+            <div class="page-banner-desc page-content-item rte">
+              <div class="page-banner-desc-inner {% if desc_text.size > 30 %}collapsed-content{% endif %}">
+             {{ vendor.description_content | metafield_tag }} 
+              </div>
+
+              <span class="plp-desc-btn" onclick="toggleReadMore(this)">Read More</span>
+            </div>
+            {% break %}
+          {% endif %}
+        {% endfor %}
+          {% endpaginate %}
+
+        {% if description %}
+          {% assign desc_text = collection.description | strip_html | strip_newlines %}
+
+          <div class="page-banner-desc page-content-item rte">
+            <div class="page-banner-desc-inner {% if desc_text.size > 30 %}collapsed-content{% endif %}">
+              {{ collection.description }}
+            </div>
+
+            <span class="plp-desc-btn" onclick="toggleReadMore(this)">Read More</span>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endif %}
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const bannerBlocks = document.querySelectorAll('.page-banner-desc');
+
+    bannerBlocks.forEach(function (block) {
+      const descEl = block.querySelector('.page-banner-desc-inner');
+      const btnEl = block.querySelector('.plp-desc-btn');
+
+      if (!descEl || !btnEl) return;
+
+      // Strip HTML to get plain text length
+      const tempDiv = document.createElement('div');
+      tempDiv.innerHTML = descEl.innerHTML;
+      const cleanText = tempDiv.textContent || tempDiv.innerText || '';
+
+      // Show button and set collapsed class if longer than 30 characters
+      if (cleanText.length > 30) {
+        descEl.classList.add('collapsed-content');
+        btnEl.style.display = 'inline-block';
+
+        btnEl.addEventListener('click', function () {
+          const isCollapsed = descEl.classList.contains('collapsed-content');
+
+          descEl.classList.toggle('collapsed-content');
+          descEl.classList.toggle('expanded-content');
+          btnEl.innerText = isCollapsed ? 'Read Less' : 'Read More';
+        });
+      }
+    });
+  });
+</script>

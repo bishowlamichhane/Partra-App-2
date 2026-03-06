@@ -1,0 +1,169 @@
+<div class="scheme-{{ section.settings.color_scheme }}{% if section.settings.enable_gradient %} gradiant{% endif %} section-padding">
+  <div class="{{ settings.layout_style }}">
+    {% if section.settings.heading != blank %}
+      <h2 class="section-heading h2 text-center">{{ section.settings.heading }}</h2>
+    {% endif %}
+    
+    {% if section.settings.subheading != blank %}
+      <div class="section-subheading text-center">{{ section.settings.subheading }}</div>
+    {% endif %}
+    
+    <section class="customer-service row">
+      {% for block in section.blocks %}
+        <div class=" account-form-heading col-12 col-sm-12 col-md-3 col-lg-3 col-xl-3" {{ block.shopify_attributes }}>
+          <div class="service-item">
+          {% if block.settings.title != blank %}
+            <h3>{{ block.settings.title }}</h3>
+          {% endif %}
+          
+         <div class="">
+            {% if block.settings.subtitle != blank %}
+  <div class="subtitle-container">
+    <p>
+      {% assign subtitle_text = block.settings.subtitle | strip %}
+      
+      {% comment %} Check if it's an email address {% endcomment %}
+      {% if subtitle_text contains '@' and subtitle_text contains '.' %}
+        <a href="mailto:{{ subtitle_text }}" class="email-link">{{ subtitle_text }}</a>
+      
+      {% comment %} Simplified phone number detection {% endcomment %}
+      {% elsif subtitle_text contains '+' or subtitle_text contains '(' or subtitle_text contains '-' or subtitle_text contains ' ' %}
+        {% assign first_char = subtitle_text | slice: 0, 1 %}
+        {% if first_char == '+' or first_char == '(' or first_char == '0' or first_char == '1' or first_char == '2' or first_char == '3' or first_char == '4' or first_char == '5' or first_char == '6' or first_char == '7' or first_char == '8' or first_char == '9' %}
+          <a href="tel:{{ subtitle_text | replace: ' ', '' | replace: '(', '' | replace: ')', '' }}" class="phone-link">{{ subtitle_text }}</a>
+        {% else %}
+          {% comment %} Not a phone number, check other conditions {% endcomment %}
+          {% if block.settings.link_url != blank %}
+            <a href="{{ block.settings.link_url }}" class="custom-link">{{ subtitle_text }}</a>
+          {% else %}
+            {{ subtitle_text }}
+          {% endif %}
+        {% endif %}
+      
+      {% comment %} Check if it's a URL {% endcomment %}
+      {% elsif subtitle_text contains 'http://' or subtitle_text contains 'https://' or subtitle_text contains 'www.' %}
+        <a href="{{ subtitle_text | replace: 'www.', 'https://www.' }}" class="web-link" target="_blank">{{ subtitle_text }}</a>
+      
+      {% comment %} Use custom link if provided {% endcomment %}
+      {% elsif block.settings.link_url != blank %}
+        <a href="{{ block.settings.link_url }}" class="custom-link">{{ subtitle_text }}</a>
+      
+      {% comment %} Otherwise just display text {% endcomment %}
+      {% else %}
+        {{ subtitle_text }}
+      {% endif %}
+    </p>
+  </div>
+{% endif %}
+         </div>
+          </div>
+        </div>
+      {% endfor %}
+    
+    </section>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Customer Service",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Customer Service"
+    },
+    {
+      "type": "richtext",
+      "id": "subheading",
+      "label": "Subheading"
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "options": [
+        {
+          "value": "1",
+          "label": "Scheme 1"
+        },
+        {
+          "value": "2",
+          "label": "Scheme 2"
+        },
+        {
+          "value": "3",
+          "label": "Scheme 3"
+        },
+        {
+          "value": "4",
+          "label": "Scheme 4"
+        }
+      ],
+      "default": "1"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_gradient",
+      "label": "Enable gradient",
+      "default": false
+    }
+  ],
+  "blocks": [
+    {
+      "type": "service_item",
+      "name": "Service Item",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Service Title"
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "label": "Subtitle",
+          "default": "Service information goes here"
+        },
+        {
+          "type": "url",
+          "id": "link_url",
+          "label": "Link URL"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Customer Service",
+      "category": "Customer",
+      "blocks": [
+        {
+          "type": "service_item",
+          "settings": {
+            "title": "USE OUR LIVE CHAT",
+            "subtitle": "MON - FRI: 9AM - 5PM · SAT - SUN: CLOSED"
+          }
+        },
+        {
+          "type": "service_item",
+          "settings": {
+            "title": "EMAIL YOUR QUESTIONS TO",
+            "subtitle": "hello@site.com"
+          }
+        },
+        {
+          "type": "service_item",
+          "settings": {
+            "title": "HAVE A QUESTION?",
+            "subtitle": "Check our FAQs",
+            "link_url": "/pages/faq"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

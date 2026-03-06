@@ -1,0 +1,150 @@
+<div class="product-sticky-bar-outer-mobile" id="product-sticky-bar-outer-mobile">
+  <div class="container-md">
+    <div
+      id="StickyProductBar"
+      class="sticky-product-bar-wrapper {% if block.settings.enable_sticky %} enablesticky_card {% endif %} {{ block.settings.css_class }}"
+    >
+      <div class="sticky-product-bar-inner">
+        <div class="sticky-product-bar-inner-top">
+         
+          
+            <a href="{{ product.url }}" class="product-title">{{ product.title }}</a>
+          
+            {% if current_variant.sku != blank %}
+        <p
+          class="product-detail-item sku"
+          data-variant-sku
+          {{ block.shopify_attributes }}
+        >
+          Item number: {{ current_variant.sku }}
+        </p>
+      {% endif %}
+       
+        </div>
+        <div class="mobile-sticky-bar-bottom">
+         
+            <span class="product-price">{{ product.price | money }}</span>
+              {% comment %}
+            {% assign left_qty = product.selected_or_first_available_variant.inventory_quantity %}
+
+            <div class="product-quantity-inner product-quantity" data-quantity-wrapper>
+              <button
+                type="button"
+                class="quantity-button no-js-hidden"
+                data-quantity-decrement
+                {% if block.settings.enable_sticky_product and block.settings.sticky_type != 'onscroll' %}
+                  data-qty-decrement
+                {% endif %}
+                title="{{ 'products.product.quantity.decrease' | t }}"
+              >
+                <span class="hidden">{{ 'products.product.quantity.decrease' | t }}</span>
+                <svg x="0px" y="0px" width="10px" height="10px" viewBox="0 0 14 14">
+                  <rect x="6" transform="matrix(6.123234e-17 -1 1 6.123234e-17 0 14)" width="2.1" height="14"></rect>
+                </svg>
+              </button>
+              <input
+                type="number"
+                id="quantity_of_product"
+                class="quantity-input product-quantity "
+                name="quantity"
+                data-cart-qty="{{ cart.item_count }}"
+                data-min="{{ product.selected_or_first_available_variant.quantity_rule.min | default: 1 }}"
+                min="{{ product.selected_or_first_available_variant.quantity_rule.min | default: 1 }}"
+                {% if product.selected_or_first_available_variant.quantity_rule.max != null
+                  and left_qty > product.selected_or_first_available_variant.quantity_rule.increment
+                %}
+                  data-max="{{ product.selected_or_first_available_variant.quantity_rule.max }}"
+                  max="{{ left_qty }}"
+                {% endif %}
+                step="{{ product.selected_or_first_available_variant.quantity_rule.increment | default: 1 }}"
+                value="{{ product.selected_or_first_available_variant.quantity_rule.min | default: 1 }}"
+                data-quantity-input
+                {% if block.settings.enable_sticky_product and block.settings.sticky_type != 'onscroll' %}
+                  data-qty-input
+                {% endif %}
+                placeholder="1"
+              >
+              <button
+                type="button"
+                class="quantity-button no-js-hidden"
+                data-quantity-increment
+                {% if block.settings.enable_sticky_product and block.settings.sticky_type != 'onscroll' %}
+                  data-qty-increment
+                {% endif %}
+                title="{{ 'products.product.quantity.increase' | t }}"
+              >
+                <span class="hidden">{{ 'products.product.quantity.increase' | t }}</span>
+                <svg x="0px" y="0px" width="10px" height="10px" viewBox="0 0 14 14">
+                  <polygon points="14,6 8,6 8,0 6,0 6,6 0,6 0,8 6,8 6,14 8,14 8,8 14,8 "></polygon>
+                </svg>
+              </button>
+            </div>
+            {% endcomment %}
+            <form method="post" action="/cart/add" class="sticky-product-form">
+              <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+              <input type="hidden" name="quantity" id="HiddenQuantityInput" value="1">
+              <input type="submit" value="Add to basket" class="btn button">
+            </form>
+
+         
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.sticky-product-form').forEach(form => {
+      form.addEventListener('submit', function (e) {
+        const visibleQtyInput = document.querySelector('.quantity-input');
+        const hiddenQtyInput = form.querySelector('input[name="quantity"]');
+
+        if (visibleQtyInput && hiddenQtyInput) {
+          hiddenQtyInput.value = visibleQtyInput.value;
+        }
+      });
+    });
+
+
+
+      const target = document.getElementById('product-sticky-bar-outer-mobile');
+
+window.addEventListener('scroll', () => {
+  const rect = target.getBoundingClientRect();
+
+  if (rect.top <= 0 && rect.bottom > 0) {
+    // Element has hit the top of the viewport and is still visible
+    target.classList.add('sticky');
+    document.body.classList.add('sticky-product-bar-visible-mobile');
+  } else if (rect.top > 0) {
+    // Element is above the viewport
+    target.classList.remove('sticky');
+    document.body.classList.remove('sticky-product-bar-visible-mobile');
+  }
+});
+
+      // const stickyBar = document.getElementById('product-sticky-bar-outer-mobile');
+      // const productSection = document.querySelector('.mobile_product_sticky_bar'); // Adjust as needed
+
+      // function handleScroll() {
+      //   const sectionTop = productSection.offsetTop;
+      //   const sectionHeight = productSection.offsetHeight;
+      //   const triggerPoint = 1476;
+      //   if (window.scrollY > triggerPoint) {
+      //     stickyBar.classList.add('sticky-on-scroll-product-bar-mobile');
+      //     document.body.classList.add('sticky-product-bar-visible-mobile');
+      //   } else {
+      //     stickyBar.classList.remove('sticky-on-scroll-product-bar-mobile');
+      //     document.body.classList.remove('sticky-product-bar-visible-mobile');
+      //   }
+      // }
+
+      // window.addEventListener('scroll', handleScroll);
+      // handleScroll();
+
+
+  });
+</script>

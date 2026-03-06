@@ -1,0 +1,110 @@
+<div class="table-main-section">
+<div class="container">
+  <div class="{{ section.settings.css_class }}">
+  <h2 class="table-title">{{ section.settings.table_heading }}</h2>
+    <div class="table-responsive">
+  <table>
+    
+    <thead>
+      <tr>
+        <th>{{ section.settings.col1_heading }}</th>
+        <th>{{ section.settings.col2_heading }}</th>
+        <th>{{ section.settings.col3_heading }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for block in section.blocks %}
+        <tr>
+          <td class="table-body-image"><div class="td-image"> <img src="{{ block.settings.col1_image |img_url:"original" }}"></div></td>
+          <td class="table-body-second" >{{ block.settings.col2_body }}</td>
+          <td class="table-body-third">{{ block.settings.col3_body }} {% if block.settings.col3_msg != blank %}<span>{{ block.settings.col3_msg }}</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+  </table>
+    </div>
+  </div>
+
+</div>
+</div>
+
+
+
+
+{% schema %}
+  {
+    "name": "Table",
+    "settings": [
+      {
+        "type": "text",
+        "id":"table_heading",
+        "label": "Table title ",
+        "default":"Title"
+      },
+      {
+        "type": "text",
+        "id":"col1_heading",
+        "label": "Col 1 Heading ",
+        "default":"Courier"
+      },
+      {
+        "type": "text",
+        "id":"col2_heading",
+        "label": "Col 2 Heading ",
+        "default":"Delivery"
+      },
+      {
+        "type": "text",
+        "id":"col3_heading",
+        "label": "Col 3 Heading ",
+        "default":"Price"
+      },
+      {
+        "type": "header",
+        "content": "Custom CSS Class"
+      },
+      {
+        "type":"text",
+        "id":"css_class",
+        "label":"CSS Class"
+      }
+    ],
+    "blocks":[
+      {
+        "type": "row",
+        "name":"Row",
+        "settings":[
+          {
+        "type": "image_picker",
+        "id":"col1_image",
+        "label": "Col 1 Image ",
+        
+      },
+      {
+        "type": "text",
+        "id":"col2_body",
+        "label": "Col 2 Text ",
+        "default":"text"
+      },
+      {
+        "type": "text",
+        "id":"col3_body",
+        "label": "Col 3 Price ",
+       
+      },
+          {
+        "type": "text",
+        "id":"col3_msg",
+        "label": "Col 3 Message ",
+       
+      }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "name": "Three Column Table"
+      }
+    ]
+  }
+{% endschema %}

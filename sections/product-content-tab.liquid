@@ -1,0 +1,116 @@
+<div class="product_tab">
+  {% for block in section.blocks %}
+    <button class="tablinks" onclick="openTab(event, '{{ block.settings.title1 }}')">{{ block.settings.title1 }}</button>
+    <button class="tablinks" onclick="openTab(event, '{{ block.settings.title2 }}')">{{ block.settings.title2 }}</button>
+    <button class="tablinks" onclick="openTab(event, '{{ block.settings.title3 }}')">{{ block.settings.title3 }}</button>
+    <button class="tablinks" onclick="openTab(event, '{{ block.settings.title4 }}')">{{ block.settings.title4 }}</button>
+  {% endfor %}
+</div>
+
+{% for block in section.blocks %}
+  <div id="{{ block.settings.title1 }}" class="tabcontent" style="display: none;">
+    <h3>{{ block.settings.title1 }}</h3>
+    <p>{{ block.settings.description1 }}</p>
+  </div>
+
+  <div id="{{ block.settings.title2 }}" class="tabcontent" style="display: none;">
+    <h3>{{ block.settings.title2 }}</h3>
+    <p>{{ block.settings.description2 }}</p>
+  </div>
+
+  <div id="{{ block.settings.title3 }}" class="tabcontent" style="display: none;">
+    <h3>{{ block.settings.title3 }}</h3>
+    <p>{{ block.settings.description3 }}</p>
+  </div>
+
+  <div id="{{ block.settings.title4 }}" class="tabcontent" style="display: none;">
+    <h3>{{ block.settings.title4 }}</h3>
+    <p>{{ block.settings.description4 }}</p>
+  </div>
+{% endfor %}
+
+<script>
+function openTab(evt, tabId) {
+  var i, tabcontent, tablinks;
+  tabcontent = document.getElementsByClassName("tabcontent");
+  for (i = 0; i < tabcontent.length; i++) {
+    tabcontent[i].style.display = "none";
+  }
+  tablinks = document.getElementsByClassName("tablinks");
+  for (i = 0; i < tablinks.length; i++) {
+    tablinks[i].classList.remove("active");
+  }
+  document.getElementById(tabId).style.display = "block";
+  evt.currentTarget.classList.add("active");
+}
+</script>
+
+{% schema %}
+{
+  "name": "Product Tabs",
+  "settings": [],
+  "blocks": [
+    {
+      "type": "tab_group",
+      "name": "Tab Group",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title1",
+          "label": "Title 1",
+          "default": "Tab 1"
+        },
+        {
+          "type": "textarea",
+          "id": "description1",
+          "label": "Description 1",
+          "default": "Content for Tab 1."
+        },
+        {
+          "type": "text",
+          "id": "title2",
+          "label": "Title 2",
+          "default": "Tab 2"
+        },
+        {
+          "type": "textarea",
+          "id": "description2",
+          "label": "Description 2",
+          "default": "Content for Tab 2."
+        },
+        {
+          "type": "text",
+          "id": "title3",
+          "label": "Title 3",
+          "default": "Tab 3"
+        },
+        {
+          "type": "textarea",
+          "id": "description3",
+          "label": "Description 3",
+          "default": "Content for Tab 3."
+        },
+        {
+          "type": "text",
+          "id": "title4",
+          "label": "Title 4",
+          "default": "Tab 4"
+        },
+        {
+          "type": "textarea",
+          "id": "description4",
+          "label": "Description 4",
+          "default": "Content for Tab 4."
+        }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [
+    {
+      "name": "Tabbed Content Group",
+      "category": "Custom"
+    }
+  ]
+}
+{% endschema %}

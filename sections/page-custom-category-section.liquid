@@ -1,0 +1,375 @@
+
+<div class="custom-categories-section">
+  <div class="container">
+  <div class="collection-cards-container  {{ section.settings.css_class }}">
+    {% assign current_handle = request.path | split: '/' | last | handleize %}
+    {% assign parent_item = null %}
+    {% for item in linklists[section.settings.menu].links %}
+      {% if item.handle == current_handle %}
+        {% assign parent_item = item %}
+        {% break %}
+      {% endif %}
+    {% endfor %}
+
+    {% if parent_item != null and parent_item.links.size > 0 %}
+      {% for link in parent_item.links %}
+        <div class="custom-category-card" data-card-id="{{ link.handle }}" data-product-type="{{ link.title }}"  data-default-href="{{ link.url }}" data-submenu="true">
+        <div class="custom-category-card-inner-wrapper">
+          {% if link.object.featured_image %}
+            <div class="custom-category-card__image-wrapper">
+              <a href="{{ link.url }}">
+              <img
+                src="{{ link.object.featured_image | img_url: '600x' }}"
+                alt="{{ link.title }}"
+                class="custom-category-card__image"
+                loading="lazy"
+                height=""
+                width=""
+              >
+              </a>
+            </div>
+          {% elsif link.object.image %}
+            <a href="{{ link.url }}" class="custom-category-card__image-wrapper">
+              <img
+                src="{{ link.object.image | img_url: '600x' }}"
+                alt="{{ link.title }}"
+                class="custom-category-card__image"
+                loading="lazy"
+              >
+            </a>
+          {% else %}
+            <a href="{{ link.url }}" class="custom-category-card__image-wrapper">
+              <img
+                src="{{ 'collection-placeholder.jpg' | asset_url }}"
+                alt="{{ link.title }}"
+                class="custom-category-card__image"
+                loading="lazy"
+              >
+            </a>
+          {% endif %}
+          <div class="custom-category-card-inner">
+            {% if link.links.size > 0 %}
+              <a href="{{ link.url }}"
+                class="custom-category-card__dropdown-toggle"
+                onclick="toggleAccessoryDropdown(event, '{{ link.handle }}')"
+                aria-expanded="true"
+                aria-controls="dropdown-{{ link.handle }}"
+              >
+                <span class="custom-category-card__title">{{ link.title }}</span>
+                <span class="custom-category-card__dropdown-icon">
+                  <svg width="12" height="9" viewBox="0 0 12 9" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M1.41441 7.60648e-07C1.84073 7.28462e-07 2.2357 0.224865 2.4614 0.597498L5.78415 6.04565L5.87193 6.04565L9.20095 0.597498C9.42665 0.224865 9.82162 1.25922e-07 10.2479 9.37359e-08C11.2322 1.94242e-08 11.8215 1.11147 11.2886 1.95953L7.32641 8.22362C7.10072 8.5834 6.70575 8.80184 6.2857 8.80184L5.37665 8.80185C4.9566 8.80185 4.5679 8.58341 4.33593 8.22362L0.373703 1.95954C-0.159192 1.1179 0.430126 8.3496e-07 1.41441 7.60648e-07Z" fill="black"/>
+</svg>
+
+                </span>
+              </a>
+
+              <div class="custom-category-card__dropdown-container" id="dropdown-{{ link.handle }}">
+                <ul class="custom-category-card__menu-items">
+                  {% for child_link in link.links %}
+                    <li class="custom-category-card__menu-item">
+                      <a href="{{ child_link.url }}" class="custom-category-card__menu-link">
+                        <span class="custom-category-card__menu-prefix">&gt;</span>
+                        {{ child_link.title }}
+                      </a>
+                    </li>
+                  {% endfor %}
+             
+               
+                </ul>
+                 {% assign count = link.links.size %}
+              
+                 
+              </div>
+               
+              <!-- <div class="custom-category-card__view-all-item extra-view-all">
+                <a href="{{ link.url }}" class="custom-category-card__view-all-button">
+                  View all
+                  <span class="custom-category-card__view-all-icon">
+                    <svg width="29" height="28" viewBox="0 0 29 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <ellipse cx="14.7905" cy="14.1631" rx="13.8369" ry="13.8369" fill="#D9D9D9"/>
+                      <path d="M10.3877 18.5816C10.3877 18.1551 10.6126 17.76 10.9854 17.5342L16.4357 14.2101L16.4357 14.1223L10.9854 10.792C10.6126 10.5662 10.3877 10.1711 10.3877 9.74462C10.3877 8.75994 11.4996 8.1704 12.348 8.7035L18.6145 12.6673C18.9744 12.8931 19.193 13.2882 19.193 13.7084L19.193 14.6178C19.193 15.038 18.9744 15.4269 18.6145 15.6589L12.348 19.6227C11.506 20.1558 10.3877 19.5662 10.3877 18.5816Z" fill="white"/>
+                    </svg>
+                  </span>
+                </a>
+              </div> -->
+
+            {% else %}
+              <!--
+                <button class="" style="width:100%; background: transparent;">
+                  <a href="{{ link.url }}" class="custom-category-card__dropdown-toggle">
+
+                    <span class="custom-category-card__title">{{ link.title }}</span>
+                    <span class="custom-category-card__view-all-icon">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line>
+                      </svg>
+                    </span>
+                  </a>
+                </button>
+              -->
+ <div class="custom-category-card--inner-sec">
+              <a href="{{ link.url }}"
+                class="custom-category-card__dropdown-toggle zero"
+                
+              >
+                <span class="custom-category-card__title">{{ link.title }}</span>
+                <!-- <span class="custom-category-card__dropdown-icon">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </span> -->
+              </a>
+
+              <!-- <div class="custom-category-card__dropdown-container zero" id="dropdown-{{ link.handle }}">
+                <ul class="custom-category-card__menu-items">
+                  {% for child_link in link.links %}
+                    <li class="custom-category-card__menu-item">
+                      <a href="{{ child_link.url }}" class="custom-category-card__menu-link">
+                        <span class="custom-category-card__menu-prefix">&gt;</span>
+                        {{ child_link.title }}
+                      </a>
+                    </li>
+                  {% endfor %}
+                  <li class="custom-category-card__view-all-item ">
+                    <a href="{{ link.url }}" class="custom-category-card__view-all-button">
+                      View all
+                      <span class="custom-category-card__view-all-icon">
+                        <svg width="29" height="28" viewBox="0 0 29 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <ellipse cx="14.7905" cy="14.1631" rx="13.8369" ry="13.8369" fill="#D9D9D9"/>
+                          <path d="M10.3877 18.5816C10.3877 18.1551 10.6126 17.76 10.9854 17.5342L16.4357 14.2101L16.4357 14.1223L10.9854 10.792C10.6126 10.5662 10.3877 10.1711 10.3877 9.74462C10.3877 8.75994 11.4996 8.1704 12.348 8.7035L18.6145 12.6673C18.9744 12.8931 19.193 13.2882 19.193 13.7084L19.193 14.6178C19.193 15.038 18.9744 15.4269 18.6145 15.6589L12.348 19.6227C11.506 20.1558 10.3877 19.5662 10.3877 18.5816Z" fill="white"/>
+                        </svg>
+                      </span>
+                    </a>
+                                        <button class="custom-category-card__view-all-button">
+                      View all
+                      <span class="custom-category-card__view-all-icon">
+                        <svg width="29" height="28" viewBox="0 0 29 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <ellipse cx="14.7905" cy="14.1631" rx="13.8369" ry="13.8369" fill="#D9D9D9"/>
+                          <path d="M10.3877 18.5816C10.3877 18.1551 10.6126 17.76 10.9854 17.5342L16.4357 14.2101L16.4357 14.1223L10.9854 10.792C10.6126 10.5662 10.3877 10.1711 10.3877 9.74462C10.3877 8.75994 11.4996 8.1704 12.348 8.7035L18.6145 12.6673C18.9744 12.8931 19.193 13.2882 19.193 13.7084L19.193 14.6178C19.193 15.038 18.9744 15.4269 18.6145 15.6589L12.348 19.6227C11.506 20.1558 10.3877 19.5662 10.3877 18.5816Z" fill="white"/>
+                        </svg>
+                      </span>
+                    </button>
+                  </li>
+                </ul>
+              </div> -->
+              <div class="custom-category-card__view-all-item extra-view-all">
+                <a href="{{ link.url }}" class="custom-category-card__view-all-button">
+                  View all
+                  <span class="custom-category-card__view-all-icon">
+                    <svg width="29" height="28" viewBox="0 0 29 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <ellipse cx="14.7905" cy="14.1631" rx="13.8369" ry="13.8369" fill="#D9D9D9"/>
+                      <path d="M10.3877 18.5816C10.3877 18.1551 10.6126 17.76 10.9854 17.5342L16.4357 14.2101L16.4357 14.1223L10.9854 10.792C10.6126 10.5662 10.3877 10.1711 10.3877 9.74462C10.3877 8.75994 11.4996 8.1704 12.348 8.7035L18.6145 12.6673C18.9744 12.8931 19.193 13.2882 19.193 13.7084L19.193 14.6178C19.193 15.038 18.9744 15.4269 18.6145 15.6589L12.348 19.6227C11.506 20.1558 10.3877 19.5662 10.3877 18.5816Z" fill="white"/>
+                    </svg>
+                  </span>
+                </a>
+              </div>
+              </div>
+           
+              
+            {% endif %}
+           
+          </div>
+        </div>
+         <div class="custom-category-card__view-all-item custom-category-card--inner-sec">
+                    <!-- <button class="custom-category-card__view-all-button">
+                      View all
+                      <span class="custom-category-card__view-all-icon">
+                        <svg width="29" height="28" viewBox="0 0 29 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <ellipse cx="14.7905" cy="14.1631" rx="13.8369" ry="13.8369" fill="#D9D9D9"/>
+                          <path d="M10.3877 18.5816C10.3877 18.1551 10.6126 17.76 10.9854 17.5342L16.4357 14.2101L16.4357 14.1223L10.9854 10.792C10.6126 10.5662 10.3877 10.1711 10.3877 9.74462C10.3877 8.75994 11.4996 8.1704 12.348 8.7035L18.6145 12.6673C18.9744 12.8931 19.193 13.2882 19.193 13.7084L19.193 14.6178C19.193 15.038 18.9744 15.4269 18.6145 15.6589L12.348 19.6227C11.506 20.1558 10.3877 19.5662 10.3877 18.5816Z" fill="white"/>
+                        </svg>
+                      </span>
+                    </button> -->
+                    <a href="{{ link.url }}" class="custom-category-card__view-all-button" data-default-href="{{ link.url }}">
+                      View all
+                      <span class="custom-category-card__view-all-icon">
+                        <svg width="29" height="28" viewBox="0 0 29 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <ellipse cx="14.7905" cy="14.1631" rx="13.8369" ry="13.8369" fill="#D9D9D9"/>
+                          <path d="M10.3877 18.5816C10.3877 18.1551 10.6126 17.76 10.9854 17.5342L16.4357 14.2101L16.4357 14.1223L10.9854 10.792C10.6126 10.5662 10.3877 10.1711 10.3877 9.74462C10.3877 8.75994 11.4996 8.1704 12.348 8.7035L18.6145 12.6673C18.9744 12.8931 19.193 13.2882 19.193 13.7084L19.193 14.6178C19.193 15.038 18.9744 15.4269 18.6145 15.6589L12.348 19.6227C11.506 20.1558 10.3877 19.5662 10.3877 18.5816Z" fill="white"/>
+                        </svg>
+                      </span>
+                    </a>
+                </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="custom-category-empty-state">
+        <p>No matching menu item found or it has no collections.</p>
+      </div>
+    {% endif %}
+  </div>
+   </div>
+</div>
+
+
+                        
+{% schema %}
+{
+  "name": "Page Custom Category",
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Select a menu",
+      "info": "Choose a menu that includes a parent item matching the current page handle."
+    },
+    {
+      "type": "header",
+      "content": "Custom CSS Class"
+    },
+    {
+      "type":"text",
+      "id":"css_class",
+      "label":"CSS Class"
+    }
+  ],
+  "presets": [
+    {
+      "name": " Page Custom Category Section"
+    }
+  ]
+}
+{% endschema %}
+<script>
+(function () {
+ async function handleCardClick(event, card) {
+    const vehicle = JSON.parse(localStorage.getItem("vehiclesDon"));
+    
+    if (!vehicle || !vehicle[0]) return; // normal navigation - no vehicle selected
+
+    const vehicleData = vehicle[0];
+    const make = vehicleData.make;
+    const model = vehicleData.model;
+    const engine = vehicleData.engine;
+    const year = vehicleData.year;
+
+    if (!make || !model || !engine || !year) return; // incomplete vehicle data
+
+    event.preventDefault();
+
+    const defaultHref = card.dataset.defaultHref;
+    
+    // Parse the collection URL to extract the handle
+    const url = new URL(defaultHref, window.location.origin);
+    
+    // Extract collection handle from URL path (e.g., /collections/headlight-bulbs -> headlight-bulbs)
+    const pathParts = url.pathname.split('/');
+    const collectionHandle = pathParts[pathParts.indexOf('collections') + 1] || '';
+    
+    console.log('Collection handle:', collectionHandle);
+    
+    // Get existing vehicle_fitment_active data
+    const existingData = JSON.parse(localStorage.getItem('vehicle_fitment_active') || '{}');
+    
+    // Just append collectionHandle to existing data
+    existingData.collectionHandle = collectionHandle;
+    
+    // Save back to localStorage
+    localStorage.setItem('vehicle_fitment_active', JSON.stringify(existingData));
+    
+    console.log('Updated vehicle_fitment_active:', existingData);
+    
+    // Add vehicle parameters to URL
+        url.searchParams.set('limit',"250");
+    url.searchParams.set('make', make);
+    url.searchParams.set('model', model);
+    url.searchParams.set('engine', engine);
+    url.searchParams.set('year', year);
+
+
+    console.log('Redirecting to:', url.toString());
+
+    // Redirect to collection page with vehicle fitment
+    setTimeout(() => {
+      window.location.href = url.toString();
+    }, 500);
+  }
+  document.addEventListener("click", function (e) {
+    const card = e.target.closest(".custom-category-card");
+    if (!card) return;
+
+    // Only intercept left-clicks on links/cards
+    if (e.target.closest("a")) {
+      handleCardClick(e, card);
+    }
+  });
+})();
+</script>
+<script>
+  if (!window.carAccessoriesInitialized) {
+    window.carAccessoriesInitialized = true;
+
+    window.toggleAccessoryDropdown = function (event, cardId) {
+      event.stopPropagation();
+
+      const button = event.currentTarget;
+      const expanded = button.getAttribute('aria-expanded') === 'true';
+      const newState = !expanded;
+
+      // Find the parent card of the clicked button
+      // const currentCard = button.closest('.custom-category-card');
+
+      // Reset all other cards
+      document.querySelectorAll('.custom-category-card').forEach((card) => {
+        const btn = card.querySelector('.custom-category-card__dropdown-toggle');
+        const extraView = card.querySelector('.extra-view-all');
+
+        // if (btn !== button) {
+        //   btn.setAttribute('aria-expanded', 'false');
+        //   if (extraView) extraView.style.display = '';
+        // }
+      });
+
+      // Toggle current card
+      // button.setAttribute('aria-expanded', newState);
+      // const currentExtraView = currentCard.querySelector('.extra-view-all');
+      // if (currentExtraView) {
+      //   currentExtraView.style.display = newState ? 'none' : '';
+      // }
+    };
+
+    // Close dropdowns when clicking outside
+    document.addEventListener('click', function (event) {
+      if (!event.target.closest('.custom-category-card')) {
+        document.querySelectorAll('.custom-category-card').forEach((card) => {
+          const btn = card.querySelector('.custom-category-card__dropdown-toggle');
+          const extraView = card.querySelector('.extra-view-all');
+
+          btn.setAttribute('aria-expanded', 'true');
+          if (extraView) extraView.style.display = '';
+        });
+      }
+    });
+  }
+
+
+</script>
+{% javascript %}
+  console.log("custom category page loaded")
+  const subMenuExist = document.querySelector('[data-submenu]')
+  if(subMenuExist && subMenuExist.dataset.submenu){
+    document.body.classList.add('parent-category')
+  }
+  
+{%  endjavascript %}

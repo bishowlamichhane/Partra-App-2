@@ -1,0 +1,94 @@
+
+<div
+  class="header-search search-bar-{{ section.settings.search_size }} {% if barStatus %} d-none d-lg-block{% endif %}"
+  {% if barStatus %}
+    data-search-parent
+  {% endif %}
+>
+
+<div id="header-search-bar-cross-icon"  >
+  
+    <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M15 2.08647L12.9135 0L7.5 5.41353L2.08647 0L0 2.08647L5.41353 7.5L0 12.9135L2.08647 15L7.5 9.58647L12.9135 15L15 12.9135L9.58647 7.5L15 2.08647Z" fill="white"/>
+</svg>
+ 
+</div>
+    
+
+  <form action="{{ routes.search_url }}" method="get" role="search" class="predictive-search">
+    {% liquid
+      assign searchType = 'product,collection'
+      if settings.show_article or settings.show_pages
+        if settings.show_article
+          assign searchType = searchType | append: ',article'
+        endif
+        if settings.show_pages
+          assign searchType = searchType | append: ',page'
+        endif
+      endif
+    %}
+    <input type="hidden" name="type" value="{{ searchType }}">
+    <div class="predective-search-box has-recommendation{% if section.settings.search_border_enabled %} search_border_enabled{% endif %}">
+      
+      <label for="header-search{%- if barStatus -%}-bar{%- endif -%}-{{ section.id }}" class="hidden">{{ 'general.search.search' | t }}</label>
+      <input
+        id="header-search{%- if barStatus -%}-bar{%- endif -%}-{{ section.id }}"
+        class="search__input form-control"
+        type="text"
+        name="q"
+        value=""
+        placeholder=""
+        autocomplete="off"
+        tabindex="0"
+        data-search-input
+      >
+
+        <div class="animated-placeholder">
+    Search by <span class="animated-text">Item Name</span>
+  </div>
+      <button type="submit" class="search__button body-font" aria-label="Search our site" tabindex="-1">
+
+      <svg width="35" height="36" viewBox="0 0 35 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M22.0123 0C14.8401 0 9.02547 5.76674 9.02547 12.8803C9.02547 16.301 10.3786 19.401 12.5723 21.7078L11.1437 23.1253C10.2786 22.9001 9.3215 23.1117 8.64514 23.7841L0.761063 31.6037C-0.253687 32.6088 -0.253687 34.2412 0.761063 35.2452C1.77501 36.2516 3.41934 36.2516 4.43328 35.2452L12.3198 27.4277C12.9978 26.7545 13.2119 25.8049 12.9832 24.9473L14.538 23.4041C16.6534 24.8833 19.2274 25.7613 22.0127 25.7613C29.1862 25.7613 35 19.9954 35 12.8811C35 5.76674 29.1862 0 22.0123 0ZM22.0123 23.1845C16.2751 23.1845 11.6232 18.571 11.6232 12.8803C11.6232 7.18952 16.2755 2.57597 22.0123 2.57597C27.7503 2.57597 32.4022 7.18952 32.4022 12.8803C32.4022 18.571 27.7503 23.1845 22.0123 23.1845Z" fill="#fff"/>
+</svg>
+
+      </button>
+      
+    </div>
+  </form>
+
+  {% liquid
+    if section.settings.header_style == 'logo_with_search_bar' and barStatus
+      render 'predictive-search-drawer', fullWidth: false
+    endif
+  %}
+</div>
+
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+  const searchInput = document.querySelector('input[data-search-input]');
+  const searchButton = document.querySelector('.search__button');
+
+  if (searchInput && searchButton) {
+    searchInput.addEventListener("keydown", function (event) {
+      if (event.key === "Enter") {
+        event.preventDefault(); // Prevent default form submission
+        searchButton.click();   // Trigger the button click
+      }
+    });
+  }
+});
+
+  document.addEventListener('DOMContentLoaded', () => {
+  const phrases = ["Item Name", "Part Number","Keyword","Category"];
+  const animatedText = document.querySelector('.animated-text');
+  let index = 0;
+
+  setInterval(() => {
+    index = (index + 1) % phrases.length;
+    animatedText.textContent = phrases[index];
+  }, 3000); // change every 3 seconds
+});
+
+</script>

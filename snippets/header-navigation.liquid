@@ -1,0 +1,924 @@
+<div class="header-nav-blocks">
+  {% if section.settings.category_heading != blank and section.settings.category_menu != blank %}
+    <details-disclosure class="header-categories">
+      <details class="header-categories-inner category-custom-details-disclosure">
+        <summary class="categories-menu {{ section.settings.menu_font_size}}-font">
+          <svg
+            class="bars-icon"
+            width="18"
+            height="12"
+            viewBox="0 0 18 12"
+            fill="none"
+          >
+            <path d="M0 0H18V2H0V0Z" fill="currentColor" />
+            <path d="M0 5H18V7H0V5Z" fill="currentColor" />
+            <path d="M0 10H18V12H0V10Z" fill="currentColor" />
+          </svg>
+          <span>
+            {% if section.settings.menu_font_bold == true %}<strong>{% endif %}{{ section.settings.category_heading }}{% if section.settings.menu_font_bold == true %}</strong>{% endif %}
+          </span>
+          <svg
+            class="angle-down"
+            width="11"
+            height="7"
+            viewBox="0 0 11 7"
+            fill="none"
+          >
+            <path
+              d="M5.97864 5.92886L5.9864 5.92119L9.9261 2.03567L9.92615 2.03572L9.9289 2.03282C10.1889 1.75944 10.1927 1.33486 9.92626 1.07115L9.92626 1.07115C9.66198 0.809613 9.21979 0.809625 8.95548 1.07114L8.95548 1.07115L5.5 4.49079L2.04452 1.07115L2.04456 1.07111L2.0418 1.06853C1.76629 0.81189 1.33947 0.80822 1.07375 1.07114L1.07374 1.07115C0.807306 1.33482 0.811084 1.75939 1.07109 2.03281L1.07105 2.03285L1.07374 2.03552L5.00787 5.92885L5.00783 5.92889L5.0106 5.93147C5.28611 6.18811 5.71292 6.19178 5.97864 5.92886Z"
+              fill="currentColor"
+              stroke="currentColor"
+              stroke-width="0.25" />
+          </svg>
+        </summary>
+        <div class="header-categories-wrapper {{ section.settings.category_style }}">
+          <ul class="categories-submenu">
+            
+
+            {% assign categorySubMenudata = '' %}
+            
+            {% for link in section.settings.category_menu.links %}
+              {% liquid
+                assign indexForIcon = forloop.index 
+                assign imageSrc = ''
+                if link.type == 'product_link'
+                  assign imageSrc = link.object.featured_image
+                elsif link.type == 'collection_link'
+                  assign imageSrc = link.object.featured_image
+                endif
+              %}
+             
+              {%- liquid
+                assign isProductImages = false
+                assign isCollectionImages = false
+
+                assign categoryMegaMenuBlocks = section.blocks | where: 'type', 'category_mega_menu'
+                assign categoryMegaMenuData = ''
+                assign linkTitle = link.title | handleize
+                capture categoryMegaMenuData
+                  for block in categoryMegaMenuBlocks
+
+                  assign isProductImages = block.settings.show_product_images
+                  assign isCollectionImages = block.settings.show_collection_images
+
+                    assign blockLabel = block.settings.title | handleize
+                    if blockLabel == linkTitle
+                      render 'mega-menu', block: block, menuType: 'category'
+                    endif
+                  endfor
+                endcapture
+              -%}
+              <li
+                class="categories-submenu-item{% if link.links.size > 0 or categoryMegaMenuData != blank %} sub-category-menu{% endif %}"
+                data-index="{{forloop.index}}"
+              >
+             
+                <a href="{{link.url}}" class="categories-submenu-link" title="{{ link.title }}">
+                  {% if section.settings.enable_icons_category_menu %}
+                    {% for block in section.blocks %}
+                      {% case block.type %}
+                        {% when 'categories_icon' %}
+                          {% assign selected_icon_id = 'icon_' | append: indexForIcon %}
+                          {% assign icon_id = block.settings[selected_icon_id] %}
+
+                          {% assign selected_svg_id = 'svg_code_' | append: indexForIcon %}
+                          {% assign svg_id = block.settings[selected_svg_id] %}
+
+                          {% if svg_id != blank %}
+                            <span class="categories-submenu-icon">{{ svg_id }}</span>
+                          {% else %}
+                            {% if icon_id != 'none' %}
+                              <span class="categories-submenu-icon">{% render 'category-icons', icon: icon_id %}</span>
+                            {% endif %}
+                          {% endif %}
+                      {% endcase %}
+                    {% endfor %}
+                  {% else %}
+                    {% if imageSrc != '' %}
+                      {% comment %}theme-check-disable ImgWidthAndHeight{% endcomment %}
+                      <div class="categories-col-img">
+                        <img src="{{ imageSrc | image_url: width : 50 }}" alt="{{ link.title }}">
+                      </div>
+                      {% comment %}theme-check-enable ImgWidthAndHeight{% endcomment %}
+                    {% endif %}
+                  {% endif %}
+                  
+                  <span class="categories-submenu-link-text">{{ link.title }}</span>
+                  {% if link.links.size > 0 or categoryMegaMenuData != blank %}
+                    <svg
+                      width="5"
+                      height="8"
+                      viewBox="0 0 5 8"
+                      fill="none"
+                      class="angle-right"
+                    >
+                      <path
+                        d="M1 7L4 4L1 1"
+                        stroke="currentColor"
+                        stroke-width="1.4"
+                        stroke-linecap="round"
+                        stroke-linejoin="round" />
+                    </svg>
+                  {% endif %}
+                </a>
+                {% if link.links.size > 0 or categoryMegaMenuData != blank %}
+              
+                  <div
+                    class="categories-inner--submenu sub-category-menu-content-{{ forloop.index }} {% if forloop.index != 1 %}hidden{% endif %} {% if categoryMegaMenuData == blank %}no-image{% endif %}"
+                    data-index="{{ forloop.index }}"
+                  >
+                  {% liquid
+                    assign widthForUL = 'small'
+                    if link.links.size > 0 and categoryMegaMenuData != blank
+                      assign widthForUL = 'small'
+                    elsif link.links.size <= 0 and categoryMegaMenuData != blank
+                      assign widthForUL = 'large'
+                    endif
+
+                   %}
+                    {% if link.links.size > 0 or categoryMegaMenuData != blank %}
+                        {% if section.settings.category_style == 'style_1' %}
+                          {% render 'category-style-1' link: link %}
+                        {% else %}
+                          {% render 'category-style-2' link: link, section: section, categoryMegaMenuData: categoryMegaMenuData, widthForUL: widthForUL %}
+                        {% endif %}
+                    {% endif %}
+
+                    {% comment %} {%- if section.settings.category_style == 'style_1' or categoryMegaMenuData != blank -%}
+                      <div class="categories-inner-submenu-right">{{ categoryMegaMenuData }}</div>
+                    {% endif %} {% endcomment %}
+
+                    {% unless section.settings.category_style == 'style_2' or categoryMegaMenuData == blank %}
+                      <div class="categories-inner-submenu-right{% if link.links.size <= 0 %} only-right-categories-inner-submenu{% endif %}">{{ categoryMegaMenuData }}</div>
+                    {% endunless %}
+                  </div>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </details>
+    </details-disclosure>
+  {% endif %}
+
+  {% capture quickMenuLables %} 
+    {% for block in section.blocks %}
+      {% case block.type %}
+        {% when 'menu_label' %}
+        {% if block.settings.link != blank and block.settings.title != blank  %}
+            <li class="nav-menu-item nav-quick-links-item {{ section.settings.menu_font_size}}-font">
+              <a class="nav-menu-link nav-quick-links-link" href="{{ block.settings.link }}">
+                <span class="nav-quick-links-icon">
+                  {% render 'icons', icon: block.settings.icon %}
+                </span>
+                <{% if section.settings.menu_font_bold == true %}strong{%else%}span{% endif %} class="nav-quick-links-text"> 
+               
+                  {{ block.settings.title }}
+                  
+                </{% if section.settings.menu_font_bold == true %}strong{%else%}span{% endif %}>
+              </a>
+            </li>
+          {% endif %}
+        {% endcase %}
+      {% endfor %}
+{% endcapture %}
+
+  <div class="nav-menu-wrapper {% if quickMenuLables != blank %}quick-links-enable{% endif %}">
+  {% if section.settings.menu != blank or badgesData != blank %}
+    <ul class="nav-menu-list list-inline ">
+   
+      {%- for link in section.settings.menu.links -%}
+              
+        {%- liquid
+          assign megaMenuBlocks = section.blocks | where: 'type', 'mega_menu'
+          assign megaMenuStatus = false
+          assign megaMenuData = ''
+          assign linkTitle = link.title | handleize
+          capture megaMenuData
+            for block in megaMenuBlocks
+              assign blockLabel = block.settings.title | handleize
+              if blockLabel == linkTitle
+                render 'mega-menu', block: block, menuType: 'main'
+              endif
+            endfor
+          endcapture
+        -%}
+
+ 
+  {% assign custom_class = '' %}
+
+        <li
+          class="nav-menu-item {{ section.settings.menu_font_size}}-font {% if link.links.size > 0 or megaMenuData != blank %} has-children{% if section.settings.menu_type == 'mega_menu' or megaMenuData != blank %} has-megamenu{%if link.links.size > 2 or megaMenuData != blank %} full-megamenu{% endif %}{% endif %}{% endif %} {% for child in link.links %}
+  {% if child.links.size > 0 %} is-megamenu{% break %}{% endif %}
+{% endfor %}"
+          title="{{ link.title }}"
+          {% if section.settings.header_style == 'logo_with_search_bar' %}
+            data-navigation-item
+          {% endif %}
+        >
+          {% if link.links.size > 0 or megaMenuData != blank %}
+          <details class="custom-details-disclosure">
+            <summary class="nav-menu-link">
+           
+             {% if link.title == 'CAR ACCESSORIES' %}
+             {% assign custom_class = 'car-accessories-menu' %}
+             {% endif %}
+              <a class="{{ custom_class }}" href="{{ link.url }}" title="{{ link.title }}">
+                {% if section.settings.menu_font_bold == true %}
+                <strong>
+                {% endif %}
+                  {{ link.title }}
+                  {% if section.settings.menu_font_bold == true %}
+                </strong>
+              {% endif %}
+              </a>
+              {% if link.links.size > 0 or megaMenuData != blank %}
+                <!-- <svg
+                  width="8"
+                  height="8"
+                  viewBox="0 0 8 8"
+                  fill="none"
+                >
+                  <path d="M0 3H8V5H0V3Z" fill="currentColor" />
+                  <path d="M5 8.74279e-08L5 8H3L3 0L5 8.74279e-08Z" fill="currentColor" />
+                </svg>
+              {% endif %} -->
+            </summary>
+
+             {% assign has_grandchildren = false %}
+{% for childlink in link.links %}
+  {% if childlink.links.size > 0 %}
+    {% assign has_grandchildren = true %}
+    {% break %}
+  {% endif %}
+{% endfor %}
+
+
+              {% if section.settings.menu_type == 'mega_menu' or megaMenuData != blank %}
+                <div class="nav-submenu nav-megamenu-container {{ section.settings.sub_menu_font}}-font {{ section.settings.submenu_font_size}}-font {% if has_grandchildren %}has-grandchildren{% endif %}">
+                  <div class="container">
+                <div class="viewall-and-close"> 
+                <a class="button-inside-mega-menu" href="{{ link.url }}"> View All > </a>
+             <span data-action="close" class="menu-close-icon"><svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M15 2.08647L12.9135 0L7.5 5.41353L2.08647 0L0 2.08647L5.41353 7.5L0 12.9135L2.08647 15L7.5 9.58647L12.9135 15L15 12.9135L9.58647 7.5L15 2.08647Z" fill="#00436F"/>
+</svg>
+</span> </div> 
+ <div class="megamenu-inside-wrapper">
+                    <ul class="nav-megamenu-columns">
+                      {% for childlink in link.links %}
+                        <li class="megamenu-item hover-target item-{{ forloop.index }} " data-index="{{ forloop.index }}">
+                       
+                          <span class="megamenu-columns-heading-wrapper">
+                              <a
+                                href="{{ childlink.url }}"
+                                title="{{- childlink.title }}"
+                                class="megamenu-columns-heading"
+                                role="menuitem"
+                              >
+                                {{- childlink.title -}}
+                                
+                              </a>
+                              {% if childlink.links.size > 0 %}
+                                    <span  class="grandchild-menu-toggle"> <svg width="9" height="13" viewBox="0 0 9 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                      <path d="M0.64 12.78C0.533333 12.78 0.44 12.7467 0.36 12.68C0.28 12.6 0.24 12.4933 0.24 12.36V10.54C0.24 10.34 0.293333 10.1867 0.4 10.08C0.506667 9.97333 0.626667 9.88 0.76 9.8L5.38 6.72L0.76 3.64C0.626667 3.56 0.506667 3.46667 0.4 3.36C0.293333 3.24 0.24 3.08667 0.24 2.9V1.06C0.24 0.94 0.28 0.846667 0.36 0.78C0.44 0.699999 0.533333 0.659999 0.64 0.659999C0.706667 0.659999 0.773333 0.679999 0.84 0.72C0.906667 0.746666 0.966667 0.773333 1.02 0.8L8 5.56C8.2 5.69333 8.34667 5.82667 8.44 5.96C8.53333 6.08 8.58 6.24 8.58 6.44V6.98C8.58 7.18 8.53333 7.34667 8.44 7.48C8.34667 7.6 8.2 7.72667 8 7.86L1.02 12.62C0.966667 12.66 0.906667 12.7 0.84 12.74C0.773333 12.7667 0.706667 12.78 0.64 12.78Z" fill="black"/>
+                                      </svg>
+                                    </span>
+                                {% endif %}
+                           </span>
+                   
+
+                        </li>
+                        
+                      {% endfor %}
+                      
+
+                      {% liquid
+                        if megaMenuData != blank
+                          echo megaMenuData
+                        endif
+                      %}
+                    </ul>
+{% if has_grandchildren %}
+<div class="grandchild-menu-wrapper-outer">
+  <div class="grandchild-menu-wrapper-inner">
+  {% for childlink in link.links %}
+    {% if childlink.links.size > 0 %}
+      <div class="grandchild-menu-wrapper menu-{{ forloop.index }} {% if forloop.index == 1 %}visible{% endif %}" data-index="{{ forloop.index }}">
+        <ul role="menu">
+
+           <li class="submenu-parent-info">
+                  <a href="{{  childlink.url }}" class="submenu-parent-menuname">
+                   {{ childlink.title }}
+                  </a>     
+          </li>
+          {% for grandchild in childlink.links %}
+            <li role="none">
+              <a href="{{ grandchild.url }}" title="{{ grandchild.title }}" role="menuitem">
+              <span class="grandchild-icon"> > </span> {{- grandchild.title -}}
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+
+      </div>
+      
+    {% else %}
+      <div class="grandchild-menu-wrapper menu-{{ forloop.index }} {% if forloop.index == 1 %}visible{% endif %}  " data-index="{{ forloop.index }}">
+     
+      </div> 
+    {% endif %}
+  {% endfor %}
+</div>
+  <div class="view-all-categories-wrapper">
+        <a href="{{  link.url }}" class="view-more-megamenu-item button"> View all categories ></a>
+      </div>
+</div>
+{% endif %}
+
+                  </div> 
+                  </div>
+                </div>
+              {% else %}
+                <ul class="nav-submenu {{ section.settings.sub_menu_font}}-font {{ section.settings.submenu_font_size}}-font">
+              
+                  {% for childlink in link.links %}
+                    <li>
+                      <details class="nav-submenu-item{% if childlink.links.size > 0 %} has-children{% if section.settings.menu_type == 'dropdown' %} horizontal sub-menu-custom-details-disclosure{% endif %}{% endif %}">
+                        <summary class="nav-submenu-link">
+                        {% comment %} {% render 'header-icon-star' %} {% endcomment %}
+                          <a class="nav-submenu-link-inner" href="{{ childlink.url }}" title="{{ childlink.title }}">
+                            {{- childlink.title }}
+                          </a>
+                          {% if childlink.links.size > 0 %}
+                            <span class="submenu-link-arrow">
+                              <svg
+                                width="6"
+                                height="10"
+                                viewBox="0 0 6 10"
+                                fill="none"
+                              >
+                                <path
+                                  d="M1 9L5 5L1 1"
+                                  stroke="currentColor"
+                                  stroke-width="1.8"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round" />
+                              </svg>
+                            </span>
+                          {% endif %}
+                        </summary>
+                        {% if childlink.links.size > 0 %}
+                          <div class="container">
+                          <ul class="nav-submenu inner {{ section.settings.submenu_font_size}}-font">
+                            {% for grandchild in childlink.links %}
+                              <li class="nav-submenu-item">
+                               {% comment %} {% render 'header-icon-star' %} {% endcomment %}
+                                <a
+                                  class="nav-submenu-link"
+                                  href="{{ grandchild.url }}"
+                                  title="{{ grandchild.title }}"
+                                >
+                                  {{- grandchild.title -}}
+                                </a>
+                              </li>
+                            {% endfor %}
+                          </ul>
+                        </div>
+                        {% endif %}
+                      </details>
+                    </li>
+               
+                   
+                  {% endfor %}
+                  {% if megaMenuData != blank %}
+                    {{ megaMenuData }}
+                  {% endif %}
+                </ul>
+              {% endif %}
+          </details>
+        {% else %} 
+          <div class="custom-details-disclosure">
+            
+            <a href="{{ link.url }}" class="nav-menu-link" title="{{ link.title }}">
+                {% if section.settings.menu_font_bold == true %}
+                <strong>
+                {% endif %}
+                  {{ link.title }}
+                  {% if section.settings.menu_font_bold == true %}
+                </strong>
+              {% endif %}
+            </a>
+          </div>
+        {% endif %}
+      
+        </li> 
+
+      {% endfor %}
+      {% liquid
+        if badgesData != blank
+          echo badgesData
+        endif
+      %}
+    </ul>
+
+
+
+                                  <!--show more  -->
+
+
+
+ <ul class="nav-menu-list list-inline show-more-navlist ">
+   
+      {%- for link in section.settings.menu.links -%}
+              
+        {%- liquid
+          assign megaMenuBlocks = section.blocks | where: 'type', 'mega_menu'
+          assign megaMenuStatus = false
+          assign megaMenuData = ''
+          assign linkTitle = link.title | handleize
+          capture megaMenuData
+            for block in megaMenuBlocks
+              assign blockLabel = block.settings.title | handleize
+              if blockLabel == linkTitle
+                render 'mega-menu', block: block, menuType: 'main'
+              endif
+            endfor
+          endcapture
+        -%}
+
+ 
+  {% assign custom_class = '' %}
+       
+
+        <li
+          class="nav-menu-item {{ section.settings.menu_font_size}}-font {% if forloop.index > 6 %} hidden {% endif %} {% if link.links.size > 0 or megaMenuData != blank %} has-children{% if section.settings.menu_type == 'mega_menu' or megaMenuData != blank %} has-megamenu{%if link.links.size > 2 or megaMenuData != blank %} full-megamenu{% endif %}{% endif %}{% endif %} {% for child in link.links %}
+  {% if child.links.size > 0 %} is-megamenu{% break %}{% endif %}
+{% endfor %}"
+          title="{{ link.title }}"
+          {% if section.settings.header_style == 'logo_with_search_bar' %}
+            data-navigation-item
+          {% endif %}
+        >
+          {% if link.links.size > 0 or megaMenuData != blank %}
+          <details class="custom-details-disclosure">
+            <summary class="nav-menu-link">
+           
+             {% if link.title == 'CAR ACCESSORIES' %}
+             {% assign custom_class = 'car-accessories-menu' %}
+             {% endif %}
+              <a class="{{ custom_class }}" href="{{ link.url }}" title="{{ link.title }}">
+                {% if section.settings.menu_font_bold == true %}
+                <strong>
+                {% endif %}
+                  {{ link.title }}
+                  {% if section.settings.menu_font_bold == true %}
+                </strong>
+              {% endif %}
+              </a>
+              {% if link.links.size > 0 or megaMenuData != blank %}
+                <!-- <svg
+                  width="8"
+                  height="8"
+                  viewBox="0 0 8 8"
+                  fill="none"
+                >
+                  <path d="M0 3H8V5H0V3Z" fill="currentColor" />
+                  <path d="M5 8.74279e-08L5 8H3L3 0L5 8.74279e-08Z" fill="currentColor" />
+                </svg>
+              {% endif %} -->
+            </summary>
+              {% if section.settings.menu_type == 'mega_menu' or megaMenuData != blank %}
+
+              {% assign has_grandchildren = false %}
+              {% for childlink in link.links %}
+                {% if childlink.links.size > 0 %}
+                  {% assign has_grandchildren = true %}
+                  {% break %}
+                {% endif %}
+              {% endfor %}
+
+
+                <div class="nav-submenu nav-megamenu-container {{ section.settings.sub_menu_font}}-font {{ section.settings.submenu_font_size}}-font {% if has_grandchildren %}has-grandchildren{% endif %}">
+                  <div class="container">
+                <div class="viewall-and-close"> 
+                <a class="button-inside-mega-menu" href="{{ link.url }}"> View All > </a>
+             <span data-action="close" class="menu-close-icon"><svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M15 2.08647L12.9135 0L7.5 5.41353L2.08647 0L0 2.08647L5.41353 7.5L0 12.9135L2.08647 15L7.5 9.58647L12.9135 15L15 12.9135L9.58647 7.5L15 2.08647Z" fill="#00436F"/>
+              </svg>
+              </span> </div>
+                    <ul class="nav-megamenu-columns">
+                      {% for childlink in link.links %}
+                        <li>
+                       
+                          <a
+                            href="{{ childlink.url }}"
+                            title="{{- childlink.title }}"
+                            class="megamenu-columns-heading"
+                            role="menuitem"
+                          >
+                            {{- childlink.title -}}
+                          </a>
+                          {% if childlink.links.size > 0 %}
+                            <ul role="menu">
+                              {% for grandchild in childlink.links %}
+                                <li class="" role="none">
+                                 {% comment %} {% render 'header-icon-star' %} {% endcomment %}
+                                  <a
+                                    href="{{ grandchild.url }}"
+                                    title="{{ grandchild.title }}"
+                                    role="menuitem"
+                                  >
+                                    {{- grandchild.title -}}
+                                  </a>
+                                </li>
+                              {% endfor %}
+                            </ul>
+                          {% endif %}
+                        </li>
+                      {% endfor %}
+                      {% liquid
+                        if megaMenuData != blank
+                          echo megaMenuData
+                        endif
+                      %}
+                    </ul>
+                  </div>
+                </div>
+              {% else %}
+                <ul class="nav-submenu {{ section.settings.sub_menu_font}}-font {{ section.settings.submenu_font_size}}-font">
+              
+                  {% for childlink in link.links %}
+                    <li>
+                      <details class="nav-submenu-item{% if childlink.links.size > 0 %} has-children{% if section.settings.menu_type == 'dropdown' %} horizontal sub-menu-custom-details-disclosure{% endif %}{% endif %}">
+                        <summary class="nav-submenu-link">
+                        {% comment %} {% render 'header-icon-star' %} {% endcomment %}
+                          <a class="nav-submenu-link-inner" href="{{ childlink.url }}" title="{{ childlink.title }}">
+                            {{- childlink.title }}
+                          </a>
+                          {% if childlink.links.size > 0 %}
+                            <span class="submenu-link-arrow">
+                              <svg
+                                width="6"
+                                height="10"
+                                viewBox="0 0 6 10"
+                                fill="none"
+                              >
+                                <path
+                                  d="M1 9L5 5L1 1"
+                                  stroke="currentColor"
+                                  stroke-width="1.8"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round" />
+                              </svg>
+                            </span>
+                          {% endif %}
+                        </summary>
+                        {% if childlink.links.size > 0 %}
+                          <ul class="nav-submenu inner {{ section.settings.submenu_font_size}}-font">
+                            {% for grandchild in childlink.links %}
+                              <li class="nav-submenu-item">
+                               {% comment %} {% render 'header-icon-star' %} {% endcomment %}
+                                <a
+                                  class="nav-submenu-link"
+                                  href="{{ grandchild.url }}"
+                                  title="{{ grandchild.title }}"
+                                >
+                                  {{- grandchild.title -}}
+                                </a>
+                              </li>
+                            {% endfor %}
+                          </ul>
+                        {% endif %}
+                      </details>
+                    </li>
+               
+                   
+                  {% endfor %}
+                  {% if megaMenuData != blank %}
+                    {{ megaMenuData }}
+                  {% endif %}
+                </ul>
+              {% endif %}
+          </details>
+        {% else %} 
+          <div class="custom-details-disclosure">
+            
+            <a href="{{ link.url }}" class="nav-menu-link" title="{{ link.title }}">
+                {% if section.settings.menu_font_bold == true %}
+                <strong>
+                {% endif %}
+                  {{ link.title }}
+                  {% if section.settings.menu_font_bold == true %}
+                </strong>
+              {% endif %}
+            </a>
+          </div>
+        {% endif %}
+      
+        </li> 
+          
+        {% comment %}
+           <style>
+             .custom-details-disclosure.open .nav-submenu li:nth-child({{forloop.index}}) {
+                transition-delay: {{ styleDelay }}s;
+            }
+           </style>  
+          {% assign styleDelay = styleDelay | plus:0.1 %}
+      {% endcomment %}
+      {% endfor %}
+      {% liquid
+        if badgesData != blank
+          echo badgesData
+        endif
+      %}
+
+
+
+
+    <div class='li-navs-show-more'>
+      <li class='nav-menu-item regular-font has-children has-megamenu full-megamenu show-more-li'>
+            Show More <span class='chev-icons'>
+    <svg  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round"  class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-down"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M6 9l6 6l6 -6" /></svg>
+    </span>
+            </li>
+
+    <div class='show-more-li-items hidden'>
+        {%- for link in section.settings.menu.links -%}
+            
+  {% assign custom_class = '' %}
+       
+
+        <li
+          class="nav-menu-item {{ section.settings.menu_font_size}}-font {% if forloop.index < 7 %} hidden {% endif %} {% if link.links.size > 0 or megaMenuData != blank %} has-children{% if section.settings.menu_type == 'mega_menu' or megaMenuData != blank %} has-megamenu{%if link.links.size > 2 or megaMenuData != blank %} full-megamenu{% endif %}{% endif %}{% endif %} {% for child in link.links %}
+  {% if child.links.size > 0 %} is-megamenu{% break %}{% endif %}
+{% endfor %}"
+          title="{{ link.title }}"
+          {% if section.settings.header_style == 'logo_with_search_bar' %}
+            data-navigation-item
+          {% endif %}
+        >
+          {% if link.links.size > 0 or megaMenuData != blank %}
+          <details class="custom-details-disclosure">
+            <summary class="nav-menu-link">
+           
+             {% if link.title == 'CAR ACCESSORIES' %}
+             {% assign custom_class = 'car-accessories-menu' %}
+             {% endif %}
+              <a class="{{ custom_class }}" href="{{ link.url }}" title="{{ link.title }}">
+                {% if section.settings.menu_font_bold == true %}
+                <strong>
+                {% endif %}
+                  {{ link.title }}
+                  {% if section.settings.menu_font_bold == true %}
+                </strong>
+              {% endif %}
+              </a>
+              {% if link.links.size > 0 or megaMenuData != blank %}
+                <!-- <svg
+                  width="8"
+                  height="8"
+                  viewBox="0 0 8 8"
+                  fill="none"
+                >
+                  <path d="M0 3H8V5H0V3Z" fill="currentColor" />
+                  <path d="M5 8.74279e-08L5 8H3L3 0L5 8.74279e-08Z" fill="currentColor" />
+                </svg>
+              {% endif %} -->
+
+
+        {% assign has_grandchildren = false %}
+    {% for childlink in link.links %}
+      {% if childlink.links.size > 0 %}
+        {% assign has_grandchildren = true %}
+        {% break %}
+      {% endif %}
+    {% endfor %}
+
+            </summary>
+              {% if section.settings.menu_type == 'mega_menu' or megaMenuData != blank %}
+                <div class="nav-submenu nav-megamenu-container   show-more-megamenus {{ section.settings.sub_menu_font}}-font {{ section.settings.submenu_font_size}}-font {% if has_grandchildren %}has-grandchildren{% endif %}">
+                  <div class="container">
+                    <div class="viewall-and-close"> 
+                      <a class="button-inside-mega-menu" href="{{ link.url }}"> View All > </a>
+                      <span data-action="close" class="menu-close-icon"><svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M15 2.08647L12.9135 0L7.5 5.41353L2.08647 0L0 2.08647L5.41353 7.5L0 12.9135L2.08647 15L7.5 9.58647L12.9135 15L15 12.9135L9.58647 7.5L15 2.08647Z" fill="#00436F"/>
+                          </svg>
+                      </span> 
+                    </div>
+                    <ul class="nav-megamenu-columns">
+                      {% for childlink in link.links %}
+                        <li>
+                       
+                          <a
+                            href="{{ childlink.url }}"
+                            title="{{- childlink.title }}"
+                            class="megamenu-columns-heading"
+                            role="menuitem"
+                          >
+                            {{- childlink.title -}}
+                          </a>
+                          
+                          {% if childlink.links.size > 0 %}
+                            <ul role="menu">
+                              {% for grandchild in childlink.links %}
+                                <li class="" role="none">
+                                 {% comment %} {% render 'header-icon-star' %} {% endcomment %}
+                                  <a
+                                    href="{{ grandchild.url }}"
+                                    title="{{ grandchild.title }}"
+                                    role="menuitem"
+                                  >
+                                    {{- grandchild.title -}}
+                                  </a>
+                                </li>
+                              {% endfor %}
+                            </ul>
+                          {% endif %}
+                        </li>
+                      {% endfor %}
+                      {% liquid
+                        if megaMenuData != blank
+                          echo megaMenuData
+                        endif
+                      %}
+                    </ul>
+                  </div>
+                </div>
+              {% else %}
+                <ul class="nav-submenu {{ section.settings.sub_menu_font}}-font {{ section.settings.submenu_font_size}}-font">
+              
+                  {% for childlink in link.links %}
+                    <li>
+                      <details class="nav-submenu-item{% if childlink.links.size > 0 %} has-children{% if section.settings.menu_type == 'dropdown' %} horizontal sub-menu-custom-details-disclosure{% endif %}{% endif %}">
+                        <summary class="nav-submenu-link">
+                        {% comment %} {% render 'header-icon-star' %} {% endcomment %}
+                          <a class="nav-submenu-link-inner" href="{{ childlink.url }}" title="{{ childlink.title }}">
+                            {{- childlink.title }}
+                          </a>
+                          {% if childlink.links.size > 0 %}
+                            <span class="submenu-link-arrow">
+                              <svg
+                                width="6"
+                                height="10"
+                                viewBox="0 0 6 10"
+                                fill="none"
+                              >
+                                <path
+                                  d="M1 9L5 5L1 1"
+                                  stroke="currentColor"
+                                  stroke-width="1.8"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round" />
+                              </svg>
+                            </span>
+                          {% endif %}
+                        </summary>
+                        {% if childlink.links.size > 0 %}
+                          <ul class="nav-submenu inner {{ section.settings.submenu_font_size}}-font">
+                            {% for grandchild in childlink.links %}
+                              <li class="nav-submenu-item">
+                               {% comment %} {% render 'header-icon-star' %} {% endcomment %}
+                                <a
+                                  class="nav-submenu-link"
+                                  href="{{ grandchild.url }}"
+                                  title="{{ grandchild.title }}"
+                                >
+                                  {{- grandchild.title -}}
+                                </a>
+                              </li>
+                            {% endfor %}
+                          </ul>
+                        {% endif %}
+                      </details>
+                    </li>                   
+                  {% endfor %}
+                
+                  {% if megaMenuData != blank %}
+                    {{ megaMenuData }}
+                  {% endif %}
+                </ul>
+              {% endif %}
+          </details>
+        {% else %} 
+          <div class="custom-details-disclosure">
+            
+            <a href="{{ link.url }}" class="nav-menu-link" title="{{ link.title }}">
+                {% if section.settings.menu_font_bold == true %}
+                <strong>
+                {% endif %}
+                  {{ link.title }}
+                  {% if section.settings.menu_font_bold == true %}
+                </strong>
+              {% endif %}
+            </a>
+          </div>
+        {% endif %}
+      
+        </li> 
+          
+       
+      {% endfor %}
+
+                                  
+    </div>
+
+    </div>
+
+    
+    </ul>
+
+                           
+  {% endif %}
+
+
+  {% if quickMenuLables != blank and section.settings.header_style == "logo_with_search_bar" %}
+    <ul class="list-inline nav-quick-links-list">
+      {{ quickMenuLables }}
+    </ul>
+  {% endif %}
+</div>
+</div>
+
+
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+
+
+const menuWrappers = document.querySelectorAll(".megamenu-inside-wrapper");
+
+menuWrappers.forEach(wrapper => {
+  const parentItems = wrapper.querySelectorAll(".hover-target[data-index]");
+  const childMenus = wrapper.querySelectorAll(".grandchild-menu-wrapper[data-index]");
+  const defaultMenu = wrapper.querySelector(".grandchild-menu-wrapper[data-index='1']") || childMenus[0];
+
+  // Track hover state
+  let isHovering = false;
+  let currentItem = null;
+  let currentMenu = null;
+
+  // Show default menu if not hovering
+  function resetDefault() {
+    if (!isHovering) {
+      console.log('not hovering – resetting to default');
+      childMenus.forEach(m => m.classList.remove("visible"));
+      if (defaultMenu) defaultMenu.classList.add("visible");
+    }
+  }
+
+  parentItems.forEach(item => {
+    const index = item.getAttribute("data-index");
+    const related = wrapper.querySelector(`.grandchild-menu-wrapper[data-index='${index}']`);
+    const fallback = related || defaultMenu;
+
+    function enterBoth() {
+      isHovering = true;
+      currentItem = item;
+      currentMenu = fallback;
+
+      childMenus.forEach(m => m.classList.remove("visible"));
+      fallback.classList.add("visible");
+    }
+
+    function leaveCheck() {
+      setTimeout(() => {
+        const stillHoveringItem = currentItem?.matches(":hover");
+        const stillHoveringMenu = currentMenu?.matches(":hover");
+
+        console.log("related (grandchild):", stillHoveringMenu);
+        console.log("parentItem:", stillHoveringItem);
+
+        if (!stillHoveringItem && !stillHoveringMenu) {
+          console.log('still not hovering – reverting to default');
+          isHovering = false;
+          currentItem = null;
+          currentMenu = null;
+          resetDefault();
+        }
+      }, 250); // Slightly longer to allow natural cursor movement
+    }
+
+    item.addEventListener("mouseenter", enterBoth);
+    item.addEventListener("mouseleave", leaveCheck);
+
+    if (related) {
+      related.addEventListener("mouseenter", () => {
+        isHovering = true;
+        currentItem = item;
+        currentMenu = related;
+
+        childMenus.forEach(m => m.classList.remove("visible"));
+        related.classList.add("visible");
+      });
+
+      related.addEventListener("mouseleave", leaveCheck);
+    }
+  });
+
+  // Initialize with default menu
+  resetDefault();
+});
+
+ 
+  });
+</script>

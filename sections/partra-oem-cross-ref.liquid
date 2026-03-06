@@ -1,0 +1,189 @@
+{% assign selected_variant = product.selected_or_first_available_variant %}
+{% assign is_universal = selected_variant.metafields.custom.isuniversal.value %}
+
+
+
+{% assign oem = product.metafields.custom.oem_numbers.value %}
+{% assign cross = product.metafields.custom.cross_references.value %}
+{% assign specs = product.metafields.custom.specifications.value %}
+
+<style>
+  .h-400{
+    max-height:400px;
+    overflow-x:scroll;
+  }
+  .custom-desc{
+    padding:10px 15px !important;
+    border:2px solid #e5e5e5;
+    border-radius:10px;
+    max-height:412px;
+    height:400px;
+    overflow-x:scroll;
+  }
+  .xref-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:23px;
+  }
+
+  @media (max-width: 535px) {
+    .xref-grid{
+      grid-template-columns: auto;
+    }
+  }
+</style>
+<div class="xref-grid container">
+  <div
+    class="product-detail-tab product-detail-tab-desktop h-400"
+    style="height:400px; border:2px solid #f2f2f2 ; border-radius:10px;"
+  >
+    {% comment %} {{ product.content }} {% endcomment %}
+    {% render 'custom-content-pdp', product: product %}
+  </div>
+
+  {% if specs %}
+    {% render 'cross-reference-table', title: 'Specifications', items: specs, type: 'specs' %}
+  {% endif %}
+
+  {% if cross %}
+    {% render 'cross-reference-table', title: 'Cross References', items: cross, type: 'cross' %}
+  {% endif %}
+
+  {% if oem %}
+    {% render 'cross-reference-table', title: 'OEM Numbers', items: oem, type: 'oem' %}
+  {% endif %}
+</div>
+
+<style>
+  .xref-skeleton-row td {
+    padding: 14px 20px;
+  }
+  .xref-skeleton-cell {
+    height: 18px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #e8e8e8 25%, #f5f5f5 50%, #e8e8e8 75%);
+    background-size: 200% 100%;
+    animation: xref-shimmer 1.4s infinite;
+  }
+  .xref-skeleton-cell.short { width: 60px; }
+  .xref-skeleton-cell.long  { width: 140px; }
+  @keyframes xref-shimmer {
+    0%   { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+</style>
+
+<script>
+  (async function () {
+    await new Promise((resolve) => {
+      if (document.readyState !== 'loading') resolve();
+      else document.addEventListener('DOMContentLoaded', resolve);
+    });
+
+    const crossContainer = document.querySelector('.xref-container [data-sku-cell]')?.closest('.xref-container');
+    const skuSpans = document.querySelectorAll('[data-sku-cell] [data-sku]');
+
+    if (!skuSpans.length) return;
+
+    // Replace each real row with a skeleton row, keep a map to restore/update them
+    const rowMap = []; // { span, skuClean, tr, nameTd, valueTd }
+
+    skuSpans.forEach((span) => {
+      const td = span.closest('td');
+      const tr = td?.closest('tr');
+      const nameTd = tr?.querySelector('.xref-data-name');
+      if (!tr || !nameTd) return;
+
+      const skuClean = (span.getAttribute('data-sku') || '').trim();
+
+      // Save original content
+      rowMap.push({
+        span,
+        skuClean,
+        tr,
+        nameTd,
+        originalNameHTML: nameTd.innerHTML,
+        originalValueHTML: td.innerHTML,
+        valueTd: td,
+      });
+
+      // Replace row contents with skeleton
+      nameTd.innerHTML = '<div class="xref-skeleton-cell long"></div>';
+      td.innerHTML = '<div class="xref-skeleton-cell short"></div>';
+    });
+
+    // Now resolve all SKUs
+    for (const row of rowMap) {
+      const { span, skuClean, nameTd, valueTd, originalNameHTML, originalValueHTML } = row;
+      const skuNorm = skuClean.replace(/\s+/g, '').toLowerCase();
+
+      const queriesToTry = [skuClean];
+      if (skuClean.replace(/\s+/g, '') !== skuClean) {
+        queriesToTry.push(skuClean.replace(/\s+/g, ''));
+      }
+
+      let matchedUrl = null;
+
+      try {
+        for (const query of queriesToTry) {
+          if (matchedUrl) break;
+
+          const res = await fetch(
+            `/search/suggest.json?q=${encodeURIComponent(
+              query
+            )}&resources[type]=product&resources[options][fields]=variants.sku&resources[limit]=5`
+          );
+          if (!res.ok) continue;
+          const data = await res.json();
+          const products = data?.resources?.results?.products || [];
+
+          for (const product of products) {
+            const handle = product.url.split('/products/')[1]?.split('?')[0];
+            if (!handle) continue;
+
+            const pRes = await fetch(`/products/${handle}.js`);
+            if (!pRes.ok) continue;
+            const fullProduct = await pRes.json();
+
+            const matched = (fullProduct.variants || []).some((v) => {
+              if (!v.sku) return false;
+              return v.sku.trim().replace(/\s+/g, '').toLowerCase() === skuNorm;
+            });
+
+            if (matched) {
+              matchedUrl = product.url.split('?')[0];
+              break;
+            }
+          }
+        }
+      } catch (e) {}
+
+      // Restore real content — with link if matched, plain text if not
+      nameTd.innerHTML = originalNameHTML;
+
+      if (matchedUrl) {
+        valueTd.innerHTML = '';
+        const link = document.createElement('a');
+        link.href = matchedUrl;
+        link.textContent = skuClean;
+        link.style.cssText = 'color: #0072BB; font-weight: 500;';
+        link.title = 'View this product in our store';
+        valueTd.appendChild(link);
+      } else {
+        valueTd.innerHTML = originalValueHTML;
+      }
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "OEM/CROSS ",
+  "settings": [],
+  "presets": [
+    {
+      "name": "OEM/CROSS "
+    }
+  ]
+}
+{% endschema %}

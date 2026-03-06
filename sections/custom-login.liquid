@@ -1,0 +1,362 @@
+{{ 'account.css' | asset_url | stylesheet_tag }}
+<div class="account-services-container container">
+  <!-- Top sections: Login and Create Account -->
+  <section class="top-sections row">
+    <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
+      <div class="login" id="login">
+        <h2 class="account-form-heading h2 headingregister">{{ 'customer.login_page.title' | t }}</h2>
+        <p class="section-description text-center">{{ section.settings.login_sub_title }}</p>
+        {%- if recover_success == true -%}
+          <div class="form-message success" tabindex="-1" autofocus>
+            {{ 'customer.recover_password.success' | t }}
+          </div>
+        {%- endif -%}
+        {%- form 'customer_login', novalidate: 'novalidate' -%}
+          {%- if form.errors -%}
+            <div class="form-message error" tabindex="-1" autofocus>
+              <div>
+                {{ 'templates.contact.form.error_heading' | t }}
+                {{ form.errors | default_errors }}
+              </div>
+            </div>
+          {%- endif -%}
+          <div class="form-group">
+            <label for="CustomerEmail"> {{ 'customer.login_page.email' | t }} </label>
+            <input
+              type="email"
+              class="form-control{% if settings.enable_input_shadow %} small-shadow-enabled{% endif %}"
+              name="customer[email]"
+              id="CustomerEmail"
+              autocomplete="email"
+              autocorrect="off"
+              autocapitalize="off"
+              {% if form.errors contains 'form' %}
+                aria-invalid="true"
+              {% endif %}
+              placeholder="{{ 'customer.login_page.email' | t }}"
+            >
+          </div>
+          <div class="form-group">
+            <label for="customerPassword">{{ 'customer.login_page.password' | t }}</label>
+            <input
+              type="password"
+              class="form-control{% if settings.enable_input_shadow %} small-shadow-enabled{% endif %}"
+              name="customer[password]"
+              id="CustomerPassword"
+              autocomplete="current-password"
+              {% if form.errors contains 'form' %}
+                aria-invalid="true"
+              {% endif %}
+              placeholder="{{ 'customer.login_page.password' | t }}"
+            >
+          </div>
+          <!-- <div class="form-group forgot-password-box">
+            <a href="#recover" class="forgot-password-text">{{ 'customer.login_page.forgot_password' | t }}</a>
+          </div> -->
+          <button class="button medium-btn button-font-md text-uppercase btn-block{% if settings.enable_button_shadow %} button-shadow{% endif %}">
+            {{ section.settings.login_button_text }}
+          </button>
+         <div class="form-group forgot-password-box">
+            <a href="#recover" class="forgot-password-text">{{ 'customer.login_page.forgot_password' | t }}</a>
+          </div>
+          <!-- <div class="create-account-text text-center">
+            <p class="text-medium">
+              <span class="create-account-text-info">{{- 'customer.login_page.have_account' | t -}}</span>
+              <a href="{{ routes.account_register_url }}" class="hyperlink">
+                <strong>{{- 'customer.login_page.create_account' | t -}}</strong>
+              </a>
+            </p>
+          </div> -->
+        {% endform %}
+      </div>
+    </div>
+    <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
+      <div class=" register">
+        <h2 class="account-form-heading registereheading h2">{{ 'customer.register.title' | t }}</h2>
+         <p class="section-description text-center">{{ section.settings.register_sub_title }}</p>
+        {%- form 'create_customer', novalidate: 'novalidate' -%}
+          {%- if form.errors -%}
+            <div class="form-message error" tabindex="-1" autofocus>
+              {{ 'templates.contact.form.error_heading' | t }}
+              <ul>
+                {%- for field in form.errors -%}
+                  <li>
+                    {%- if field == 'form' -%}
+                      {{ form.errors.messages[field] }}
+                    {%- else -%}
+                      <a href="#RegisterForm-{{ field }}">
+                        {{ form.errors.translated_fields[field] | capitalize }}
+                        {{ form.errors.messages[field] }}
+                      </a>
+                    {%- endif -%}
+                  </li>
+                {%- endfor -%}
+              </ul>
+            </div>
+          {%- endif -%}
+          <div class="form-group">
+            <label for="RegisterForm-FirstName">
+              {{ 'customer.register.first_name' | t }}
+            </label>
+            <input
+              type="text"
+              class="form-control{% if settings.enable_input_shadow %} small-shadow-enabled{% endif %}"
+              name="customer[first_name]"
+              id="RegisterForm-FirstName"
+              {% if form.first_name %}
+                value="{{ form.first_name }}"
+              {% endif %}
+              autocomplete="given-name"
+              placeholder="{{ 'customer.register.first_name' | t }}"
+            >
+          </div>
+          <div class="form-group">
+            <label for="RegisterForm-LastName">
+              {{ 'customer.register.last_name' | t }}
+            </label>
+            <input
+              type="text"
+              name="customer[last_name]"
+              class="form-control{% if settings.enable_input_shadow %} small-shadow-enabled{% endif %}"
+              id="RegisterForm-LastName"
+              {% if form.last_name %}
+                value="{{ form.last_name }}"
+              {% endif %}
+              autocomplete="family-name"
+              placeholder="{{ 'customer.register.last_name' | t }}"
+            >
+          </div>
+          <div class="form-group">
+            <label for="RegisterForm-email">
+              {{ 'customer.register.email' | t }}
+            </label>
+            <input
+              type="email"
+              name="customer[email]"
+              class="form-control{% if settings.enable_input_shadow %} small-shadow-enabled{% endif %}"
+              id="RegisterForm-email"
+              {% if form.email %}
+                value="{{ form.email }}"
+              {% endif %}
+              spellcheck="false"
+              autocapitalize="off"
+              autocomplete="email"
+              aria-required="true"
+              {% if form.errors contains 'email' %}
+                aria-invalid="true"
+                aria-describedby="RegisterForm-email-error"
+              {% endif %}
+              placeholder="{{ 'customer.register.email' | t }}"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="RegisterForm-password">
+              {{ 'customer.register.password' | t }}
+            </label>
+            <input
+              type="password"
+              class="form-control{% if settings.enable_input_shadow %} small-shadow-enabled{% endif %}"
+              name="customer[password]"
+              id="RegisterForm-password"
+              aria-required="true"
+              {% if form.errors contains 'password' %}
+                aria-invalid="true"
+                aria-describedby="RegisterForm-password-error"
+              {% endif %}
+              placeholder="{{ 'customer.register.password' | t }}"
+            >
+          </div>
+
+          <button class="button medium-btn button-font-md text-uppercase btn-block{% if settings.enable_button_shadow %} button-shadow{% endif %}">
+            {{ section.settings.register_button_text }}
+          </button>
+          <!-- <div class="create-account-text text-center">
+            <p class="text-medium">
+              <span class="create-account-text-info">{{ 'customer.login_page.already_account' | t }}</span>
+              <a href="{{ routes.account_login_url }}" class="hyperlink"
+                ><strong>{{ 'customer.login_page.login' | t }}</strong></a
+              >
+            </p>
+          </div> -->
+        {% endform %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Password Recovery Form (Hidden by default) -->
+  <div id="recover" class="recover-password-form" style="display: none;">
+    <h2>{{ section.settings.recover_title }}</h2>
+    <p class="section-description text-center">{{ section.settings.recover_description }}</p>
+
+    {% form 'recover_customer_password' %}
+      {% if form.posted_successfully? %}
+        <div class="form-success">
+          {{ section.settings.recover_success_message }}
+        </div>
+      {% endif %}
+
+      {% if form.errors %}
+        <div class="form-error">
+          {{ form.errors | default_errors }}
+        </div>
+      {% endif %}
+
+      <div class="form-group">
+        <label for="recover_email">{{ section.settings.recover_email_label }}</label>
+        <input type="email" id="recover_email" name="email">
+      </div>
+
+      <button type="submit" class="btn medium-btn button-font-md text-uppercase btn-primary">{{ section.settings.recover_button_text }}</button>
+
+      <div class="forgot-password">
+        <a href="#" onclick="hideRecoverPasswordForm(); return false;">{{ section.settings.recover_cancel_text }}</a>
+      </div>
+    {% endform %}
+  </div>
+</div>
+
+<div class="container">
+  <!-- Privacy Notice -->
+  <div class="privacy-notice text-center">
+    <p>
+      {{
+        section.settings.privacy_text
+        | replace: '[privacy_policy]', shop.privacy_policy_url
+        | replace: '[terms_of_service]', shop.terms_of_service_url
+      }}
+    </p>
+  </div>
+  <!-- Divider -->
+  <hr class="divider">
+  <!-- Track Order Section -->
+  <section class="container-sm track-order-sec">
+    <h2 class="text-center">{{ section.settings.track_title }}</h2>
+    <form class="form track-form" action="/apps/track" method="get">
+      <div class="row">
+        <div class="form-group col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
+          <label for="order-number">{{ section.settings.order_number_label }}</label>
+          <input
+            type="text"
+            class="form-control{% if settings.enable_input_shadow %} small-shadow-enabled{% endif %}"
+            name="order_number"
+            id="order-number"
+            aria-required="true"
+            placeholder=""
+          >
+        </div>
+        <div class="form-group col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
+          <label for="order-email">{{ section.settings.track_email_label }}</label>
+          <input
+            type="text"
+            class="form-control{% if settings.enable_input_shadow %} small-shadow-enabled{% endif %}"
+            name="order_email"
+            id="order-email"
+            aria-required="true"
+            placeholder=""
+          >
+        </div>
+      </div>
+      <div class="text-center">
+      <button class="button medium-btn button-font-md text-uppercase btn-w-medium">
+           {{ section.settings.track_button_text }}
+          </button>
+      </div>
+    </form>
+  </section>
+    <hr class="divider">
+</div>
+
+<script></script>
+<style>
+  #shopify-section-{{ section.id }}{
+       --padding-top: {{ section.settings.top_space_desktop}}px;
+       --padding-bottom: {{ section.settings.bottom_space_desktop}}px;
+     }
+     @media only screen and (max-width:767px) {
+       #shopify-section-{{ section.id }}{
+         --padding-top: {{ section.settings.top_space_mobile }}px !important;
+         --padding-bottom: {{ section.settings.bottom_space_mobile }}px !important;
+       }
+     }
+</style>
+{% schema %}
+{
+  "name": "Account Services",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Login Section"
+    },
+    {
+      "type": "text",
+      "id": "login_sub_title",
+      "label": "Login Subtitle ",
+      "default": "Enter your e-mail and password"
+    },
+    {
+      "type": "text",
+      "id":"login_button_text",
+      "label":"Login Button Text",
+      "default":"Login"
+    },
+   {
+      "type": "text",
+      "id": "register_sub_title",
+      "label": "Register Subtitle ",
+      "default": "Enter your details below"
+    },
+     {
+      "type": "text",
+      "id":"register_button_text",
+      "label":"Register Button Text",
+      "default":"Sign up"
+    },
+    {
+      "type": "header",
+      "content": "Privacy Notice"
+    },
+    {
+      "type": "textarea",
+      "id": "privacy_text",
+      "label": "Privacy Text",
+      "default": "This site is protected by reCAPTCHA and the Google <a href=\"[privacy_policy]\">Privacy Policy</a> and <a href=\"[terms_of_service]\">Terms of Service</a> apply."
+    },
+    {
+      "type": "header",
+      "content": "Order Tracking"
+    },
+    {
+      "type": "text",
+      "id": "track_title",
+      "label": "Tracking Title",
+      "default": "Track your order"
+    },
+    {
+      "type": "text",
+      "id": "order_number_label",
+      "label": "Order Number Label",
+      "default": "Order number"
+    },
+    {
+      "type": "text",
+      "id": "track_email_label",
+      "label": "Email Label",
+      "default": "Email address"
+    },
+    {
+      "type": "text",
+      "id": "track_button_text",
+      "label": "Button Text",
+      "default": "TRACK ORDER"
+    },
+   
+  ],
+  "presets": [
+    {
+      "name": "Account Services",
+      "category": "Customer"
+    }
+  ]
+}
+{% endschema %}

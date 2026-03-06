@@ -1,0 +1,126 @@
+
+
+<div class="multiple-discount-opt-wrapper">
+  {% assign discount_metaobjects = product.metafields.custom.discount_option.value %}
+
+  {% if discount_metaobjects %}
+    <div class="multiple-discount-opt-inner">
+      <h3 class="multiple-disc-opt-header">Buy More Save More</h3>
+      <div class="multiple-disc-opt-list-wrapper">
+        <span data-price style="display:none;">
+          <span class="actual-price actual-variant-price" data-regular-price>{{ product.price | money }}</span>
+        </span>
+
+        <table class="multiple-disc-opt-list">
+          <thead>
+            <tr>
+              <th>Quantity</th>
+              <th>Discount</th>
+              <th>Price</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in discount_metaobjects %}
+              <tr
+                class="multiple-discount-quantity"
+                qty="{{ row.quantity }}"
+                discount_percentage="{{ row.discount_percentage }}"
+              >
+                <td class="multiple-discount-quantity-value" data-quantity-value="{{ row.quantity }}">
+                  Buy {{ row.quantity }}+
+                </td>
+                <td>{{ row.discount_percentage }}%</td>
+                {% assign price = product.price %}
+                <td>
+                  <strong class="final-discounted-price">{{ price | money }}</strong> 
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="multiple-discount-msg">This discount is applied to the total quantity of this product in your cart.</p>
+    </div>
+  {% endif %}
+</div>
+
+<script>
+
+
+    
+const multiplediscountoption = document.querySelectorAll('.multiple-discount-quantity');
+if(multiplediscountoption)
+{ 
+  multiplediscountoption.forEach(element => {
+    element.addEventListener('click',function(){ 
+      console.log('bundle clicked')
+      const dataquantity = element.querySelector('.multiple-discount-quantity-value').getAttribute('data-quantity-value');
+      const mainprdquanityinput = document.querySelector('.product-main-quantity');
+      
+      mainprdquanityinput.value = dataquantity
+      console.log('bundle input changed',  mainprdquanityinput)
+      const mainquantitywrapper= mainprdquanityinput.closest('.pdp-main-product-qty');
+      
+      mainquantitywrapper.classList.add("quantity-added-grid");
+       console.log('bundle input wrapper class added')
+    })
+  });
+}
+
+
+
+    document.addEventListener('DOMContentLoaded', function () {
+      const table = document.querySelector(".multiple-disc-opt-list");
+      const variantPriceElement = document.querySelector(".actual-variant-price");
+      const discountedRows = table.querySelectorAll("tbody tr.multiple-discount-quantity");
+
+      function updateDiscountedPrices() {
+        // Parse the variant price from the displayed price string (strip currency)
+        let variantPriceText = variantPriceElement.textContent || variantPriceElement.innerText;
+        let variantPrice = parseFloat(variantPriceText.replace(/[^0-9.-]+/g,"")); // Extract numeric value
+
+        discountedRows.forEach(row => {
+          const quantity = parseInt(row.getAttribute("qty"));
+          const discountPercentage = parseFloat(row.getAttribute("discount_percentage"));
+
+          // Calculate discounted price (per unit)
+          {% comment %} let discountedPrice = variantPrice * (1 - discountPercentage / 100); {% endcomment %}
+           let discountedPrice = (variantPrice * (1 - discountPercentage / 100) ) ;
+
+          // Format discountedPrice to currency string similar to Liquid money filter
+          // Assuming USD and two decimals for example here. You can customize.
+          {% comment %} let formattedPrice = discountedPrice.toLocaleString('en-US', {style: 'currency', currency: 'USD'}); {% endcomment %}
+           let formattedPrice = discountedPrice.toLocaleString('en-GB', {
+             style: 'currency',
+             currency: 'GBP'
+            });
+
+
+          // Update the discounted price in the row
+          const priceElement = row.querySelector(".final-discounted-price");
+          if(priceElement){
+            priceElement.textContent = formattedPrice;
+          }
+        });
+      }
+
+      // Initial update on page load
+      updateDiscountedPrices();
+
+      // Example: If actual variant price can change dynamically, listen for that change
+      // Replace this with your actual event that triggers variant price change
+      // For demo, simulate with MutationObserver on variantPriceElement
+
+      const observer = new MutationObserver(function(mutations) {
+        mutations.forEach(function(mutation) {
+          if (mutation.type === 'childList' || mutation.type === 'characterData') {
+            updateDiscountedPrices();
+          }
+        });
+      });
+
+      observer.observe(variantPriceElement, { childList: true, characterData: true, subtree: true });
+
+      // If you have quantity updates, you can also call updateDiscountedPrices accordingly
+    });
+</script>

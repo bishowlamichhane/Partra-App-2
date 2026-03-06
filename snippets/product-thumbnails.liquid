@@ -1,0 +1,111 @@
+
+{%- assign featuredMedia = product.selected_or_first_available_variant.featured_media -%}
+<div
+  class="slider product-gallery-thumbnail-slider productThumb-{{ product.id }} {% if product.media.size > 4 %}arrow-enabled{% endif %}"
+  {% if thumbnails_slider %}
+    {% if product.media.size > 1 %}
+      data-slideshow='
+        {
+          "asNavFor": "#productMainSlider-{{ section.id }}-{{ product.id }}",
+          "imagesLoaded": true,
+          "contain": true,
+          "cellAlign": "center",
+          "lazyLoad": true,
+          "pageDots": false,
+          "draggable": {% if product.media.size > 2 %}true{% else %}false{%endif%},
+          "prevNextButtons":{% if product.media.size > 2 %}true{% else %}false{%endif%}
+        }
+      '
+    {% endif %}
+  {% endif %}
+>
+  {% if featuredMedia != blank %}
+    <div class="product-thumbnail-item">
+      <div
+        class="product-thumbnail-inner"
+      >
+        <div class="media" style="--imageRatio:{{ 1 | divided_by : featuredMedia.aspect_ratio | times: 100 }}%">
+          {% render 'lazy-image', image: featuredMedia.preview_image %}
+        </div>
+      </div>
+    </div>
+  {% endif %}
+  {% for media in product.media %}
+    {% unless media.id == featuredMedia.id %}
+      <div class="product-thumbnail-item">
+        <div
+          class="product-thumbnail-inner"
+        >
+          <div class="media" style="--imageRatio:{{ 1 | divided_by : media.aspect_ratio | times: 100 }}%">
+            {% render 'lazy-image', image: media.preview_image %}
+          </div>
+        </div>
+      </div>
+    {% endunless %}
+  {% endfor %}
+</div>
+{% comment %}
+
+  <div
+    class="product-gallery-slider-wrapper--"
+  >
+    <!-- Main Image Section -->
+    
+
+    <!-- Thumbnail Slider -->
+    <div
+      class="product-gallery-slider"
+      data-flickity='{
+        "cellAlign": "left",
+        "contain": true,
+        "imagesLoaded": true,
+        "lazyLoad": 4,
+        "pageDots": false,
+        "prevNextButtons": true,
+        "draggable": true
+      }'
+    >
+      {% for media in product.media %}
+        <div class="gallery-cell" data-image="{{ media.preview_image | img_url: '1024x1024' }}">
+          <div class="media" style="--imageRatio: {{ 1 | divided_by: media.aspect_ratio | times: 100 }}%">
+            {% render 'lazy-image', image: media.preview_image, sizes: "[100]" %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <style>
+      .product-gallery-thumbnail-img{
+      width: 100%;
+      padding: 0 10px; /* Optional spacing around slider */
+      box-sizing: border-box;
+    }
+
+    .product-gallery-slider {
+      width: 100%;
+    }
+
+    .gallery-cell {
+      width: 25%; /* 4 images in row */
+      padding: 5px;
+      box-sizing: border-box;
+    }
+
+    .media {
+      position: relative;
+      padding-top: var(--imageRatio); /* Keeps aspect ratio */
+      overflow: hidden;
+    }
+
+    .media img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  </style>
+
+{% endcomment %}

@@ -1,0 +1,194 @@
+<div class="mobile-feature-wrapper container">
+  <div class="innner-mobile-feature-wrapper">
+    <div class="swiper featureSwiper">
+      <div class="swiper-wrapper">
+        {% for block in section.blocks %}
+          {% case block.type %}
+            {% when 'mobile_svg_text' %}
+              <div class="swiper-slide">
+                <div class="content-item">
+                  {% if block.settings.svg_image_mobile != blank %}
+                    <div class="image-item">
+                      <img src="{{ block.settings.svg_image_mobile | img_url:'master'}}">
+                    </div>
+                  {% endif %}
+                  <div class="custom-block text-content-items">
+                    {% if block.settings.heading_mobile != blank %}
+                      <div class="heading-wrapper">
+                        <h2>{{ block.settings.heading_mobile }}</h2>
+                      </div>
+                    {% endif %}
+                    {% if block.settings.sub_heading_mobile != blank %}
+                      <div class="sub-heading-wrapper">
+                        <span>{{ block.settings.sub_heading_mobile }}</span>
+                      </div>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            {% when 'mobile_star_text' -%}
+              <div class="swiper-slide">
+                <div class="content-item">
+                  <a href="https://www.reviews.io/company-reviews/store/fixra.com" target="_blank" class="svg-star-content">
+                    {% if block.settings.heading_star_mobile != blank %}
+                      <div class="heading-wrapper">
+                        <h2>{{ block.settings.heading_star_mobile }}</h2>
+                      </div>
+                    {% endif %}
+                    {% if block.settings.svg_image_star_mobile != blank %}
+                      <div class="custom-image image-item">
+                        <img src="{{ block.settings.svg_image_star_mobile | img_url:'master'}}">
+                      </div>
+                    {% endif %}
+                   
+                    <div class="heading-wrapper">
+                      <h2>{{ block.settings.sub_heading_star_mobile }}</h2>
+                    </div>
+                  </a>
+                </div>
+              </div>
+            {% when 'custom_liquid' %}
+              <div class="swiper-slide">
+                <div class="content-item">
+                  {% if block.settings.custom_liquid != blank %}
+                  {{ block.settings.custom_liquid }}
+                  {% endif %}                  
+                </div>
+              </div>
+          {% endcase %}
+        {% endfor %}
+      </div>
+      <div class="swiper-button-next feature-next">
+        <svg width="5" height="7" viewBox="0 0 5 7" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M0.8 6.93C0.746667 6.93 0.7 6.91333 0.66 6.88C0.62 6.84 0.6 6.79 0.6 6.73V5.65C0.6 5.54333 0.63 5.46333 0.69 5.41C0.75 5.35667 0.813333 5.31 0.88 5.27L3.05 3.83L0.88 2.4C0.813333 2.36 0.75 2.31 0.69 2.25C0.63 2.19 0.6 2.11 0.6 2.01V0.929999C0.6 0.869999 0.62 0.823333 0.66 0.789999C0.7 0.75 0.746667 0.73 0.8 0.73C0.826667 0.73 0.853333 0.736666 0.88 0.75C0.913333 0.763333 0.943333 0.776666 0.97 0.789999L4.58 3.24C4.68 3.30667 4.75333 3.37 4.8 3.43C4.84667 3.49 4.87 3.57333 4.87 3.68V3.98C4.87 4.08 4.84667 4.16333 4.8 4.23C4.75333 4.29 4.68 4.35333 4.58 4.42L0.97 6.87C0.943333 6.88333 0.913333 6.89667 0.88 6.91C0.853333 6.92333 0.826667 6.93 0.8 6.93Z" fill="#00436F"/>
+        </svg>
+      </div>
+      <div class="swiper-button-prev feature-prev">
+        <svg width="5" height="7" viewBox="0 0 5 7" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4.2 0.0700001C4.25333 0.0700001 4.3 0.0866667 4.34 0.12C4.38 0.16 4.4 0.21 4.4 0.27L4.4 1.35C4.4 1.45667 4.37 1.53667 4.31 1.59C4.25 1.64333 4.18667 1.69 4.12 1.73L1.95 3.17L4.12 4.6C4.18667 4.64 4.25 4.69 4.31 4.75C4.37 4.81 4.4 4.89 4.4 4.99L4.4 6.07C4.4 6.13 4.38 6.17667 4.34 6.21C4.3 6.25 4.25333 6.27 4.2 6.27C4.17333 6.27 4.14667 6.26333 4.12 6.25C4.08667 6.23667 4.05667 6.22333 4.03 6.21L0.419999 3.76C0.319999 3.69333 0.246666 3.63 0.199999 3.57C0.153333 3.51 0.129999 3.42667 0.129999 3.32L0.129999 3.02C0.129999 2.92 0.153333 2.83667 0.199999 2.77C0.246666 2.71 0.319999 2.64667 0.419999 2.58L4.03 0.13C4.05667 0.116667 4.08667 0.103333 4.12 0.0900001C4.14667 0.0766667 4.17333 0.0700001 4.2 0.0700001Z" fill="#00436F"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    new Swiper('.featureSwiper', {
+      slidesPerView: 1,
+      navigation: {
+        nextEl: '.feature-next',
+        prevEl: '.feature-prev',
+      },
+    });
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Custom features",
+  "settings": [],
+  "blocks": [
+    {
+      "type": "svg_text",
+      "name": "Add column",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "svg_image_desktop",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "heading_desktop",
+          "label": "Heading"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "sub_heading_desktop",
+          "label": "Sub Heading"
+        }
+      ]
+    },
+    {
+      "type": "star_text",
+      "name": "Add star column",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "svg_image_star_desktop",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "heading_star_desktop",
+          "label": "Heading"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "sub_heading_star_desktop",
+          "label": "Sub Heading"
+        }
+      ]
+    },
+    {
+      "type": "mobile_svg_text",
+      "name": "Add column mobile",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "svg_image_mobile",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "heading_mobile",
+          "label": "Heading"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "sub_heading_mobile",
+          "label": "Sub Heading"
+        }
+      ]
+    },
+    {
+      "type": "mobile_star_text",
+      "name": "Add star column mobile",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "svg_image_star_mobile",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "heading_star_mobile",
+          "label": "Heading"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "sub_heading_star_mobile",
+          "label": "Sub Heading"
+        }
+      ]
+    },
+    {
+      "type":"custom_liquid",
+      "name":"Custom Liquid",
+      "settings": [
+        {
+          "type":"liquid",
+          "id":"custom_liquid",
+          "label":"Custom Liquid Code"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom features"
+    }
+  ]
+}
+{% endschema %}

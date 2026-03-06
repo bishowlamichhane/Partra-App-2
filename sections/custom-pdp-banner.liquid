@@ -1,0 +1,81 @@
+
+{% comment %} {% assign product_banner_desktop = product.metafields.custom.product_top_banner
+  | default: section.settings.desktop_banner
+%} 
+{% assign product_banner_mobile = product.metafields.custom.product_top_banner_mobile
+  | default: section.settings.mobile_banner
+%}  
+{% endcomment %}
+
+{% assign product_banner_desktop = section.settings.desktop_banner | default: product.metafields.custom.product_top_banner%}
+{% assign product_banner_mobile = section.settings.mobile_banner | default:product.metafields.custom.product_top_banner_mobile%}
+
+{%assign product_banner_link = product.metafields.custom.product_banner_link | default: section.settings.banner_link %}
+
+{% if product_banner_desktop != blank or product_banner_mobile != blank %}
+  <div class="container">
+    {%- comment -%} Desktop Banner {%- endcomment -%}
+    {% if product_banner_desktop != blank %}
+
+      {% if product_banner_link %}
+        <a href="{{ product_banner_link }}" class="section-padding page-banner-bg collection-banner-desktop" >
+        {% else %}
+      <div class="section-padding page-banner-bg collection-banner-desktop">
+      {% endif %}
+        <img src="{{ product_banner_desktop | image_url }}"  height="" width="">
+        {% if product_banner_link %}
+        </a>
+      {% else %}
+      </div>
+    {% endif %}
+    {% endif %}
+
+    {%- comment -%} Mobile Banner {%- endcomment -%}
+    {% if product_banner_mobile != blank %}
+      {% if product_banner_link %}
+        <a href="{{ product_banner_link }}" class="section-padding page-banner-bg collection-banner-mobile">
+        {% else %}
+      <div class="section-padding page-banner-bg collection-banner-mobile">
+      {% endif %}
+        <img src="{{ product_banner_mobile | image_url }}" height="" width="">
+        {% if product_banner_link %}
+        </a>
+        {% else %}
+      </div>
+    {% endif %}
+    {% endif %}
+  </div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "pdp-banner",
+  "tag": "section",
+  "class": "section product-banner-section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "desktop_banner",
+      "label": "Desktop Banner"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_banner",
+      "label": "Mobile Banner"
+    },
+    {
+      "type":"url",
+      "id":"banner_link",
+      "label":"Banner Link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Cusom Page Top Banner"
+    }
+  ]
+}
+{% endschema %}

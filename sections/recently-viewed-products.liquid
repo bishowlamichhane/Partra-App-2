@@ -1,0 +1,832 @@
+{{ 'featured-collection.css' | asset_url | stylesheet_tag }}
+{{ 'new-arrival.css' | asset_url | stylesheet_tag }}
+
+
+{%-liquid
+    assign cardSize = section.settings.card_size 
+    assign Colorscheme = section.settings.color_scheme
+    %}
+  
+  <div class="{{ section.settings.css_class }} scheme-{{ Colorscheme }} section-padding{% if section.settings.enable_gradient %} gradiant{% endif %}">
+    <div class="{{ settings.layout_style }}">
+       {% if section.settings.heading != blank or search.performed and search.results.size > 0 %}
+        <div class="heading-sale-counter">
+            {%- capture highlightPrefix -%}
+            <span class="line-marker {% if section.settings.highlight_style == 'background' %}highlight-background {% if section.settings.bg__color == 'gradient' %}highlight-background-gradient{% else %}highlight-background-solid{% endif %}{% endif %}">
+              {%- endcapture -%}
+              {%- capture highlightSuffix -%}
+              {% if section.settings.highlight_style != 'background' %}
+                {% render 'marker', marker: section.settings.highlight_style %}
+             {% endif %}
+            </span>
+            {%- endcapture -%}
+            <div class="section-title {{ section.settings.heading_alignment }}">
+              <{{ section.settings.seo_heading }} class="{{ section.settings.heading_size }} section-heading {% if section.settings.heading_animation %} linear-animation{% endif %}">
+                {% if section.settings.heading_animation %}
+                  {{ section.settings.heading }}
+              {% else %}
+                {{ section.settings.heading | replace:"[", highlightPrefix | replace:"]",highlightSuffix }}
+                {% endif %}
+              </{{ section.settings.seo_heading }}>
+            </div>
+        </div>
+       {% endif %}
+       <div
+        class="recently-viewed-wrapper related_products"
+        data-section="{{ routes.search_url }}.json?section_id={{ section.id }}&type=product&q="
+        data-product="{{ product.id }}"
+        data-recent-viewed-products
+      >
+        {% if search.performed and search.results.size > 0 %}
+          {% paginate search.results by 28 %}
+
+             <div class="product-grid-wrapper" {% if section.settings.collection_style == 'carousel'%}
+             data-slideshow='{
+              "cellAlign": "left",
+              "wrapAround": false,
+              "contain": true,
+              "resize": true,
+              "pageDots": {% if section.settings.slider_thumbnail == 'dots' %}true{% else %}false{% endif %},
+              "groupCells": true,
+              "draggable": true,
+              "prevNextButtons": false,
+             "cellSelector":".product-grid-box"
+             }'
+             data-equal-height='{
+               "enable": true,
+               "target": ".product-grid-box",
+               "delay": 150
+             }'
+             {% else %}
+             data-grid
+             {% endif %}>
+             {% liquid
+             assign cycleGroup = 'cycle' | append: section.id
+             %}
+             {% if section.settings.collection_style == 'grid' %}
+                <div class="row">
+                   {% endif %}
+                {% for item in search.results limit: section.settings.products_to_show%}
+                  {% case item.object_type %}
+                  {% when 'product' %}
+                {% liquid capture placeholderIndex 
+                cycle cycleGroup: '1', '2', '3', '4'
+                endcapture %}
+                {% if item.available %}
+                <div class="{% if cardSize == 'large' %}card-size-large{% elsif cardSize == 'medium' %}card-size-medium{% elsif cardSize == 'small' %}card-size-small{% else %} card-size-default{% endif %} product-grid-box">
+                    {% render 'product-card-grid',section:section, cardProduct: item, showCount:true, text_alignment: section.settings.text_alignment, comparePrice: true, unitPrice: true, cycleIndex: placeholderIndex, gridImageSize: section.settings.grid_image_size, quickViewtrue: true, compareTrue: true, custom_variant_id: item.selected_or_first_available_variant.id %}
+                 </div>
+                 {% endif %}
+
+                 {% comment %} {% unless item.available %}
+                <div class="{% if cardSize == 'large' %}card-size-large{% elsif cardSize == 'medium' %}card-size-medium{% elsif cardSize == 'small' %}card-size-small{% else %} card-size-default{% endif %} product-grid-box">
+                    {% render 'product-card-grid',section:section, cardProduct: item, showCount:true, text_alignment: section.settings.text_alignment, comparePrice: true, unitPrice: true, cycleIndex: placeholderIndex, gridImageSize: section.settings.grid_image_size, quickViewtrue: true, compareTrue: true, custom_variant_id: item.selected_or_first_available_variant.id %}
+                 </div>
+                {% endunless %} {% endcomment %}
+                
+                {% endcase %}
+                {% else %}
+                {% for i in (1..section.settings.products_to_show) %}
+                {% liquid capture placeholderIndex 
+                cycle cycleGroup: '1', '2', '3', '4'
+                endcapture %}
+                <div class="{% if cardSize == 'large' %}card-size-large{% elsif cardSize == 'medium' %}card-size-medium{% elsif cardSize == 'small' %}card-size-small{% else %} card-size-default{% endif %} product-grid-box">
+                    {% render 'product-card-grid', cycleIndex: placeholderIndex, gridImageSize: section.settings.grid_image_size %}
+                 </div>
+                {% endfor %}
+                {% endfor %}
+
+
+                {% for item in search.results limit: section.settings.products_to_show%}
+                  {% case item.object_type %}
+                  {% when 'product' %}
+                {% liquid capture placeholderIndex 
+                cycle cycleGroup: '1', '2', '3', '4'
+                endcapture %}
+                {% comment %} {% if item.available %}
+                <div class="{% if cardSize == 'large' %}card-size-large{% elsif cardSize == 'medium' %}card-size-medium{% elsif cardSize == 'small' %}card-size-small{% else %} card-size-default{% endif %} product-grid-box">
+                    {% render 'product-card-grid',section:section, cardProduct: item, showCount:true, text_alignment: section.settings.text_alignment, comparePrice: true, unitPrice: true, cycleIndex: placeholderIndex, gridImageSize: section.settings.grid_image_size, quickViewtrue: true, compareTrue: true, custom_variant_id: item.selected_or_first_available_variant.id %}
+                 </div>
+                 {% endif %} {% endcomment %}
+
+                 {% unless item.available %}
+                <div class="{% if cardSize == 'large' %}card-size-large{% elsif cardSize == 'medium' %}card-size-medium{% elsif cardSize == 'small' %}card-size-small{% else %} card-size-default{% endif %} product-grid-box">
+                    {% render 'product-card-grid',section:section, cardProduct: item, showCount:true, text_alignment: section.settings.text_alignment, comparePrice: true, unitPrice: true, cycleIndex: placeholderIndex, gridImageSize: section.settings.grid_image_size, quickViewtrue: true, compareTrue: true, custom_variant_id: item.selected_or_first_available_variant.id %}
+                 </div>
+                {% endunless %}
+                
+                {% endcase %}
+                {% else %}
+                {% for i in (1..section.settings.products_to_show) %}
+                {% liquid capture placeholderIndex 
+                cycle cycleGroup: '1', '2', '3', '4'
+                endcapture %}
+                <div class="{% if cardSize == 'large' %}card-size-large{% elsif cardSize == 'medium' %}card-size-medium{% elsif cardSize == 'small' %}card-size-small{% else %} card-size-default{% endif %} product-grid-box">
+                    {% render 'product-card-grid', cycleIndex: placeholderIndex, gridImageSize: section.settings.grid_image_size %}
+                 </div>
+                {% endfor %}
+                {% endfor %}
+
+
+
+                {% if section.settings.collection_style == 'grid' %}
+                </div>
+                {% endif %}
+             {% if section.settings.collection_style == 'carousel' %}
+                {% if section.settings.slider_thumbnail == 'only-arrow' %}
+                  {% render 'carousal-arrows',class:'custom-navigation-button-icon' %}
+                {% endif %}
+             {% endif %}
+          </div>
+          {% endpaginate %}
+
+        {% endif %}
+    </div>
+    {% if section.settings.show_view_all %}
+    {% if section.settings.btn_text != blank %}
+      <div class="section-bottom-button text-{{ section.settings.button_position }}">
+      <a href="{% if section.settings.btn_link %}{{ section.settings.btn_link }}{% else %}{{ collection.url }}{% endif %}" class="{% if section.settings.button_as_link %}hyperlink {% else %} button {{ section.settings.button_size }}-btn{% if settings.enable_button_shadow %} button-shadow{% endif %}{% endif %} " tabindex="-1" aria-label="{{ section.settings.btn_text }} " title="{{ section.settings.btn_text }}">{{section.settings.btn_text}}</a>
+      </div>
+    {% endif %}
+  {% endif %}
+ </div>
+ </div>
+ <style>
+    #shopify-section-{{ section.id }}{
+    --padding-top: {{ section.settings.top_space_desktop}}px;
+    --padding-bottom: {{ section.settings.bottom_space_desktop}}px;
+    } 
+    #shopify-section-{{ section.id }} .product-card-item{
+      --image-fit:{{ section.settings.grid_image_fit}};
+    }
+    @media only screen and (max-width:767px) {
+    #shopify-section-{{ section.id }}{
+    --padding-top: {{ section.settings.top_space_mobile }}px !important;
+    --padding-bottom: {{ section.settings.bottom_space_mobile }}px !important;
+    }
+    }
+    {% if section.settings.section_visibility == 'large' %}
+      @media (max-width: 767px) {
+        #shopify-section-{{ section.id }}{
+          display: none !important;
+        }
+      }
+    {% elsif section.settings.section_visibility == 'small' %}
+      @media (min-width: 768px) {
+        #shopify-section-{{ section.id }}{
+          display: none !important;
+        }
+      }
+    {% endif %}
+
+    /* ── Equal-height card fix ─────────────────────────────────────────────
+       Flickity cells use position:absolute so we must explicitly make each
+       card fill 100% of the cell height, then use flex-column inside so the
+       "Add to basket" / "Check compatibility" button is always pinned to the
+       bottom regardless of how much content is above it.
+    ── */
+
+    /* Cell wrapper fills the viewport height set by JS */
+    #shopify-section-{{ section.id }} .product-grid-box {
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+    }
+
+    /* The card itself stretches to fill the cell */
+    #shopify-section-{{ section.id }} .product-grid-box .product-card-item,
+    #shopify-section-{{ section.id }} .product-grid-box .card-product,
+    #shopify-section-{{ section.id }} .product-grid-box > a,
+    #shopify-section-{{ section.id }} .product-grid-box > div {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      height: 100%;
+    }
+
+    /* The body / info area grows to fill available space,
+       pushing the button(s) to the bottom */
+    #shopify-section-{{ section.id }} .product-grid-box .product-card-info,
+    #shopify-section-{{ section.id }} .product-grid-box .card-information,
+    #shopify-section-{{ section.id }} .product-grid-box .product-card-details,
+    #shopify-section-{{ section.id }} .product-grid-box .card-product__info {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+    }
+
+    /* Title area grows to push buttons down */
+    #shopify-section-{{ section.id }} .product-grid-box .product-card-title,
+    #shopify-section-{{ section.id }} .product-grid-box .card-product__title,
+    #shopify-section-{{ section.id }} .product-grid-box .product-title {
+      flex: 1 1 auto;
+    }
+
+    /* ATC / compatibility button container always at the bottom */
+    #shopify-section-{{ section.id }} .product-grid-box .product-card-action,
+    #shopify-section-{{ section.id }} .product-grid-box .card-product__action,
+    #shopify-section-{{ section.id }} .product-grid-box .atc-wrapper,
+    #shopify-section-{{ section.id }} .product-grid-box .product-form {
+      margin-top: auto;
+    }
+  </style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+
+    /**
+     * Waits for Flickity to be initialised on the given element,
+     * then calls the callback with the Flickity instance.
+     * Gives up after maxWait ms.
+     */
+    function waitForFlickity(element, callback, maxWait) {
+      maxWait = maxWait || 8000;
+      var elapsed  = 0;
+      var interval = 100;
+      var timer = setInterval(function () {
+        var flkty = Flickity.data(element);
+        elapsed += interval;
+        if (flkty) {
+          clearInterval(timer);
+          callback(flkty);
+        } else if (elapsed >= maxWait) {
+          clearInterval(timer);
+          console.warn('[EqualHeight] Flickity never initialised on', element);
+        }
+      }, interval);
+    }
+
+    /**
+     * Core equal-height + equal-viewport logic for one Flickity instance.
+     *
+     * ROOT CAUSE OF THE BUG:
+     *   Flickity cells are position:absolute, so the .flickity-viewport
+     *   never auto-expands when cell content height changes.  We must
+     *   (a) set a uniform height on every cell, then
+     *   (b) set that same height on .flickity-viewport BEFORE calling
+     *       flkty.resize() — otherwise Flickity resets it back to the
+     *       old value.
+     *
+     * SECONDARY CAUSE:
+     *   Cards with "Check compatibility" are taller than cards without it.
+     *   The CSS above uses flex-column + margin-top:auto to pin the ATC
+     *   button to the bottom, so all cards look uniform.
+     */
+    function setupEqualHeight(flkty, carousel) {
+      var options      = JSON.parse(carousel.getAttribute('data-equal-height') || '{}');
+      var delay        = options.delay || 150;
+      var resizeTimer;
+      var heightLocked = false; // prevent re-entrancy during flkty.resize()
+
+      /* ── main equalise function ── */
+      function equalizeHeights() {
+        if (heightLocked) return;
+        var cells = flkty.getCellElements();
+        if (!cells || !cells.length) return;
+
+        /* 1. Reset to auto so we measure natural content height */
+        cells.forEach(function (cell) { cell.style.height = 'auto'; });
+
+        /* 2. Force reflow */
+        void carousel.offsetHeight;
+
+        /* 3. Find tallest cell */
+        var maxHeight = 0;
+        cells.forEach(function (cell) {
+          maxHeight = Math.max(maxHeight, cell.offsetHeight);
+        });
+
+        if (maxHeight < 10) return; // content not rendered yet — bail
+
+        /* 4. Apply uniform height to all cells */
+        cells.forEach(function (cell) { cell.style.height = maxHeight + 'px'; });
+
+        /* 5. ✅ KEY FIX: set .flickity-viewport height BEFORE resize()
+              Without this, Flickity's resize() recalculates viewport
+              height from the natural cell heights and overwrites our work. */
+        var viewport = carousel.querySelector('.flickity-viewport');
+        if (viewport) {
+          viewport.style.height = maxHeight + 'px';
+        }
+
+        /* 6. Lock so the resize() event doesn't re-trigger equalizeHeights */
+        heightLocked = true;
+        flkty.resize();
+
+        /* 7. After resize, re-stamp viewport height (Flickity may reset it) */
+        requestAnimationFrame(function () {
+          if (viewport) viewport.style.height = maxHeight + 'px';
+          heightLocked = false;
+        });
+      }
+
+      /* ── helper: wait for all images then run callback ── */
+      function waitForImages(callback) {
+        var images      = Array.prototype.slice.call(carousel.querySelectorAll('img'));
+        var total       = images.length;
+        var loadedCount = 0;
+
+        if (total === 0) { callback(); return; }
+
+        function onLoad() {
+          loadedCount++;
+          if (loadedCount >= total) callback();
+        }
+
+        images.forEach(function (img) {
+          if (img.complete && img.naturalWidth > 0) {
+            onLoad();
+          } else {
+            img.addEventListener('load',  onLoad, { once: true });
+            img.addEventListener('error', onLoad, { once: true });
+          }
+        });
+      }
+
+      /* ── triggers ── */
+
+      // 1. After initial delay
+      setTimeout(equalizeHeights, delay);
+
+      // 2. After Flickity's own "ready" event
+      flkty.on('ready', function () { setTimeout(equalizeHeights, delay); });
+
+      // 3. After all images load
+      waitForImages(equalizeHeights);
+
+      // 4. imagesLoaded library fallback
+      if (typeof imagesLoaded !== 'undefined') {
+        imagesLoaded(carousel, equalizeHeights);
+      }
+
+      // 5. Window resize (debounced)
+      window.addEventListener('resize', function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(equalizeHeights, 200);
+      });
+
+      // 6. Flickity events
+      flkty.on('settle',     equalizeHeights);
+      flkty.on('cellChange', equalizeHeights);
+
+      // 7. MutationObserver for dynamic content (e.g. variant/price updates)
+      var observer = new MutationObserver(function (mutations) {
+        if (heightLocked) return;
+        var relevant = mutations.some(function (m) {
+          return m.type === 'childList' ||
+                 (m.type === 'attributes' &&
+                  m.attributeName !== 'style' &&
+                  m.attributeName !== 'height');
+        });
+        if (relevant) setTimeout(equalizeHeights, 50);
+      });
+
+      flkty.getCellElements().forEach(function (cell) {
+        observer.observe(cell, {
+          childList:     true,
+          attributes:    true,
+          subtree:       true,
+          characterData: true
+        });
+      });
+    }
+
+    /**
+     * Initialise equal-height for all carousels found inside `root`.
+     * Skips any carousel already initialised (guarded by data-equal-height-init).
+     */
+    function initCarousels(root) {
+      var carousels = (root || document).querySelectorAll('[data-slideshow][data-equal-height]');
+      carousels.forEach(function (carousel) {
+        if (carousel.dataset.equalHeightInit) return;
+        carousel.dataset.equalHeightInit = '1';
+
+        var flkty = Flickity.data(carousel);
+        if (flkty) {
+          setupEqualHeight(flkty, carousel);
+        } else {
+          waitForFlickity(carousel, function (instance) {
+            setupEqualHeight(instance, carousel);
+          });
+        }
+      });
+    }
+
+    /* ── Bootstrap on page load ── */
+    initCarousels();
+
+    /**
+     * ✅ AJAX FIX: The [data-recent-viewed-products] section loads its
+     * HTML via XHR after DOMContentLoaded. Watch for the inner HTML
+     * being swapped in, then re-scan for new carousels.
+     */
+
+     function retryResolveFitmentLabels(attemptsLeft) {
+  if (typeof window.doResolveFitmentLabels === 'function') {
+    window.doResolveFitmentLabels();
+  }
+  if (attemptsLeft > 1) {
+    setTimeout(function() { retryResolveFitmentLabels(attemptsLeft - 1); }, 600);
+  }
+}
+
+
+    var recentViewedContainers = document.querySelectorAll('[data-recent-viewed-products]');
+    recentViewedContainers.forEach(function (container) {
+      var ajaxObserver = new MutationObserver(function (mutations) {
+        mutations.forEach(function (m) {
+          if (m.type === 'childList' && m.addedNodes.length > 0) {
+            setTimeout(function () { initCarousels(container); }, 200);
+setTimeout(function() { retryResolveFitmentLabels(3); }, 300);          }
+        });
+      });
+      ajaxObserver.observe(container, { childList: true, subtree: false });
+    });
+
+  });
+</script>
+{% schema %}
+{
+  "name": "t:sections.recently-viewed-products.name",
+  "class": "recently-viewed-products-section hidden",
+  "tag": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:global.general_labels.general"
+    },
+    {
+      "type": "select",
+      "id": "section_visibility",
+      "label": "t:global.section_visibility.label",
+      "default": "always",
+      "options": [
+        {
+          "label": "t:global.section_visibility.options.always.label",
+          "value": "always"
+        },
+        {
+          "label": "t:global.section_visibility.options.small.label",
+          "value": "small"
+        },
+        {
+          "label": "t:global.section_visibility.options.large.label",
+          "value": "large"
+        }
+      ]
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "t:global.heading.label",
+      "info": "t:global.heading.info",
+      "default": "Recently viewed products"
+    },
+   {
+      "type": "select",
+      "id": "highlight_style",
+      "label": "t:global.highlight_style.label",
+      "default": "underline",
+      "options": [
+        {
+          "value": "underline",
+          "label": "t:global.highlight_style.options.underline.label"
+        },
+        {
+          "value": "shape_2",
+          "label": "t:global.highlight_style.options.shape_2.label"
+        },
+        {
+          "value": "shape_3",
+          "label": "t:global.highlight_style.options.shape_3.label"
+        },
+        {
+          "value": "shape_4",
+          "label": "t:global.highlight_style.options.shape_4.label"
+        },
+        {
+          "value": "shape_5",
+          "label": "t:global.highlight_style.options.shape_5.label"
+        },
+        {
+          "value": "shape_6",
+          "label": "t:global.highlight_style.options.shape_6.label"
+        },
+        {
+          "value": "background",
+          "label": "t:global.highlight_style.options.background.label"
+        },
+          {
+            "value": "no_shape",
+            "label": "t:global.highlight_style.options.no_shape.label"
+          }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "bg__color",
+      "label": "t:global.bg__color.label",
+      "default": "gradient",
+      "options": [
+        {
+          "value": "gradient",
+          "label": "t:global.bg__color.options.gradient.label"
+        },
+        {
+          "value": "solid",
+          "label": "t:global.bg__color.options.solid.label"
+        }
+      ]
+    },
+    {
+      "type":"checkbox",
+      "id":"heading_animation",
+      "label":"t:global.heading_animation.label",
+      "info":"t:global.heading_animation.info"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "t:global.heading.heading_size.label",
+      "default": "h2",
+      "options": [
+        {
+          "value": "h1",
+          "label": "H1"
+        },
+        {
+          "value": "h2",
+          "label": "H2"
+        },
+        {
+          "value": "h3",
+          "label": "H3"
+        },
+        {
+          "value": "h4",
+          "label": "H4"
+        },
+        {
+          "value": "h5",
+          "label": "H5"
+        },
+        {
+          "value": "h6",
+          "label": "H6"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "seo_heading",
+      "default": "h2",
+      "label": "t:global.heading.heading_tag.label",
+      "info": "t:global.heading.heading_tag.info",
+      "options": [
+        {
+          "value": "h1",
+          "label": "H1"
+        },
+        {
+          "value": "h2",
+          "label": "H2"
+        },
+        {
+          "value": "h3",
+          "label": "H3"
+        },
+        {
+          "value": "h4",
+          "label": "H4"
+        },
+        {
+          "value": "h5",
+          "label": "H5"
+        },
+        {
+          "value": "h6",
+          "label": "H6"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "t:global.heading_alignment.label",
+      "default": "text-left",
+      "options": [
+        {
+          "label": "t:global.heading_alignment.options.left.label",
+          "value": "text-left"
+        },
+        {
+          "label": "t:global.heading_alignment.options.center.label",
+          "value": "text-center"
+        },
+        {
+          "label": "t:global.heading_alignment.options.right.label",
+          "value": "text-right"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "t:sections.recently-viewed-products.settings.layout.label"
+    },
+    {
+      "type": "select",
+      "id": "collection_style",
+      "default": "carousel",
+      "label": "t:sections.recently-viewed-products.settings.collection_style.label",
+      "options": [
+        {
+          "value": "carousel",
+          "label": "t:sections.recently-viewed-products.settings.collection_style.options.carousel"
+        },
+        {
+          "value": "grid",
+          "label": "t:sections.recently-viewed-products.settings.collection_style.options.grid"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "min": 2,
+      "max": 25,
+      "step": 1,
+      "default": 4,
+      "label": "t:sections.recently-viewed-products.settings.products_to_show.label"
+    },
+    {
+      "type": "select",
+      "id": "card_size",
+      "default": "small",
+      "label": "t:sections.recently-viewed-products.settings.card_size.label",
+      "options": [
+        {
+          "value": "small",
+          "label": "t:global.general_labels.small"
+        },
+        {
+          "value": "medium",
+          "label": "t:global.general_labels.medium"
+        },
+        {
+          "value": "large",
+          "label": "t:global.general_labels.large"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "grid_image_size",
+      "label": "t:global.grid_image_size.label",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": "t:global.grid_image_size.options.auto.label"
+        },
+        {
+          "value": "landscape",
+          "label": "t:global.grid_image_size.options.landscape.label"
+        },
+        {
+          "value": "portrait",
+          "label": "t:global.grid_image_size.options.portrait.label"
+        },
+        {
+          "value": "square",
+          "label": "t:global.grid_image_size.options.square.label"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "grid_image_fit",
+      "label": "t:sections.recently-viewed-products.settings.grid_image_fit.label",
+      "default": "cover",
+      "options": [
+        {
+          "value": "cover",
+          "label": "t:sections.recently-viewed-products.settings.grid_image_fit.options.cover"
+        },
+        {
+          "value": "contain",
+          "label": "t:sections.recently-viewed-products.settings.grid_image_fit.options.contain"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "t:sections.recently-viewed-products.settings.carousel.label"
+    },
+    {
+      "type": "select",
+      "id": "slider_thumbnail",
+      "label": "t:sections.recently-viewed-products.settings.slider_thumbnail.label",
+      "default": "only-arrow",
+      "options": [
+        {
+          "value": "dots",
+          "label": "t:sections.recently-viewed-products.settings.slider_thumbnail.options.dots"
+        },
+        {
+          "value": "only-arrow",
+          "label": "t:sections.recently-viewed-products.settings.slider_thumbnail.options.arrows"
+        }
+      ] 
+    },
+    {
+      "type": "header",
+      "content": "t:global.general_labels.colors"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "default": "primary",
+      "label": "t:global.color_scheme.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_gradient",
+      "label": "t:global.general_labels.gradient",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "t:global.section_padding.label"
+    },
+    {
+      "type": "range",
+      "id": "top_space_desktop",
+      "label": "t:global.section_padding.options.top_space_desktop.label",
+      "default": 70,
+      "min": 0,
+      "max": 150,
+      "step": 5
+    },
+    {
+      "type": "range",
+      "id": "bottom_space_desktop",
+      "label": "t:global.section_padding.options.bottom_space_desktop.label",
+      "default": 70,
+      "min": 0,
+      "max": 150,
+      "step": 5
+    },
+    {
+      "type": "range",
+      "id": "top_space_mobile",
+      "label": "t:global.section_padding.options.top_space_mobile.label",
+      "default": 40,
+      "min": 0,
+      "max": 100,
+      "step": 5
+    },
+    {
+      "type": "range",
+      "id": "bottom_space_mobile",
+      "label": "t:global.section_padding.options.bottom_space_mobile.label",
+      "default": 40,
+      "min": 0,
+      "max": 100,
+      "step": 5
+    },
+    {
+      "type":"checkbox",
+      "id":"show_product_brand",
+      "label":"Show Product Brand",
+      "default":false
+    },
+    {
+      "type":"header",
+      "content":"Add to cart Button"
+    },
+    {
+      "type":"checkbox",
+      "id":"show_add_to_cart_button_only",
+      "label":"Show",
+      "default":true
+    },
+    {
+      "type":"header",
+      "content":"Custom CSS Class"
+    },
+    {
+      "type":"text",
+      "id":"css_class",
+      "label":"CSS Class"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.recently-viewed-products.name"
+    }
+  ]
+}
+{% endschema %}

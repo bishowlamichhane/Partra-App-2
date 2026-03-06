@@ -1,0 +1,96 @@
+<div
+  class="complimentory-product-grid"
+  data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit={{ block.settings.products_count }}&intent=complementary"
+  product-recommendations
+  {{ block.shopify_attributes }}
+>
+{% if recommendations.performed and recommendations.products_count > 0 %}
+  <h3 class="complimentory-heading-text">{{ block.settings.heading }}</h3>
+
+  <div class="related-product-grid">
+    <div class="product-grid-wrapper" data-grid>
+      
+        {%- for product in recommendations.products limit: block.settings.products_count -%}
+          {% if product.available %}
+
+          {% assign aos_delay = forloop.index | times: 100 %}
+          {% liquid
+            capture placeholderIndex
+              cycle cycleGroup: '1', '2', '3', '4'
+            endcapture
+          %}
+          <div class="{% if cardSize == 'large' %}card-size-large{% elsif cardSize == 'medium' %}card-size-medium{% elsif cardSize == 'small' %}card-size-small{% else %}card-size-default{% endif %} product-grid-box">
+            {% render 'product-card-grid',
+              section: section,
+              cardProduct: product,
+              showCount: true,
+              comparePrice: true,
+              unitPrice: true,
+              cycleIndex: placeholderIndex,
+              gridImageSize: section.settings.grid_image_size,
+              quickViewtrue: true,
+              compareTrue: true,
+              aosDelay: aos_delay,
+            custom_variant_id: product.selected_or_first_available_variant.id,
+            %}
+          </div>
+      {% endif %}
+        {%- endfor -%}
+
+      
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+{% comment %}
+  <div
+    id="complementary-products-{{ section.id }}"
+    class="complimentory-wrapper"
+    tabindex="0"
+  >
+    <div
+      class="complimentory-slider slider"
+      {% if recommendations.products_count > 2 %}
+        data-slideshow='
+          {
+           "cellAlign": "left",
+          "wrapAround": false,
+          "contain": true,
+          "resize": true,
+          "pageDots": false,
+          "draggable": true,
+          "groupCells": true,
+          "prevNextButtons": false,
+           "cellSelector":".complementary-product-item"
+           }
+        '
+      {% endif %}
+    >
+      {% if recommendations.products_count > 2 %}
+        {% render 'carousal-arrows', class: 'custom-navigation-button-icon' %}
+      {% endif %}
+      {%- for product in recommendations.products limit: block.settings.products_count -%}
+        {% liquid
+          capture placeholderIndex
+            cycle cycleGroup: '1', '2', '3', '4'
+          endcapture
+        %}
+        <div class="col-md-6 col-lg-6 col-6 complementary-product-item">
+          {% render 'product-card-grid', section: section, cardProduct: product, cycleIndex: placeholderIndex, complementary:true  %}
+        </div>
+      {% else %}
+        {% for i in (1..section.settings.products_to_show) %}
+          {% liquid
+            capture placeholderIndex
+              cycle cycleGroup: '1', '2', '3', '4'
+            endcapture
+          %}
+          <div class="col-md-6 col-lg-6 complementary-product-item">
+            {% render 'product-card-grid', cycleIndex: placeholderIndex,complementary:true %}
+          </div>
+        {% endfor %}
+      {% endfor %}
+    </div>
+  </div>
+{% endcomment %}

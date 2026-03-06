@@ -1,0 +1,299 @@
+{% comment %}
+  IMPORTANT: THIS BLOCK IS ADDED FROM PARTRA APP - DO NOT REMOVE IT
+  If you need to modify this code, please contact Partra support
+  App: Partra Verify  Fitment
+  Version: 1.0
+{% endcomment %}
+
+{% liquid
+  assign vf = shop.metafields.fitment.settings.value.verifyFitment
+  assign fd = shop.metafields.custom.vehicle_fitment_data.value
+%}
+
+{{ 'verify-fitment.css' | asset_url | stylesheet_tag }}
+
+{% assign fitments_json = '' %}
+{% assign has_fitments = false %}
+
+{% for mf in product.metafields.custom %}
+  {% assign key = mf[0] %}
+  {% assign metafield = mf[1] %}
+
+  {% if key contains 'vehicle_fitment' and metafield.value != blank %}
+    {% assign fitments_json = fitments_json | append: metafield.value | append: ',' %}
+    {% assign has_fitments = true %}
+  {% endif %}
+{% endfor %}
+
+{% assign fitments_json = fitments_json | strip | replace_last: ',', '' %}
+{% assign selected_variant = product.selected_or_first_available_variant %}
+{% assign is_universal = selected_variant.metafields.custom.isuniversal.value %}
+
+{% if vf.settings.active and is_universal == false %}  <style>
+    :root {
+      --vf-bg: {{ vf.colors.containerBackground }};
+      --vf-border: {{ vf.colors.containerBorder }};
+      --vf-title: {{ vf.colors.title }};
+      --vf-subtitle: {{ vf.colors.subtitle }};
+      --vf-select-bg: {{ vf.colors.selectBackground }};
+      --vf-select-border: {{ vf.colors.selectBorder }};
+      --vf-select-text: {{ vf.colors.selectText }};
+      --vf-verify-bg: {{ vf.colors.verifyButtonBackground }};
+      --vf-verify-text: {{ vf.colors.verifyButtonText }};
+      --vf-clear-bg: {{ vf.colors.clearButtonBackground }};
+      --vf-clear-text: {{ vf.colors.clearButtonText }};
+
+      --vf-font-plate: 'UKNumberPlate', sans-serif;
+
+      --skeleton-bg: #e0e0e0;
+      --skeleton-shine: #f0f0f0;
+    }
+  </style>
+
+  <div id="vf-skeleton-container" class="vf-skeleton-container">
+    <div class="vf-skeleton-content">
+      <div class="vf-skeleton-select"></div>
+      <div class="vf-skeleton-select"></div>
+      <div class="vf-skeleton-select"></div>
+    </div>
+  </div>
+
+  <div class="verify-fitment-vertical-wrapper hidden" id="verify-fitment-wrapper">
+    <div
+      class="verify-fitment-vertical"
+      id="verify-fitment"
+      data-product-id="{{ product.id }}"
+    >
+      <!-- Toggle Buttons -->
+      <div class="vf-vertical-toggle">
+        <button class="vf-vertical-btn active" data-vf-mode="registration">
+          <span class="fw-message-icon by-registration-icon">
+            <svg width="22" height="14" viewBox="0 0 22 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect y="0.362305" width="3.6115" height="3.6115" fill="currentColor"></rect>
+              <rect y="5.17773" width="3.6115" height="3.6115" fill="currentColor"></rect>
+              <rect x="4.81592" y="0.362305" width="3.6115" height="3.6115" fill="currentColor"></rect>
+              <rect x="4.81592" y="5.17773" width="3.6115" height="3.6115" fill="currentColor"></rect>
+              <rect y="9.99316" width="3.6115" height="3.6115" fill="currentColor"></rect>
+              <rect x="4.81592" y="9.99316" width="3.6115" height="3.6115" fill="currentColor"></rect>
+              <rect x="9.63159" y="0.362305" width="3.6115" height="3.6115" fill="currentColor"></rect>
+              <path d="M9.63159 5.17773H13.2431L10.8354 8.78923H9.63159V5.17773Z" fill="currentColor"></path>
+              <path d="M16.9791 6.25176C16.9217 6.33563 16.9007 6.43597 16.9226 6.53085C16.9454 6.62549 17.007 6.70688 17.0956 6.75648C17.1842 6.80608 17.2913 6.81913 17.3933 6.79356C17.4953 6.76799 17.5832 6.70594 17.6382 6.62071L19.623 3.63731C20.0417 3.00541 19.846 2.19408 19.1852 1.82261L18.8502 1.63509L18.9165 1.53548L18.9175 1.53524C19.1816 1.13313 19.0553 0.618149 18.6353 0.383066C18.2153 0.147964 17.6584 0.281334 17.3894 0.680719L17.3222 0.780564L17.2178 0.72213C17.0357 0.62021 16.7946 0.67838 16.679 0.85211L9.85414 11.1095C9.81892 11.1637 9.79782 11.2242 9.79371 11.2855L9.6694 13.264L9.67039 13.2638C9.66162 13.3972 9.73025 13.5206 9.85043 13.5879C9.97039 13.6542 10.1217 13.6547 10.246 13.5868L12.1076 12.5815C12.1661 12.5499 12.2151 12.505 12.2506 12.4517L18.8533 2.52691C19.077 2.71018 19.1238 3.0217 18.9637 3.26743L16.9791 6.25176ZM11.6463 12.0003L10.4919 12.625L10.5684 11.397L16.0268 3.19217L17.105 3.79646L11.6463 12.0003ZM17.5231 3.16667L16.4452 2.56329L17.1294 1.53479L18.2074 2.13816L17.5231 3.16667Z" fill="currentColor"></path>
+            </svg>
+          </span>
+          By Registration
+        </button>
+        <button class="vf-vertical-btn" data-vf-mode="model">
+          <span class="fw-message-icon">
+            <svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M18.8781 8.08438C18.6744 7.69501 18.391 7.35079 18.0539 7.07617L16.6686 2.01454C16.3445 0.827634 15.2721 0 14.0609 0H5.19685C3.9856 0 2.91327 0.827634 2.58916 2.01454L1.20568 7.07448C0.446343 7.6952 0 8.63005 0 9.63263V16.7126C0 17.4537 0.594507 18.0575 1.32421 18.0575H3.49111C4.22081 18.0575 4.81532 17.4537 4.81532 16.7126V15.0479H14.446V16.7126C14.446 17.4537 15.0405 18.0575 15.7702 18.0575H17.9371C18.6668 18.0575 19.2613 17.4537 19.2613 16.7126V9.63263C19.2595 9.09278 19.1281 8.5565 18.8781 8.08438ZM3.58017 12.0101C2.98197 12.0101 2.49673 11.5172 2.49673 10.9097C2.49673 10.3021 2.98197 9.80932 3.58017 9.80932C4.17653 9.80932 4.66362 10.3021 4.66362 10.9097C4.66362 11.5172 4.17653 12.0101 3.58017 12.0101ZM4.0154 2.41698C4.16356 1.88089 4.64881 1.50469 5.19702 1.50469H14.061C14.6093 1.50469 15.0945 1.88089 15.2427 2.41698L16.4335 6.77148H2.82468L4.0154 2.41698ZM11.481 11.6619H7.77688C7.36757 11.6619 7.03606 11.3252 7.03606 10.9095C7.03606 10.4938 7.36757 10.1571 7.77688 10.1571H11.481C11.8903 10.1571 12.2218 10.4938 12.2218 10.9095C12.2218 11.3252 11.8903 11.6619 11.481 11.6619ZM15.4926 9.80916C16.0908 9.80916 16.576 10.302 16.576 10.9095C16.576 11.5171 16.0908 12.0099 15.4926 12.0099C14.8962 12.0099 14.4091 11.5171 14.4091 10.9095C14.4091 10.302 14.8962 9.80916 15.4926 9.80916Z" fill="currentColor"></path>
+            </svg>
+          </span>
+          By Model
+        </button>
+      </div>
+
+      <!-- Header -->
+      <div class="vf-vertical-header">
+        <div class="vf-vertical-header-content">
+          <div class="vf-vertical-title" data-vf-title="model">
+            <span>
+              <svg width="36" height="27" viewBox="0 0 36 27" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M15.839 16.3113C15.841 14.7501 16.2365 13.2136 16.9905 11.8385C17.7445 10.4634 18.8335 9.2924 20.1607 8.4296C21.4878 7.5668 23.012 7.03901 24.5974 6.89319C26.1829 6.74737 27.7806 6.98804 29.2483 7.59379C28.4396 5.6653 27.4779 3.5761 26.8622 2.70471C25.6856 1.04763 23.9771 0.586937 22.7896 0.383374C20.8348 0.0903957 18.8578 -0.0350735 16.8809 0.00838977C14.904 -0.0350554 12.9269 0.0904138 10.9722 0.383374C9.78829 0.586937 8.05794 1.04763 6.89952 2.70471C6.23653 3.63681 5.18375 5.96172 4.34954 8.00806C3.82686 7.48985 3.12491 7.18272 2.38241 7.14738H1.73034C1.27231 7.15019 0.833856 7.32982 0.509973 7.64734C0.18609 7.96486 0.00286577 8.39471 0 8.84374C0 9.20087 0 9.59371 0 10.0687C0.0130173 10.5274 0.2057 10.9637 0.538065 11.2868C0.87043 11.61 1.31696 11.7953 1.78499 11.8043H2.5427H2.6447C2.55484 11.921 2.46984 12.04 2.3897 12.1615C1.55724 13.3992 1.13253 14.8578 1.17299 16.3399V24.5931C1.17201 25.0481 1.35445 25.4851 1.68059 25.8088C2.00674 26.1326 2.45015 26.3169 2.91426 26.3216H5.19103C5.42362 26.3235 5.65429 26.2801 5.86968 26.1941C6.08508 26.108 6.28093 25.9809 6.44591 25.8202C6.61088 25.6595 6.74171 25.4682 6.83083 25.2576C6.91995 25.047 6.96558 24.8211 6.96509 24.5931V23.3003H18.9864C18.8808 23.2039 18.7752 23.1074 18.6695 23.0039C17.7696 22.1274 17.056 21.0845 16.5701 19.9357C16.0842 18.7869 15.8358 17.5549 15.839 16.3113ZM10.2728 17.2184H7.04888C6.68561 17.2184 6.33722 17.0769 6.08035 16.8251C5.82348 16.5733 5.67917 16.2317 5.67917 15.8756V15.0471C5.67906 14.8417 5.72697 14.6392 5.81922 14.4548C5.91147 14.2705 6.04561 14.1094 6.21131 13.9839C6.37701 13.8583 6.56987 13.7717 6.77507 13.7306C6.98026 13.6896 7.19232 13.6952 7.39495 13.7471L10.6189 14.5756C10.9434 14.6579 11.226 14.8539 11.413 15.1266C11.6 15.3994 11.6785 15.7299 11.6336 16.0556C11.5887 16.3813 11.4235 16.6795 11.1694 16.8938C10.9152 17.1081 10.5898 17.2236 10.2546 17.2184H10.2728ZM31.7655 19.879C32.5661 18.5242 32.8886 16.9483 32.6831 15.3956C32.4777 13.8428 31.7556 12.3998 30.6289 11.2901C29.6718 10.3429 28.4627 9.6781 27.1393 9.37117C25.8158 9.06424 24.4311 9.12752 23.1425 9.55383C21.8539 9.98013 20.7132 10.7523 19.85 11.7827C18.9869 12.813 18.436 14.0601 18.2599 15.3821C18.0839 16.7042 18.2897 18.0481 18.8541 19.2612C19.4185 20.4742 20.3187 21.5077 21.4525 22.244C22.5862 22.9804 23.908 23.3901 25.2674 23.4266C26.6269 23.463 27.9695 23.1248 29.1426 22.4503L32.5414 25.7823C32.895 26.1004 33.3602 26.2724 33.84 26.2623C34.3198 26.2523 34.777 26.0609 35.1164 25.7282C35.4557 25.3956 35.6509 24.9473 35.6612 24.4769C35.6714 24.0066 35.496 23.5505 35.1715 23.2039L31.7655 19.879ZM28.4505 19.2183C27.8647 19.7911 27.1189 20.1809 26.3073 20.3384C25.4956 20.4959 24.6546 20.414 23.8904 20.1031C23.1262 19.7922 22.4731 19.2663 22.0137 18.5917C21.5542 17.9171 21.309 17.1242 21.309 16.3131C21.309 15.5019 21.5542 14.709 22.0137 14.0344C22.4731 13.3599 23.1262 12.8339 23.8904 12.523C24.6546 12.2121 25.4956 12.1303 26.3073 12.2878C27.1189 12.4452 27.8647 12.835 28.4505 13.4078C28.8412 13.7885 29.1512 14.2412 29.3628 14.7398C29.5743 15.2384 29.6833 15.7731 29.6833 16.3131C29.6833 16.8531 29.5743 17.3878 29.3628 17.8864C29.1512 18.385 28.8412 18.8376 28.4505 19.2183Z" fill="#0072BB"/>
+              </svg>
+              {{ vf.settings.modelTitle }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Result Display -->
+      <div class="vf-result-container hidden" id="vf-result-container">
+        <div class="vf-result-message">
+          <div class="vf-success-icon hidden">
+            {% render 'success-car' %}
+          </div>
+          <div class="vf-error-icon hidden">
+            {% render 'error-car' %}
+          </div>
+          <div class="vf-result-icon"></div>
+          <div class="vf-result-wrapper">
+            <div class="vf-result-text"></div>
+            <div class="vf-vehicle-details"></div>
+          </div>
+        </div>
+        <div id="vf-actions-row" class="vf-actions-row">
+          <div
+            id="vf-result-plate-wrapper"
+            class="vf-result-plate-wrapper"
+          >
+            <div
+              class="vf-result"
+            >
+              <img
+                src="https://cdn.shopify.com/s/files/1/0949/9443/2370/files/Rectangle_4_1.png?v=1769747913"
+                height="40"
+                width="27"
+                style="height: 40px; width: 27px;"
+              >
+            </div>
+            <input
+              class="plate-inline"
+              readonly
+              id="vf-result-plate"
+            >
+          </div>
+          <div id="vf-browse-error-tooltip" class="vf-browse-error hidden"></div>
+
+          <button
+            class="vf-browse-products"
+
+            id="vf-browse-products"
+          >
+            Browse Compatible Products
+          </button>
+         <button class="vf-change-vehicle" id="vf-change-vehicle">Change Vehicle</button>
+
+        </div>
+      </div>
+
+      <!-- Model Selection Content -->
+      <!-- Model Selection Content -->
+      <!-- Model Selection Content -->
+      <div class="vf-vertical-content-wrapper">
+        <div class="vf-vertical-content" data-vf-content="model">
+          <div class="vf-vertical-select-grid">
+            <div class="vf-select-group" id="vf-make-select">
+              {% render 'custom-select',
+                id: 'vf-make',
+                name: 'make',
+                placeholder: 'Make',
+                options: fd.options_lookup.make,
+                searchable: true,
+                class: 'vf-custom-select'
+              %}
+            </div>
+            <div class="vf-select-group" id="vf-model-select">
+              {% render 'custom-select',
+                id: 'vf-model',
+                name: 'model',
+                placeholder: 'Model',
+                options: false,
+                searchable: true,
+                class: 'vf-custom-select'
+              %}
+            </div>
+            <div class="vf-select-group" id="vf-engine-select">
+              {% render 'custom-select',
+                id: 'vf-engine',
+                name: 'engine',
+                placeholder: 'Engine',
+                options: false,
+                searchable: true,
+                class: 'vf-custom-select'
+              %}
+            </div>
+            <div class="vf-select-group" id="vf-year-select">
+              {% render 'custom-select',
+                id: 'vf-year',
+                name: 'year',
+                placeholder: 'Year',
+                options: false,
+                searchable: true,
+                class: 'vf-custom-select'
+              %}
+            </div>
+          </div>
+
+          <div class="vf-vertical-actions">
+            <button class="vf-vertical-btn-action primary" id="vf-check">{{ vf.settings.searchText }}</button>
+          </div>
+        </div>
+        <div class="vf-error-message " id="vf-error-message-model">
+          <div class="vf-message-wrapper">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M9.88867 0.509766C15.0682 0.509799 19.2674 4.70924 19.2676 9.88965C19.2676 15.0702 15.0683 19.2705 9.88867 19.2705C4.70898 19.2705 0.509766 15.0702 0.509766 9.88965C0.509955 4.70922 4.7091 0.509766 9.88867 0.509766Z" fill="#FE0101" stroke="white" stroke-width="1.01972"></path>
+              <path d="M9.45375 11.4948C9.33901 11.4948 9.24513 11.4583 9.17211 11.3852C9.0991 11.3018 9.06259 11.2079 9.06259 11.1036V4.39117C9.06259 4.27643 9.0991 4.18254 9.17211 4.10953C9.24513 4.03651 9.33901 4 9.45375 4H11.2531C11.3679 4 11.4617 4.03651 11.5348 4.10953C11.6078 4.18254 11.6443 4.27643 11.6443 4.39117V11.1036C11.6443 11.2079 11.6078 11.3018 11.5348 11.3852C11.4617 11.4583 11.3679 11.4948 11.2531 11.4948H9.45375ZM9.39117 14.9527C9.27643 14.9527 9.18254 14.9162 9.10953 14.8432C9.03651 14.7597 9 14.6658 9 14.5615V12.637C9 12.5222 9.03651 12.4284 9.10953 12.3553C9.18254 12.2719 9.27643 12.2302 9.39117 12.2302H11.3157C11.42 12.2302 11.5087 12.2719 11.5817 12.3553C11.6652 12.4284 11.7069 12.5222 11.7069 12.637V14.5615C11.7069 14.6658 11.6652 14.7597 11.5817 14.8432C11.5087 14.9162 11.42 14.9527 11.3157 14.9527H9.39117Z" fill="white"></path>
+            </svg>
+            <span id="vf-error-text-model"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Registration Content -->
+      <div class="vf-vertical-content-registration active" data-vf-content="registration">
+        <div class="vf-vertical-registration-title hidden">
+          <span>
+            <svg width="36" height="27" viewBox="0 0 36 27" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M15.839 16.3113C15.841 14.7501 16.2365 13.2136 16.9905 11.8385C17.7445 10.4634 18.8335 9.2924 20.1607 8.4296C21.4878 7.5668 23.012 7.03901 24.5974 6.89319C26.1829 6.74737 27.7806 6.98804 29.2483 7.59379C28.4396 5.6653 27.4779 3.5761 26.8622 2.70471C25.6856 1.04763 23.9771 0.586937 22.7896 0.383374C20.8348 0.0903957 18.8578 -0.0350735 16.8809 0.00838977C14.904 -0.0350554 12.9269 0.0904138 10.9722 0.383374C9.78829 0.586937 8.05794 1.04763 6.89952 2.70471C6.23653 3.63681 5.18375 5.96172 4.34954 8.00806C3.82686 7.48985 3.12491 7.18272 2.38241 7.14738H1.73034C1.27231 7.15019 0.833856 7.32982 0.509973 7.64734C0.18609 7.96486 0.00286577 8.39471 0 8.84374C0 9.20087 0 9.59371 0 10.0687C0.0130173 10.5274 0.2057 10.9637 0.538065 11.2868C0.87043 11.61 1.31696 11.7953 1.78499 11.8043H2.5427H2.6447C2.55484 11.921 2.46984 12.04 2.3897 12.1615C1.55724 13.3992 1.13253 14.8578 1.17299 16.3399V24.5931C1.17201 25.0481 1.35445 25.4851 1.68059 25.8088C2.00674 26.1326 2.45015 26.3169 2.91426 26.3216H5.19103C5.42362 26.3235 5.65429 26.2801 5.86968 26.1941C6.08508 26.108 6.28093 25.9809 6.44591 25.8202C6.61088 25.6595 6.74171 25.4682 6.83083 25.2576C6.91995 25.047 6.96558 24.8211 6.96509 24.5931V23.3003H18.9864C18.8808 23.2039 18.7752 23.1074 18.6695 23.0039C17.7696 22.1274 17.056 21.0845 16.5701 19.9357C16.0842 18.7869 15.8358 17.5549 15.839 16.3113ZM10.2728 17.2184H7.04888C6.68561 17.2184 6.33722 17.0769 6.08035 16.8251C5.82348 16.5733 5.67917 16.2317 5.67917 15.8756V15.0471C5.67906 14.8417 5.72697 14.6392 5.81922 14.4548C5.91147 14.2705 6.04561 14.1094 6.21131 13.9839C6.37701 13.8583 6.56987 13.7717 6.77507 13.7306C6.98026 13.6896 7.19232 13.6952 7.39495 13.7471L10.6189 14.5756C10.9434 14.6579 11.226 14.8539 11.413 15.1266C11.6 15.3994 11.6785 15.7299 11.6336 16.0556C11.5887 16.3813 11.4235 16.6795 11.1694 16.8938C10.9152 17.1081 10.5898 17.2236 10.2546 17.2184H10.2728ZM31.7655 19.879C32.5661 18.5242 32.8886 16.9483 32.6831 15.3956C32.4777 13.8428 31.7556 12.3998 30.6289 11.2901C29.6718 10.3429 28.4627 9.6781 27.1393 9.37117C25.8158 9.06424 24.4311 9.12752 23.1425 9.55383C21.8539 9.98013 20.7132 10.7523 19.85 11.7827C18.9869 12.813 18.436 14.0601 18.2599 15.3821C18.0839 16.7042 18.2897 18.0481 18.8541 19.2612C19.4185 20.4742 20.3187 21.5077 21.4525 22.244C22.5862 22.9804 23.908 23.3901 25.2674 23.4266C26.6269 23.463 27.9695 23.1248 29.1426 22.4503L32.5414 25.7823C32.895 26.1004 33.3602 26.2724 33.84 26.2623C34.3198 26.2523 34.777 26.0609 35.1164 25.7282C35.4557 25.3956 35.6509 24.9473 35.6612 24.4769C35.6714 24.0066 35.496 23.5505 35.1715 23.2039L31.7655 19.879ZM28.4505 19.2183C27.8647 19.7911 27.1189 20.1809 26.3073 20.3384C25.4956 20.4959 24.6546 20.414 23.8904 20.1031C23.1262 19.7922 22.4731 19.2663 22.0137 18.5917C21.5542 17.9171 21.309 17.1242 21.309 16.3131C21.309 15.5019 21.5542 14.709 22.0137 14.0344C22.4731 13.3599 23.1262 12.8339 23.8904 12.523C24.6546 12.2121 25.4956 12.1303 26.3073 12.2878C27.1189 12.4452 27.8647 12.835 28.4505 13.4078C28.8412 13.7885 29.1512 14.2412 29.3628 14.7398C29.5743 15.2384 29.6833 15.7731 29.6833 16.3131C29.6833 16.8531 29.5743 17.3878 29.3628 17.8864C29.1512 18.385 28.8412 18.8376 28.4505 19.2183Z" fill="#0072BB"/>
+            </svg>
+            {{ vf.settings.title }}
+          </span>
+        </div>
+        <div class="vf-vertical-input-container hidden">
+          <div class="vf-plate-holder">
+            <div class="vf-uk-flag">
+              <img
+                src="https://cdn.shopify.com/s/files/1/0949/9443/2370/files/Rectangle_4_1.png?v=1769747913"
+                height="30"
+                width="40"
+              >
+            </div>
+            <input type="text" id="vf-plate" placeholder="ENTER REG" maxlength="10">
+          </div>
+
+          <div class="vf-vertical-actions">
+            <button class="vf-vertical-btn-action primary" id="vf-check-plate">{{ vf.settings.searchText }}</button>
+          </div>
+        </div>
+        <div id="vf-reg-loading-tooltip" class="vf-reg-loading-tooltip hidden">
+          <img
+            class="fw-message-icon"
+            width="20"
+            height="20"
+            src="https://cdn.shopify.com/s/files/1/0949/9443/2370/files/WHEEL.svg?v=1769746827"
+            alt=""
+          >
+
+          Please wait a short moment while we retrieve your vehicle details.
+        </div>
+        <div class="vf-error-message hidden" id="vf-error-message">
+          <div class="vf-message-wrapper">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M9.88867 0.509766C15.0682 0.509799 19.2674 4.70924 19.2676 9.88965C19.2676 15.0702 15.0683 19.2705 9.88867 19.2705C4.70898 19.2705 0.509766 15.0702 0.509766 9.88965C0.509955 4.70922 4.7091 0.509766 9.88867 0.509766Z" fill="#FE0101" stroke="white" stroke-width="1.01972"/>
+              <path d="M9.45375 11.4948C9.33901 11.4948 9.24513 11.4583 9.17211 11.3852C9.0991 11.3018 9.06259 11.2079 9.06259 11.1036V4.39117C9.06259 4.27643 9.0991 4.18254 9.17211 4.10953C9.24513 4.03651 9.33901 4 9.45375 4H11.2531C11.3679 4 11.4617 4.03651 11.5348 4.10953C11.6078 4.18254 11.6443 4.27643 11.6443 4.39117V11.1036C11.6443 11.2079 11.6078 11.3018 11.5348 11.3852C11.4617 11.4583 11.3679 11.4948 11.2531 11.4948H9.45375ZM9.39117 14.9527C9.27643 14.9527 9.18254 14.9162 9.10953 14.8432C9.03651 14.7597 9 14.6658 9 14.5615V12.637C9 12.5222 9.03651 12.4284 9.10953 12.3553C9.18254 12.2719 9.27643 12.2302 9.39117 12.2302H11.3157C11.42 12.2302 11.5087 12.2719 11.5817 12.3553C11.6652 12.4284 11.7069 12.5222 11.7069 12.637V14.5615C11.7069 14.6658 11.6652 14.7597 11.5817 14.8432C11.5087 14.9162 11.42 14.9527 11.3157 14.9527H9.39117Z" fill="white"/>
+            </svg>
+            <span id="vf-error-text"></span>
+          </div>
+        </div>
+      </div>
+      <!-- Error Message -->
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      window.verifyFitmentData = {
+        fitmentData: {{ fd | json }},
+        productFitments: [
+          {% assign first = true %}
+          {% for mf in product.metafields.custom %}
+            {% assign key = mf[0] %}
+            {% assign metafield = mf[1] %}
+            {% if key contains 'vehicle_fitment' and metafield.value != blank %}
+              {% unless first %},{% endunless %}
+              {{ metafield.value | json }}
+              {% assign first = false %}
+            {% endif %}
+          {% endfor %}
+        ],
+        productId: {{ product.id | json }},
+        vfSettings: {{ vf | json }}
+      };
+
+      if (typeof window.initVerifyFitment === 'function') {
+        window.initVerifyFitment(window.verifyFitmentData);
+      }
+    });
+  </script>
+  <script src="{{ 'verify-fitment.js' | asset_url }}" defer></script>
+{% endif %}

@@ -1,0 +1,323 @@
+<style>
+  .custom-checkbox.radio-box {
+    position: relative;
+    padding-left: 30px;
+  }
+  input.checkmark-input {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 1;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    border: 0;
+    min-height: auto;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+  }
+
+  .price-range-slider {
+    margin-bottom: 90px;
+  }
+
+  ::selection {
+    color: #fff;
+    background: #17a2b8;
+  }
+  .wrapper {
+    width: 400px;
+    background: #fff;
+    border-radius: 10px;
+    padding: 20px 25px 40px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.1);
+  }
+  header h2 {
+    font-size: 24px;
+    font-weight: 600;
+  }
+  header p {
+    margin-top: 5px;
+    font-size: 16px;
+  }
+  .price-input {
+    width: 100%;
+    /*display: flex;*/
+    margin: 30px 0 35px;
+  }
+  .price-input .field {
+    display: flex;
+    width: 100%;
+    height: 45px;
+    align-items: center;
+  }
+  .field input {
+    width: 100%;
+    height: 100%;
+    outline: none;
+    font-size: 19px;
+    margin-left: 12px;
+    border-radius: 5px;
+    text-align: center;
+    border: 1px solid #999;
+    -moz-appearance: textfield;
+  }
+  input[type='number']::-webkit-outer-spin-button,
+  input[type='number']::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+  }
+  .price-input .separator {
+    width: 130px;
+    display: flex;
+    font-size: 19px;
+    align-items: center;
+    justify-content: center;
+  }
+  .sr-slider {
+    height: 5px;
+    position: relative;
+    background: #ddd;
+    border-radius: 5px;
+  }
+  .sr-slider .progress {
+    height: 100%;
+    left: 25%;
+    right: 25%;
+    position: absolute;
+    border-radius: 5px;
+    background: #17a2b8;
+  }
+  .range-input {
+    position: relative;
+  }
+  .range-input input {
+    position: absolute;
+    width: 100%;
+    padding-left: 45px;
+    height: 5px;
+    top: -27px;
+    background: none;
+    pointer-events: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    padding-right: 47px;
+  }
+  input[type='range']::-webkit-slider-thumb {
+    height: 17px;
+    width: 17px;
+    border-radius: 50%;
+    background: #17a2b8;
+    pointer-events: auto;
+    -webkit-appearance: none;
+    box-shadow: 0 0 6px rgba(0, 0, 0, 0.05);
+  }
+  input[type='range']::-moz-range-thumb {
+    height: 17px;
+    width: 17px;
+    border: none;
+    border-radius: 50%;
+    background: #17a2b8;
+    pointer-events: auto;
+    -moz-appearance: none;
+    box-shadow: 0 0 6px rgba(0, 0, 0, 0.05);
+  }
+</style>
+{% liquid
+  assign filterStatus = false
+  if section.settings.enable_filtering and results.filters.size > 0
+    assign filterStatus = true
+  endif
+
+  if settings.emphasize_font
+    assign isEmphasizeFont = true
+  else
+    assign isEmphasizeFont = false
+  endif
+%}
+{% assign excluded = "title-ascending,title-descending,created-descending,created-ascending" | split: "," %}
+
+
+<div class="collection-list-topbar">
+  {%- if activeFilters != blank -%}
+    <a
+      class="unstyled-link applied__filter-link clear_filter clear sr-applied-filter-remove"
+      href="{{ collection.url }}"
+      sr-applied-filter-cross-all
+      style=" background:white; padding:5;"
+    >
+      <span style="width:100%;"> Clear All </span>
+    </a>
+  {% endif %}
+
+  <div class="collection-list-filtersbar sorting-{{section.settings.enable_sorting}}">
+    {% if filterStatus %}
+      <div class="filterby">
+        <div class="filterby-box">
+          <a href="#Collection-filter-sidebar" class="unstyled-link filter-item" data-side-drawer-open>
+            <span class="filter-icon">
+              <svg width="18" height="15" viewBox="0 0 18 15" fill="currentColor">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M18 3.00245C18 2.73723 17.8946 2.48288 17.7071 2.29534C17.5196 2.10781 17.2652 2.00245 17 2.00245L15.83 2.00245C15.6234 1.41692 15.2403 0.909884 14.7334 0.55124C14.2265 0.192596 13.6209 -1.91416e-07 13 -2.18557e-07C12.3791 -2.45698e-07 11.7735 0.192596 11.2666 0.55124C10.7597 0.909884 10.3766 1.41692 10.17 2.00245L1 2.00245C0.734783 2.00245 0.480429 2.10781 0.292892 2.29534C0.105356 2.48288 -1.19648e-07 2.73723 -1.31241e-07 3.00245C-1.42834e-07 3.26767 0.105356 3.52202 0.292892 3.70956C0.480429 3.89709 0.734783 4.00245 1 4.00245L10.17 4.00245C10.3766 4.58798 10.7597 5.09502 11.2666 5.45366C11.7735 5.8123 12.3791 6.0049 13 6.0049C13.6209 6.0049 14.2265 5.8123 14.7334 5.45366C15.2403 5.09502 15.6234 4.58798 15.83 4.00245L17 4.00245C17.2652 4.00245 17.5196 3.89709 17.7071 3.70956C17.8946 3.52202 18 3.26767 18 3.00245ZM13 4.00245C12.7348 4.00245 12.4804 3.89709 12.2929 3.70956C12.1054 3.52202 12 3.26767 12 3.00245C12 2.73723 12.1054 2.48288 12.2929 2.29534C12.4804 2.10781 12.7348 2.00245 13 2.00245C13.2652 2.00245 13.5196 2.10781 13.7071 2.29534C13.8946 2.48288 14 2.73723 14 3.00245C14 3.26767 13.8946 3.52202 13.7071 3.70956C13.5196 3.89709 13.2652 4.00245 13 4.00245ZM18 11.0025C18 10.7372 17.8946 10.4829 17.7071 10.2953C17.5196 10.1078 17.2652 10.0025 17 10.0025L8.83 10.0025C8.6234 9.41692 8.24026 8.90988 7.7334 8.55124C7.22654 8.19259 6.62091 8 6 8C5.37909 8 4.77346 8.19259 4.2666 8.55124C3.75974 8.90988 3.3766 9.41692 3.17 10.0025L1 10.0025C0.734783 10.0025 0.480428 10.1078 0.292892 10.2953C0.105356 10.4829 -4.69339e-07 10.7372 -4.80932e-07 11.0025C-4.92525e-07 11.2677 0.105356 11.522 0.292892 11.7096C0.480428 11.8971 0.734783 12.0025 0.999999 12.0025L3.17 12.0025C3.3766 12.588 3.75974 13.095 4.2666 13.4537C4.77346 13.8123 5.37909 14.0049 6 14.0049C6.62091 14.0049 7.22654 13.8123 7.7334 13.4537C8.24026 13.095 8.6234 12.588 8.83 12.0025L17 12.0025C17.2652 12.0025 17.5196 11.8971 17.7071 11.7096C17.8946 11.522 18 11.2677 18 11.0025ZM6 12.0025C5.73478 12.0025 5.48043 11.8971 5.29289 11.7096C5.10536 11.522 5 11.2677 5 11.0025C5 10.7372 5.10536 10.4829 5.29289 10.2953C5.48043 10.1078 5.73478 10.0025 6 10.0025C6.26522 10.0025 6.51957 10.1078 6.70711 10.2953C6.89464 10.4829 7 10.7372 7 11.0025C7 11.2677 6.89464 11.522 6.70711 11.7096C6.51957 11.8971 6.26522 12.0025 6 12.0025Z"></path>
+              </svg>
+            </span>
+            {{ 'sections.collection_template.filter_title' | t }}
+          </a>
+        </div>
+      </div>
+    {% endif %}
+    {% if section.settings.enable_sorting %}
+      <div class="sortby" data-mobile-sort>
+        {% assign sortArray = collection.sort_options | where: 'value', sort_by %}
+        <div class="detail-box collection-sortby-inner">
+          <div class="detail-summary collection-sortby-title">
+            <span class="filter-icon">
+              <svg width="16" height="10" viewBox="0 0 16 10" fill="none">
+                <path d="M0 0H16V2H0V0Z" fill="currentColor"></path>
+                <path d="M0 4H12V6H0V4Z" fill="currentColor"></path>
+                <path d="M0 8H8V10H0V8Z" fill="currentColor"></path>
+              </svg>
+            </span>
+            {{ 'sections.collection_template.sort_by_label' | t }}
+          </div>
+          <div class="detail-expand" style="display:none;">
+            <div class="sortby-heading-box">
+              <p class="sortby-heading-mobile">
+                <svg width="17" height="15" viewBox="0 0 17 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M6.92415 10.9736V13.552C6.92415 13.8276 6.7009 14.0509 6.42524 14.0509H3.84689C3.57125 14.0509 3.34797 13.8277 3.34797 13.552V12.7621H0.499534C0.223893 12.7621 0.000619055 12.5389 0.000619055 12.2632C0.000619055 11.9876 0.223872 11.7643 0.499534 11.7643H3.34797V10.9744C3.34797 10.6988 3.57123 10.4755 3.84689 10.4755H6.42524C6.70088 10.4755 6.92415 10.6988 6.92415 10.9744V10.9736ZM16.5051 1.78848C16.5051 1.51284 16.2818 1.28957 16.0061 1.28957H7.92281V2.28818H16.0061C16.2818 2.28818 16.5051 2.06493 16.5051 1.78927V1.78848ZM0.498915 2.2874H3.34735V3.07726C3.34735 3.35291 3.57061 3.57618 3.84627 3.57618H6.42462C6.70026 3.57618 6.92353 3.35293 6.92353 3.07726V0.498915C6.92353 0.223274 6.70028 0 6.42462 0H3.84627C3.57063 0 3.34735 0.223253 3.34735 0.498915V1.28878H0.498915C0.223274 1.28878 0 1.51204 0 1.7877C0 2.06334 0.223253 2.28661 0.498915 2.28661V2.2874ZM0.498915 7.52477H9.58091V8.31464C9.58091 8.59028 9.80416 8.81355 10.0798 8.81355H12.6582C12.9338 8.81355 13.1571 8.5903 13.1571 8.31464V5.73629C13.1571 5.46065 12.9338 5.23737 12.6582 5.23737H10.0798C9.80418 5.23737 9.58091 5.46063 9.58091 5.73629V6.52615H0.498915C0.223274 6.52615 0 6.74941 0 7.02507C0 7.30071 0.223253 7.52399 0.498915 7.52399V7.52477ZM16.0061 6.52615H14.1556V7.52477H16.0061C16.2818 7.52477 16.5051 7.30152 16.5051 7.02585C16.5051 6.75019 16.2818 6.52694 16.0061 6.52694V6.52615ZM16.0061 11.7644H7.92281V12.763H16.0061C16.2818 12.763 16.5051 12.5397 16.5051 12.2641C16.5051 11.9884 16.2818 11.7651 16.0061 11.7651V11.7644Z" fill="black"/>
+                </svg>
+                {{ 'sections.collection_template.sort_by_label' | t }}
+              </p>
+              <div class="sortby-clear-button-wrapper">
+                <span> Cancel </span>
+                <!--
+                  <a href="/" class="filter-close-mobile" aria-label="Close" data-side-drawer-close>
+                    <svg width="11" height="11" viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M5.5 0C8.53762 0 11 2.46238 11 5.5C11 8.53762 8.53762 11 5.5 11C2.46238 11 9.53674e-07 8.53762 9.53674e-07 5.5C9.53674e-07 2.46238 2.46238 0 5.5 0ZM2.34284 7.5664L3.4336 8.65716L5.5 6.59076L7.5664 8.65716L8.65716 7.5664L6.59076 5.5L8.65716 3.4336L7.5664 2.34284L5.5 4.40924L3.4336 2.34284L2.34284 3.4336L4.40924 5.5L2.34284 7.5664Z" fill="black"/>
+                    </svg>
+                  </a>
+                -->
+              </div>
+            </div>
+
+            <ul class="unstylish-list" id="sort__list">
+              {% if collection.sort_options != null %}
+                {%- for option in collection.sort_options -%}
+                   {% unless excluded contains option.value %}
+                  <li
+                    class="collection-sortby-item {% if option.value == sort_by %}selected{% endif %}"
+                    value="{{ option.value | escape }}"
+                    data-sort
+                  >
+                    <div class="custom-checkbox radio-box">
+                      <input
+                        class="checkmark-input"
+                        type="radio"
+                        name="sort_by"
+                        id="sortByOption-{{ forloop.index }}"
+                        value="{{ option.value | escape }}"
+                        data-name="{{ option.name | escape }}"
+                        form="FiltersForm"
+                        {% if option.value == sort_by %}
+                          checked
+                        {% endif %}
+                      >
+                      <label for="sortByOption-{{ forloop.index }}">
+                        <span> {{ option.name | escape }} </span>
+                        {% if option.value == sort_by %}
+                          <span class="checkmark-icon">
+                            <svg
+                              width="15"
+                              height="15"
+                              viewBox="0 0 15 15"
+                              fill="none"
+                              xmlns="http://www.w3.org/2000/svg"
+                            >
+                              <path d="M7.5 0C6.01664 0 4.56659 0.439867 3.33323 1.26398C2.09986 2.08809 1.13856 3.25943 0.570907 4.62987C0.00324965 6.00032 -0.145275 7.50832 0.144114 8.96317C0.433503 10.418 1.14781 11.7544 2.1967 12.8033C3.2456 13.8522 4.58197 14.5665 6.03682 14.8559C7.49168 15.1453 8.99968 14.9967 10.3701 14.4291C11.7406 13.8614 12.9119 12.9001 13.736 11.6668C14.5601 10.4334 15 8.98336 15 7.5C14.9976 5.51163 14.2066 3.60539 12.8006 2.1994C11.3946 0.793408 9.48837 0.00244623 7.5 0ZM6.17194 10.757L3.39873 7.98377L4.48336 6.88373L6.17194 8.57231L10.5166 4.22761L11.6013 5.34306L6.17194 10.757Z" fill="#0F8348"/>
+                            </svg>
+                          </span>
+                        {% endif -%}
+                      </label>
+                    </div>
+                  </li>
+             {% endunless %}
+                {% endfor %}
+              {% else %}
+                {%- for option in search.sort_options -%}
+                  <li
+                    class="collection-sortby-item {% if option.value == sort_by %}selected{% endif %}"
+                    value="{{ option.value | escape }}"
+                    data-sort
+                  >
+                    <div class="custom-checkbox radio-box">
+                      <input
+                        class="checkmark-input"
+                        type="radio"
+                        name="sort_by"
+                        id="sortByOption-{{ forloop.index }}"
+                        value="{{ option.value | escape }}"
+                        data-name="{{ option.name | escape }}"
+                        form="FiltersForm"
+                        {% if option.value == sort_by %}
+                          checked
+                        {% endif %}
+                      >
+                      <label for="sortByOption-{{ forloop.index }}"
+                        ><span> {{ option.name | escape }} </span>
+                        {% if option.value == sort_by %}
+                          <span class="checkmark-icon">
+                            <svg
+                              width="15"
+                              height="15"
+                              viewBox="0 0 15 15"
+                              fill="none"
+                              xmlns="http://www.w3.org/2000/svg"
+                            >
+                              <path d="M7.5 0C6.01664 0 4.56659 0.439867 3.33323 1.26398C2.09986 2.08809 1.13856 3.25943 0.570907 4.62987C0.00324965 6.00032 -0.145275 7.50832 0.144114 8.96317C0.433503 10.418 1.14781 11.7544 2.1967 12.8033C3.2456 13.8522 4.58197 14.5665 6.03682 14.8559C7.49168 15.1453 8.99968 14.9967 10.3701 14.4291C11.7406 13.8614 12.9119 12.9001 13.736 11.6668C14.5601 10.4334 15 8.98336 15 7.5C14.9976 5.51163 14.2066 3.60539 12.8006 2.1994C11.3946 0.793408 9.48837 0.00244623 7.5 0ZM6.17194 10.757L3.39873 7.98377L4.48336 6.88373L6.17194 8.57231L10.5166 4.22761L11.6013 5.34306L6.17194 10.757Z" fill="#0F8348"/>
+                            </svg>
+                          </span>
+                        {% endif -%}
+                      </label>
+                    </div>
+                  </li>
+                {% endfor %}
+              {% endif %}
+            </ul>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+<script>
+  document.addEventListener('click', function (e) {
+    const sortContainer = document.querySelector('[data-mobile-sort]');
+    const sortTrigger = e.target.closest('[data-mobile-sort]');
+    const isInsideDetailBox = e.target.closest('.detail-box');
+
+    if (sortTrigger) {
+      // Open state
+      document.body.classList.toggle('mobile-sort-active');
+      const box = sortContainer.querySelector('.detail-box');
+      const expand = sortContainer.querySelector('.detail-expand');
+      if (document.body.classList.contains('mobile-sort-active')) {
+        box.classList.add('active');
+        expand.style.display = 'block';
+      } else {
+        box.classList.remove('active');
+        expand.style.display = 'none';
+      }
+    } else if (!isInsideDetailBox) {
+      // Clicked outside: close everything
+      document.body.classList.remove('mobile-sort-active');
+
+      const box = sortContainer.querySelector('.detail-box');
+      const expand = sortContainer.querySelector('.detail-expand');
+      box.classList.remove('active');
+      expand.style.display = 'none';
+    }
+  });
+</script>
+
+

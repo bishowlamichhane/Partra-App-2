@@ -1,0 +1,264 @@
+{% comment %} <div  
+    {% liquid
+       if colorScheme
+            assign colorScheme = colorScheme
+        else 
+            assign colorScheme = settings.color_scheme_drawer 
+        endif
+        
+ %}
+    class="{{ class }} side-drawer  scheme-{{ colorScheme }}{% if class == 'cart-drawer' %}{% if cartRecommendationpopup == blank %} no-recommendation{% endif %}{% endif %}"
+    id="{{ id }}"  data-side-drawer {% if quick_attr %}data-quick-drawer{% endif %}>
+    <div  class="close-fullwidth cursor-pointer"  aria-label="Close"  data-side-drawer-close></div>
+    <div class="side-drawer-panel">
+        <div class="side-drawer-inner">
+            {% if id == 'need-help-side-drawer' and drawerHeading != blank %}
+                <div class="help-drawer-header">
+                    {{ drawerHeading }}              
+                    <button class="drawer-close"  title="close drawer" aria-label="close" data-side-drawer-close>
+                        <svg width="22" height="21" viewBox="0 0 22 21" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M21.1745 3.09948L18.3245 0.249512L10.93 7.64399L3.53552 0.249512L0.685547 3.09948L8.08003 10.494L0.685547 17.8885L3.53552 20.7384L10.93 13.3439L18.3245 20.7384L21.1745 17.8885L13.78 10.494L21.1745 3.09948Z" fill="white"/>
+                        </svg>
+                    </button>
+                </div>
+            {% else %} 
+            <button class="drawer-close"  title="close drawer" aria-label="close" data-side-drawer-close>
+              <svg width="22" height="21" viewBox="0 0 22 21" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M21.1745 3.09948L18.3245 0.249512L10.93 7.64399L3.53552 0.249512L0.685547 3.09948L8.08003 10.494L0.685547 17.8885L3.53552 20.7384L10.93 13.3439L18.3245 20.7384L21.1745 17.8885L13.78 10.494L21.1745 3.09948Z" fill="white"/>
+                </svg>
+
+            </button>
+        {% endif %}
+          {%- if cartRecommendationpopup != blank -%}
+          
+          {% endif %}
+            <div class="side-drawer-content" data-search-parent> 
+            {{ drawerContent }}
+             
+            </div>
+            
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  // Attach AJAX handler to all add-to-cart forms
+  document.querySelectorAll('.add-to-cart-form').forEach(function (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      var formData = new FormData(form);
+
+      fetch('/cart/add.js', {
+        method: 'POST',
+        body: formData,
+        headers: { 'Accept': 'application/json' }
+      })
+      .then(function (res) {
+        if (!res.ok) throw new Error('Add to cart failed');
+        return res.json();
+      })
+      .then(function () {
+        // Update cart drawer and header
+        updateCartDrawerContent();
+      })
+      .catch(function (err) {
+        console.error('Add to cart error:', err);
+      });
+    });
+  });
+});
+
+function updateCartDrawerContent() {
+  fetch('/?sections=header,ajax-cart-drawer')
+    .then(function (res) {
+      if (!res.ok) throw new Error('Failed to fetch cart drawer content');
+      return res.text();
+    })
+    .then(function (html) {
+      var rawHtml = JSON.parse(html);
+      var parser = new DOMParser();
+
+      // Update cart drawer content
+      var doc = parser.parseFromString(rawHtml['ajax-cart-drawer'], 'text/html');
+      var newContent = doc.querySelector('.side-drawer-inner');
+      var currentDrawer = document.querySelector('.side-drawer-inner');
+      if (newContent && currentDrawer) {
+        currentDrawer.innerHTML = newContent.innerHTML;
+      }
+
+      // Update cart bubble count in header
+      var headerDoc = parser.parseFromString(rawHtml['header'], 'text/html');
+      var newBubbleCount = headerDoc.querySelector('.header-icons-link.cart');
+      var currentBubbleCount = document.querySelector('.header-icons-link.cart');
+      if (newBubbleCount && currentBubbleCount) {
+        currentBubbleCount.innerHTML = newBubbleCount.innerHTML;
+      }
+
+      // Open the cart drawer
+      openCartDrawer();
+    })
+    .catch(function (err) {
+      console.error('Error updating cart drawer:', err);
+    });
+}
+
+function openCartDrawer() {
+  var drawer = document.querySelector('#ajax-cart-drawer');
+  if (drawer) {
+    drawer.classList.add('sidebar-visible');
+    drawer.style.display = 'flex';
+    document.body.classList.add('cart-drawer-open');
+  }
+  document.dispatchEvent(new CustomEvent('cart:updated'));
+}
+</script>
+ {% endcomment %}
+
+
+
+
+ <div  
+    {% liquid
+       if colorScheme
+            assign colorScheme = colorScheme
+        else 
+            assign colorScheme = settings.color_scheme_drawer 
+        endif
+        
+ %}
+    class="{{ class }} side-drawer  scheme-{{ colorScheme }}{% if class == 'cart-drawer' %}{% if cartRecommendationpopup == blank %} no-recommendation{% endif %}{% endif %}"
+    id="{{ id }}"  data-side-drawer {% if quick_attr %}data-quick-drawer{% endif %}>
+    <div  class="close-fullwidth cursor-pointer"  aria-label="Close"  data-side-drawer-close></div>
+          <div class="side-drawer-panel">
+              <div class="side-drawer-inner">
+                  {% if id == 'need-help-side-drawer' and drawerHeading != blank %}
+                      <div class="help-drawer-header">
+                          {{ drawerHeading }}              
+                          <button class="drawer-close"  title="close drawer" aria-label="close" data-side-drawer-close>
+                              <svg width="22" height="21" viewBox="0 0 22 21" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M21.1745 3.09948L18.3245 0.249512L10.93 7.64399L3.53552 0.249512L0.685547 3.09948L8.08003 10.494L0.685547 17.8885L3.53552 20.7384L10.93 13.3439L18.3245 20.7384L21.1745 17.8885L13.78 10.494L21.1745 3.09948Z" fill="white"/>
+                              </svg>
+                          </button>
+                      </div>
+                  {% else %} 
+                      <button class="drawer-close"  title="close drawer" aria-label="close" data-side-drawer-close>
+                          <svg width="22" height="21" viewBox="0 0 22 21" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M21.1745 3.09948L18.3245 0.249512L10.93 7.64399L3.53552 0.249512L0.685547 3.09948L8.08003 10.494L0.685547 17.8885L3.53552 20.7384L10.93 13.3439L18.3245 20.7384L21.1745 17.8885L13.78 10.494L21.1745 3.09948Z" fill="white"/>
+                          </svg>
+
+                      </button>
+                  {% endif %}
+
+                  <div class="side-drawer-content" data-search-parent> 
+                    {{ drawerContent }}           
+                  </div>
+                  
+              </div>
+          </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+      let isAddingToCart = false;
+
+      document.addEventListener(
+        'submit',
+        function (e) {
+
+          const form = e.target.closest('form.ajax-add-to-cart-btn, form.add-to-cart-form');
+          if (!form) return;
+
+          // STOP everything else
+          e.preventDefault();
+          e.stopImmediatePropagation();
+
+          // HARD LOCK
+          if (isAddingToCart) return;
+          isAddingToCart = true;
+
+          const formData = new FormData(form);
+
+          // Optional: remove unwanted property
+          if (formData.has('properties[_for Delivery By]')) {
+            formData.delete('properties[_for Delivery By]');
+          }
+
+          fetch('/cart/add.js', {
+            method: 'POST',
+            body: formData,
+            headers: { 'Accept': 'application/json' }
+          })
+            .then(res => {
+              if (!res.ok) throw new Error('Add to cart failed');
+              return res.json();
+            })
+            .then(() => {
+              return updateCartDrawerContent().then(() => {
+                openCartDrawer();
+                if (typeof renderRecommendedForLastViewedProduct === 'function') {
+                  renderRecommendedForLastViewedProduct();
+                }
+              });
+            })
+            .catch(err => {
+              console.error('Add to cart error:', err);
+            })
+            .finally(() => {
+              setTimeout(() => {
+                isAddingToCart = false;
+              }, 300);
+            });
+
+        },
+        true 
+      ); 
+    });
+
+    function updateCartDrawerContent() {
+      fetch('/?sections=header,ajax-cart-drawer')
+        .then(function (res) {
+          if (!res.ok) throw new Error('Failed to fetch cart drawer content');
+          return res.text();
+        })
+        .then(function (html) {
+          var rawHtml = JSON.parse(html);
+          var parser = new DOMParser();
+
+          // Update cart drawer content
+          var doc = parser.parseFromString(rawHtml['ajax-cart-drawer'], 'text/html');
+          var newContent = doc.querySelector('.side-drawer-inner');
+          var currentDrawer = document.querySelector('.side-drawer-inner');
+          if (newContent && currentDrawer) {
+            currentDrawer.innerHTML = newContent.innerHTML;
+          }
+
+          // Update cart bubble count in header
+          var headerDoc = parser.parseFromString(rawHtml['header'], 'text/html');
+          var newBubbleCount = headerDoc.querySelector('.header-icons-link.cart');
+          var currentBubbleCount = document.querySelector('.header-icons-link.cart');
+          if (newBubbleCount && currentBubbleCount) {
+            currentBubbleCount.innerHTML = newBubbleCount.innerHTML;
+          }
+
+          // Open the cart drawer
+          openCartDrawer();
+        })
+        .catch(function (err) {
+          console.error('Error updating cart drawer:', err);
+        });
+    }
+
+    function openCartDrawer() {
+      var drawer = document.querySelector('#ajax-cart-drawer');
+      if (drawer) {
+        drawer.classList.add('sidebar-visible');
+        drawer.style.display = 'flex';
+        document.body.classList.add('cart-drawer-open');
+      }
+      document.dispatchEvent(new CustomEvent('cart:updated'));
+    }
+</script>
+
+

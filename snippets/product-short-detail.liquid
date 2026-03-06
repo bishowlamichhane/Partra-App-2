@@ -1,0 +1,69 @@
+<div class="trending-content product-card">
+  <a
+    class="trending-product-img {% if settings.image_border %} product-border-enabled {% endif %}"
+    href="{{ cardProduct.url }}"
+  >
+    <div
+      class="media"
+      Style="--imageRatio:{{ 1 | divided_by: cardProduct.featured_media.preview_image.aspect_ratio | times: 100 | append: '%' }}"
+    >
+      {% if cardProduct.featured_media %}
+        {% render 'lazy-image', image: cardProduct.featured_media %}
+      {% else %}
+        {{ 'detailed-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
+      {% endif %}
+    </div>
+  </a>
+  <div class="trending-product-detail">
+    {% if cardProduct.metafields.custom.brand_logo %}
+      <img
+        src="{{ cardProduct.metafields.custom.brand_logo | img_url: 'master' }}"
+        alt="{{ cardProduct.vendor | escape }}"
+        height=""
+        width=""
+      >
+    {% elsif cardProduct.vendor %}
+      <p class="product-detail-item vendor ">
+        {% if cardProduct != blank %}
+          {{ cardProduct.vendor | strip_html }}
+        {% else %}
+          {{ 'onboarding.vendor' | t }}
+        {% endif %}
+      </p>
+    {% endif %}
+
+    {% if cardProduct != blank %}
+      <a href="{{ cardProduct.url }}" class="product-title">{{ cardProduct.title }}</a>
+
+      {% render 'price', current_variant: cardProduct, cardProduct: cardProduct, savePercentoff: showdiscountOff %}
+    {% endif %}
+  </div>
+
+  <form method="post" action="/cart/add" class="add-to-cart-form  ajax-add-to-cart">
+    <input type="hidden" name="id" value="{{ cardProduct.selected_or_first_available_variant.id }}">
+    <!-- <input type="submit" value="Add to basket" class="button"> -->
+    <!-- <button class="button" type="submit">Add to basket</button> -->
+    <button
+      type="submit"
+      class="btn button add-to-cart-button"
+      {% if cardProduct.available == false or cardProduct.inventory_quantity <= cart_qty %}
+        disabled aria-disabled="true"
+      {% endif %}
+    >
+      {%- if cardProduct == null -%}
+        <span>{{ 'products.product.unavailable' | t }}</span>
+
+      {%- else -%}
+        {%- unless cardProduct.available -%}
+          <span>Out of Stock</span>
+        {%- else -%}
+          {%- if preorder -%}
+            <span>{{ 'products.product.preorder' | t }}</span>
+          {%- else -%}
+            <span>Add </span>
+          {%- endif -%}
+        {%- endunless -%}
+      {%- endif -%}
+    </button>
+  </form>
+</div>

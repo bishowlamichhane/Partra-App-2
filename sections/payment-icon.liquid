@@ -1,0 +1,74 @@
+<div class="{{ section.settings.css_class }} {% if section.settings.custom_class != blank %}{{ section.settings.custom_class }}{% endif %}">
+  <div class=" container">
+    <div class="payment-method-section">
+      {% if section.settings.heading != blank %}
+        <h2>{{ section.settings.heading }}</h2>
+      {% endif %}
+
+      {% comment %}
+      <div class="cart-payment-icon">
+        <ul class="unstylish-list list-payment">
+          {%- for type in shop.enabled_payment_types -%}
+            <li class="list-payment-item">
+              {{ type | payment_type_svg_tag: class: 'icon' }}
+            </li>
+          {%- endfor -%}
+        </ul>
+      </div>
+      {% endcomment %}
+
+
+        <div class="payment-icons-grid">
+          {% for block in section.blocks %}
+            <div class="payment-icons-item">
+              {% if block.settings.image %}
+                <img src="{{ block.settings.image | img_url: 'original' }}">
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+ 
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Payment Methods",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading"
+    },{
+      "type": "text",
+      "id":"css_class",
+      "label": "CSS Class - Payment Icon Section "
+    },
+    {
+      "type": "text",
+      "id": "custom_class",
+      "label": "Custom Class",
+      "info": "for developer purpose only"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "payment_icon",
+      "name": "Payment Icon",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Icon/Image"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Payment Method Grid"
+    }
+  ]
+}
+{% endschema %}
